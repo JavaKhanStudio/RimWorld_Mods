@@ -4,7 +4,8 @@ black outline, white-to-grey gradient. Ours are redrawn, not copied.
 Usage: python draw.py <outdir>          (writes a.svg b.svg c.svg)
        python draw.py --final <file>   (writes the chosen mark, worn)
        python draw.py --assetgen <file> (rimworld-assetgen's mark, r16)
-       python draw.py --superchicken <file> (rimworld-superchicken's mark, r18)"""
+       python draw.py --superchicken <file> (rimworld-superchicken's mark, r18)
+       python draw.py --twitchmod <file> (rimworld-twitchmod's mark, r20)"""
 import math, sys, os
 
 HEAD = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
@@ -169,6 +170,22 @@ def mark_superchicken():
                       '<stop offset="0" stop-color="#e9e6df"/><stop offset="1" stop-color="#7d7871"/>')
     return svg.replace("</svg>", emblem + "</svg>")
 
+def mark_twitchmod():
+    """r20, rimworld-twitchmod (the Waylith fork of ToolkitUtils): the board's worn ring,
+    a chat bubble inside whose three dots are the game's balls (viewers talking to
+    the game). Not Twitch's own glyph: that is their trademark."""
+    bubble = ("M21 21 H43 a3.5 3.5 0 0 1 3.5 3.5 V35.5 a3.5 3.5 0 0 1 -3.5 3.5 H30.5 "
+              "L23.5 46 L24.5 39 H21 a3.5 3.5 0 0 1 -3.5 -3.5 V24.5 a3.5 3.5 0 0 1 3.5 -3.5 Z")
+    body = outlined(f'    <path d="{bubble}" fill="FILL" SW/>\n').replace("url(#s)", "url(#chat)")
+    chat = ('    <linearGradient id="chat" gradientUnits="userSpaceOnUse" x1="0" y1="18" x2="0" y2="50">\n'
+            '      <stop offset="0" stop-color="#f4f4f4"/><stop offset="1" stop-color="#8c8c8c"/>\n'
+            '    </linearGradient>\n')
+    metal = f'      <path d="{bubble}"/>\n'
+    svg = worn(HEAD.replace("  </defs>", chat + "  </defs>") + body + "</svg>\n", metal, seed=31)
+    dots = "".join(f'  <circle cx="{x}" cy="30" r="2.9" fill="#2a2a2a" stroke="#000" '
+                   'stroke-width="1.2"/>\n' for x in (24.5, 32, 39.5))
+    return svg.replace("</svg>", dots + "</svg>")
+
 def mark_final():
     """r6, Simon's choice: fig. 5 (mark B), worn like the game's title."""
     clip, worn = damage()
@@ -196,6 +213,10 @@ if __name__ == "__main__":
     if sys.argv[1] == "--superchicken":
         with open(sys.argv[2], "w", newline="\n") as fh:
             fh.write(mark_superchicken())
+        sys.exit()
+    if sys.argv[1] == "--twitchmod":
+        with open(sys.argv[2], "w", newline="\n") as fh:
+            fh.write(mark_twitchmod())
         sys.exit()
     if sys.argv[1] == "--assetgen":
         with open(sys.argv[2], "w", newline="\n") as fh:
