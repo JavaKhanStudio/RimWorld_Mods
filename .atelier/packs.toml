@@ -104,5 +104,6 @@ Textures go in Mods/<Mod>/Textures/, sounds in Sounds/ (planned), as ModUpdating
 About/Preview.png: aspect ratio 2.468:1 (ModUpdating.txt).
 Every asset not made here names its author and licence in the mod's About/About.xml
 description and in its README: we always attribute.
-The AI asset generator is a planned sub project; until it has a board, its tickets are art.
+The AI asset generator is its own sub board, rimworld-assetgen (GitHub/RimWorld_AssetGen):
+its tickets go there, not here.
 """
