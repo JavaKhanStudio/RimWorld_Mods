@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>RunSandbox (test runs only)</name>
+  <author>JavaKhanStudio</author>
+  <packageId>javakhanstudio.runsandbox</packageId>
+  <supportedVersions>
+    <li>1.7</li>
+  </supportedVersions>
+  <description>Loaded only by RimWorld_Mods' tools/run-game.sh, first in the mod list: points Application.persistentDataPath at the run's -savedatafolder so no mod writes into the player's own data folder. Does nothing without -savedatafolder. Removed from Mods/ after the run. AGPL-3.0.</description>
+</ModMetaData>

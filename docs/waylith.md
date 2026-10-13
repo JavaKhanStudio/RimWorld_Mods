@@ -152,6 +152,10 @@ This is **one folder deeper than under Unity**: the `Player.log` directly in
 2022.3.35f1; `Config/LastPlayedVersion.txt` says `1.6.4566`). `Logs\` does not exist yet:
 Waylith has not been run on this machine since its install (2026-10-13 09:04, `ls -l $G/Version.txt`).
 `-savedatafolder=` moves saves and config, not the log. `-NoFileLog` disables the file.
+It does not move `Application.persistentDataPath` either: that is still LocalLow
+(`WaylithAppState.PersistentDataPath`, set once by `ConfigurePaths`, internal setter), and mods
+that build their folder from it (Twitch Toolkit's `SaveHelper.dataPath`) write into the player's
+own data. `tools/run-game.sh` repoints it with a mod of its own, `tools/run-sandbox` (r23).
 
 **Starting for a test.** Switches read by `RimWorldWaylith.Program.Main` and `Bootstrap`
 (matched case-insensitively, `-` or `+` prefix, values as `-name=value`,

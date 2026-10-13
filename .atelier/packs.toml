@@ -91,6 +91,12 @@ tools/run-game.sh and no other way (Simon's d1): it takes no arguments and alway
 -savedatafolder=_scratch/gamedata, so Simon's own config and mod list are never touched.
 It refuses if RimWorld is already running, kills it after RUN_GAME_TIMEOUT (900 s), and
 copies the run's Player.log to _scratch/gamedata/Player.log. A bare run takes ~46 s.
+-savedatafolder does NOT move Application.persistentDataPath (Simon's LocalLow), and mods
+build folders from it (Twitch Toolkit rewrote his StoreItems.json once). So run-game.sh always
+builds tools/run-sandbox, installs it for the run only and puts it FIRST in the mod list: it
+repoints that path at _scratch/gamedata. It also compares a LocalLow manifest (Logs/ excluded)
+before and after: exit 5 = Simon's data changed, 6 = sandbox not in place. Never bypass either.
+tests/locallow-isolation/run.sh proves it (--control must fail).
 The mod list it loads is _scratch/gamedata/Config/ModsConfig.xml, seeded from
 tools/gamedata/: Harmony, Core, the five DLCs, RimLib. A direct start sees workshop mods. Headless always logs
 "Resolution too small (0x0)" and a UnityStubs DrawTexture warning: the game's, not ours.

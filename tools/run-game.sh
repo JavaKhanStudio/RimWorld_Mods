@@ -11,16 +11,28 @@
 #   -NoCrashDialog  a crash ends the process instead of waiting on a dialog nobody sees
 # A timeout kills it if it does not quit. Then the run's Player.log is copied beside the data.
 #
+# -savedatafolder does not move Application.persistentDataPath (LocalLow\Ludeon Studios\RimWorld
+# by Ludeon Studios\), and mods build their own folders from it: Twitch Toolkit rewrote Simon's
+# TwitchToolkit/StoreItems.json on a test run (r23). So every run:
+#   - loads tools/run-sandbox FIRST in the mod list, whatever the seed says: it repoints
+#     persistentDataPath at the run's data folder before any later mod reads it;
+#   - lists every file of LocalLow outside Logs/ (size, mtime) before and after, and exits 5,
+#     naming them, if any changed. The run is not trusted until that is fixed.
+#
 # Usage: tools/run-game.sh            (no arguments: there is nothing to choose)
 # RUN_GAME_SEED=<dir> seeds the data folder (the mod list) from <dir> instead of tools/gamedata:
 # a test that loads a test mod passes its own Config/ModsConfig.xml (tests/patcher-failure/run.sh).
-# Prints the path of the copied log; exit code is the game's (124 = timed out).
+# Prints the path of the copied log; exit code is the game's (124 = timed out), 5 if LocalLow
+# changed outside Logs/, 6 if the sandbox mod could not be put in place.
 set -u
 [ $# -eq 0 ] || { echo "run-game.sh takes no arguments: its flags are fixed (d1)" >&2; exit 2; }
 
 repo=$(cd "$(dirname "$0")/.." && pwd)
 game=/mnt/e/steam/steamapps/common/RimWorld
-log_dir="/mnt/c/Users/Simon/AppData/LocalLow/Ludeon Studios/RimWorld by Ludeon Studios/Logs"
+local_low="/mnt/c/Users/Simon/AppData/LocalLow/Ludeon Studios/RimWorld by Ludeon Studios"
+log_dir="$local_low/Logs"
+game_mods=$game/Mods
+sandbox=RimWorldMods_RunSandbox
 data="$repo/_scratch/gamedata"
 timeout_s=${RUN_GAME_TIMEOUT:-900}
 
@@ -34,6 +46,25 @@ mkdir -p "$data/Config"
 seed=${RUN_GAME_SEED:-$repo/tools/gamedata}
 [ -d "$seed" ] && cp -r "$seed/." "$data/"
 
+# The sandbox mod: built each run (~2 s), installed for the run only, first in the list.
+work="$repo/_scratch/run-sandbox"
+mkdir -p "$work/mod/1.7/Assemblies"
+dotnet.exe build "$(wslpath -w "$repo/tools/run-sandbox/RunSandbox.csproj")" -nologo -v:q \
+  -p:BaseIntermediateOutputPath="$(wslpath -w "$work")\\obj\\" \
+  -p:OutputPath="$(wslpath -w "$work/mod/1.7/Assemblies")\\" >"$work/build.log" 2>&1 \
+  || { echo "run-sandbox did not build (${work#$repo/}/build.log): not starting" >&2; exit 6; }
+cp -r "$repo/tools/run-sandbox/mod/About" "$work/mod/"
+trap 'rm -rf "${game_mods:?}/$sandbox"' EXIT
+rsync -r --delete "$work/mod/" "$game_mods/$sandbox/"
+mods_config="$data/Config/ModsConfig.xml"
+sed -i '/<li>javakhanstudio.runsandbox<\/li>/d; s#<activeMods>#&\n    <li>javakhanstudio.runsandbox</li>#' "$mods_config"
+grep -q '<li>javakhanstudio.runsandbox</li>' "$mods_config" \
+  || { echo "could not put run-sandbox in $mods_config: not starting" >&2; exit 6; }
+
+# What LocalLow holds outside Logs/, to prove the run left it alone.
+manifest() { ( cd "$local_low" && find . -path ./Logs -prune -o -printf '%P\t%s\t%T@\n' | sort ); }
+manifest >"$data/locallow-before.txt"
+
 start=$(date +%s)
 ( cd "$game" && timeout "$timeout_s" ./RimWorld.exe -headless -quicktest -QuitAfterBoot \
     -NoCrashDialog -savedatafolder="$(wslpath -w "$data")" ) >"$data/stdout.log" 2>&1
@@ -43,6 +74,13 @@ if [ $rc -eq 124 ]; then
   taskkill.exe /IM RimWorld.exe /F >/dev/null 2>&1
 fi
 
+manifest >"$data/locallow-after.txt"
+if ! cmp -s "$data/locallow-before.txt" "$data/locallow-after.txt"; then
+  echo "LocalLow CHANGED outside Logs/ during this run (r23): Simon's data was written. Lines (< before, > after):" >&2
+  diff "$data/locallow-before.txt" "$data/locallow-after.txt" | grep '^[<>]' >&2
+  locallow_changed=1
+fi
+
 if [ -f "$log_dir/Player.log" ] && [ "$(stat -c %Y "$log_dir/Player.log")" -ge "$start" ]; then
   cp "$log_dir/Player.log" "$data/Player.log"
   echo "$data/Player.log"
@@ -50,4 +88,5 @@ else
   echo "no Player.log written by this run (looked in $log_dir); stdout in $data/stdout.log" >&2
   [ $rc -eq 0 ] && rc=4
 fi
+[ "${locallow_changed:-0}" = 1 ] && rc=5
 exit $rc

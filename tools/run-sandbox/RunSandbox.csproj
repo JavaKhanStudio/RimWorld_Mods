@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- RunSandbox: the mod tools/run-game.sh loads FIRST in every run (r23). It points
+       Application.persistentDataPath at the run's -savedatafolder, so a mod that builds its own
+       folder from it (Twitch Toolkit: LocalLow\...\TwitchToolkit\) writes into _scratch/gamedata,
+       never into Simon's LocalLow. Built by run-game.sh into _scratch/run-sandbox, not by
+       tools/build.sh: it is a test rail, not a mod we ship. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>RunSandbox</AssemblyName>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <DebugType>none</DebugType>
+    <GameDir Condition="'$(GameDir)' == ''">E:\steam\steamapps\common\RimWorld</GameDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="RunSandboxMod.cs" />
+    <Reference Include="Assembly-CSharp" HintPath="$(GameDir)\Assembly-CSharp.dll" Private="false" />
+    <Reference Include="UnityStubs" HintPath="$(GameDir)\UnityStubs.dll" Private="false" />
+    <Reference Include="Waylith" HintPath="$(GameDir)\Waylith.dll" Private="false" />
+  </ItemGroup>
+</Project>
