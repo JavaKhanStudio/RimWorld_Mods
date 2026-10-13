@@ -6,8 +6,9 @@ RimLib (a shared C# library) and the RimWorld mods built on it, for **Waylith (R
 ## Stack
 
 - C#, built by the **Windows** .NET SDK (`dotnet.exe` from WSL; there is no dotnet inside
-  WSL). The target framework is settled by the Waylith survey (`docs/waylith.md`, planned).
-- Harmony 2 for every hook into the game (workshop item 2009463077, which ships `1.7/`).
+  WSL). The target framework is `net10.0` (`docs/waylith.md`), which SDK 8.0.400 cannot build.
+- Harmony for every hook into the game (workshop item 2009463077; its `1.7/` build is
+  Harmony 3, net10.0: see `docs/waylith.md`).
 - XML `Defs/` and `Patches/` for content.
 
 ## Paths
@@ -25,7 +26,7 @@ tools/deploy.sh     # copy Mods/<mod> into the game's Mods/ folder
 ```
 
 The game is a Windows program: an agent cannot see it. Proof that a mod loaded is a line in
-the game's `Player.log`, read after the game ran.
+the game's `Logs/Player.log` (path in `docs/waylith.md` §3), read after the game ran.
 
 ## Rules
 

@@ -1,0 +1,177 @@
+# Waylith (RimWorld 1.7) for modders
+
+What a mod built here has to match, surveyed on 2026-10-13 against the install at
+`/mnt/e/steam/steamapps/common/RimWorld` (`Version.txt`: `1.7.4976 rev1043`). Every claim
+names the file or command that shows it; `$G` is the game folder, `$W` the workshop folder
+`/mnt/e/steam/steamapps/workshop/content/294100`.
+
+Tools used, both re-runnable:
+
+- `tools/asminfo.py <dll>...`: reads an assembly's identity, `TargetFrameworkAttribute` and
+  assembly references straight from its metadata (pure Python, no dotnet in WSL).
+  `--tfm` prints one line per assembly.
+- `tests/tfm-probe/run.sh [tfm...]`: builds a mod-shaped probe (a Verse type, a UnityEngine
+  type, a Harmony call) with the Windows SDK, once per TargetFramework.
+
+Decompiled sources were read with `ilspycmd` 9.1 (`dotnet.exe tool install ilspycmd --version
+9.1.0.7988 --tool-path _scratch/tools`; 8.2 cannot read .NET 10 metadata). They live in the
+gitignored `_scratch/src/`, not in the repo.
+
+## The runtime
+
+`$G/RimWorld.runtimeconfig.json`: `tfm` `net10.0`, framework `Microsoft.NETCore.App`
+`10.0.10-waylithclr.dev`: a patched CoreCLR shipped beside the game (`coreclr.dll`,
+`System.*.dll`, `mscorlib.dll`, `netstandard.dll` are all in `$G`). Its `configProperties`
+are what let old mods load:
+
+- `WaylithClr.AssemblyNameRedirects`: `UnityEngine*`, `Unity.*` and `Assembly-CSharp-firstpass`
+  resolve to `UnityStubs`; `Unity.Newtonsoft.Json` to nothing.
+- `LaxAssemblyBinding`, `LaxTypeRefResolution`, `LaxMemberSignatures`, `LaxCallvirt`,
+  `LaxPrivateFieldNames`, `LaxInheritedFieldRefs`, `SkipAccessChecks`, `MonoStringHashCode`,
+  `MonoFloatFormatPrecision`: references that do not match exactly are bound anyway, and Mono
+  behaviours mods relied on are kept.
+- `JitPatchableAssemblies`: `Assembly-CSharp`, so Harmony can patch the game's methods;
+  `JitNoInlinePatchableIntoDynamicMethods`: game methods are not inlined into patches.
+
+Everything Ludeon ships is .NET 10: `tools/asminfo.py $G/{Assembly-CSharp,UnityStubs,Waylith,Waylith.UnityCompat}.dll`
+prints `.NETCoreApp,Version=v10.0` for all four. `Assembly-CSharp` is
+`1.7.9781.31297` and references `System.Runtime 10.0.0.0`, `UnityStubs`, `Waylith`,
+`Brutal.*` (the engine's libraries).
+
+## 1. TargetFramework of a mod assembly
+
+`tools/asminfo.py --tfm $W/*/1.7/Assemblies/*.dll`: 7 installed workshop mods ship a `1.7/`
+folder with assemblies; their 10 dlls split in two:
+
+| Mod (workshop id) | Assembly | TargetFramework | References |
+|---|---|---|---|
+| Harmony (2009463077) | 0Harmony, HarmonyMod | `.NETCoreApp,Version=v10.0` | 0Harmony 3.0.0.0; Assembly-CSharp 1.7.9781, UnityStubs, Waylith |
+| Search and Destroy (3232242247) | SearchAndDestroy | `.NETCoreApp,Version=v10.0` | 0Harmony 2.3.6.0, Assembly-CSharp 1.7.9765, UnityStubs |
+| Fortified Features Framework (3498575851) | Fortified | `.NETCoreApp,Version=v10.0` | 0Harmony 3.0.0.0, Assembly-CSharp 1.7.9781, UnityStubs |
+| same | 0MultiplayerAPI | `.NETFramework,Version=v4.7.2` | |
+| Long Distance (2028511550) | LongDistance | `.NETFramework,Version=v4.7.2` | mscorlib 4.0, Assembly-CSharp 1.7.9781, UnityStubs |
+| Biotech Expansion Core / Mythic (2884018485, 2883216840) | BiotechExpansion_* | `.NETFramework,Version=v4.7.2` | |
+| Winter Taiga Biome 2 (3666855302) | ReelWinterTaiga2 | `.NETFramework,Version=v4.8` | |
+
+The game does not check the target framework: `Verse.ModAssemblyHandler.ReloadAll`
+(`_scratch/src/Assembly-CSharp/Verse/ModAssemblyHandler.cs`) calls `Assembly.LoadFrom` on each
+dll under `Assemblies/` and keeps it if `GetTypes()` does not throw.
+
+**Finding.** `net10.0` is what Waylith is built for: the game, its stubs and the 1.7 Harmony
+all target it, and the mods rebuilt for Waylith (Search and Destroy, Fortified) did too.
+`net472` assemblies are accepted and kept running by the `WaylithClr.Lax*` switches and the
+`mscorlib`/`netstandard` facades; that four installed 1.7 mods still ship `net472` shows the
+game takes them, but nothing here has proved they run cleanly (there is no Waylith
+Player.log yet, see 3).
+
+**Recommendation:** `<TargetFramework>net10.0</TargetFramework>`, compiled against the game's
+own assemblies, so a mod binds exactly and needs none of the Lax switches.
+
+### Is the SDK 8.0.400 enough?
+
+No, not for `net10.0`. `tests/tfm-probe/run.sh` with `dotnet.exe` 8.0.400 (the only SDK:
+`dotnet.exe --list-sdks`; runtimes 6.0 and 8.0):
+
+```
+net10.0 FAILS  error NETSDK1045  (the current .NET SDK does not support targeting .NET 10.0)
+net8.0  FAILS  error CS1705      (Assembly-CSharp uses System.Runtime 10.0.0.0, higher than the referenced 8.0.0.0)
+net472  BUILDS                   (with the Microsoft.NETFramework.ReferenceAssemblies 1.0.3 package)
+```
+
+So with what is installed, `net472` is the only target that compiles; `net10.0` needs a
+.NET 10 SDK on Windows. `net8.0` is a dead end whatever the SDK: the game's own assemblies
+reference .NET 10.
+
+Probe trap: pass the framework through a property the project copies into
+`<TargetFramework>` (the probe uses `-p:ProbeTfm=`). `-p:TargetFramework=` on the command line
+of a single-target project fails restore with NETSDK1013 "TargetFramework ''".
+
+## 2. What to reference, and which Unity APIs still work
+
+Reference, with `Private="false"` (never copy them into the mod):
+
+| Assembly | From | Why |
+|---|---|---|
+| `Assembly-CSharp.dll` | `$G` | the game: `Verse`, `RimWorld` |
+| `UnityStubs.dll` | `$G` | every `UnityEngine.*`, `Unity.*`, `TMPro` type a mod uses; old `UnityEngine.CoreModule` references are redirected here |
+| `0Harmony.dll` | `$W/2009463077/1.7/Assemblies/` | `HarmonyLib` |
+
+`Waylith.UnityCompat.dll` and `Waylith.dll` are not needed for mod-shaped code: the probe
+(`tests/tfm-probe/Probe.cs`: `Verse.Log`, `StaticConstructorOnStartup`, `Mathf`, `Color`,
+`new Harmony(...).PatchAll()`) builds for net472 with only the three above. A mod that touches
+the engine directly (`Waylith.*` namespaces) would add them; we do not, we hook the game.
+
+**Harmony on 1.7 is Harmony 3**: `0Harmony 3.0.0.0`, informational version
+`3.0.0.0-rc.2+1fea026` (`strings -el 0Harmony.dll`), About.xml `modVersion` 3.0.0.0,
+packageId `brrainz.harmony`. The API keeps the `HarmonyLib` namespace (`ilspycmd -l c` lists
+`HarmonyLib.Harmony`, `HarmonyPatch`, `AccessTools`). Search and Destroy was built against
+0Harmony 2.3.6.0 and is still loaded by name (`LaxAssemblyBinding`).
+
+**Unity.** `UnityStubs` (decompiled: `_scratch/src/UnityStubs/`) reimplements the Unity API on
+the Waylith engine: 285 files in `UnityEngine/` alone, plus `UnityEngine.Rendering`, `UI`,
+`InputSystem`, `Unity.Collections`, `Unity.Mathematics`, `Unity.Jobs`, `TMPro`. A member Waylith
+has not implemented calls `UnityStubs.Internal.StubWarner.LogStub()`, which writes one warning
+per call site to the log (`-SuppressUnityStubs` silences it): that is the list of what a mod
+cannot rely on. Counting `LogStub` per file (`grep -rc StubWarner.LogStub _scratch/src/UnityStubs`):
+
+- Fully there (no stub): `GUI`, `GUILayout`, `Debug`, `AssetBundle`, `MonoBehaviour`. Text and
+  textures through `Verse.Widgets` / `ContentFinder` are the game's own code on top of these.
+- Mostly there, a few members stubbed:
+  `Texture2D` (`PackTextures`, `SetPixelData`), `Material` (`SetTexture` with a
+  `RenderTextureSubElement`), `Mesh` (`Optimize`, one `SetIndices` overload), `Shader`
+  (property reflection: `GetPropertyName/Type/RangeLimits`, `GetGlobalTexture`), `Graphics`
+  (`ExecuteCommandBuffer*`, one `Blit` and one `DrawTexture` overload), `Input` (`GetAxis`,
+  touch and IME), `Time.timeScale` setter, `Resources.GetBuiltinResource`, `Camera` (stereo,
+  command buffers).
+- Do not use: `Rendering.CommandBuffer` (30 stubs), `ComputeShader` (12), `CullingGroup`,
+  `ParticleSystem`, `GL`, `VideoPlayer`, `TextCore.LowLevel.FontEngine`, `Profiler`.
+
+Rule for our mods: draw and read through Verse (`Widgets`, `Graphic`, `ContentFinder<Texture2D>`),
+not raw Unity rendering; a `UnityStubs` warning in the log is a bug of ours.
+
+## 3. Player.log, and starting the game for a test
+
+**Where.** On Windows: `%USERPROFILE%\AppData\LocalLow\Ludeon Studios\RimWorld by Ludeon Studios\Logs\Player.log`,
+the previous run in `Player-prev.log` beside it. Under WSL:
+`/mnt/c/Users/Simon/AppData/LocalLow/Ludeon Studios/RimWorld by Ludeon Studios/Logs/Player.log`.
+Shown by:
+
+- `RimWorldWaylith.Bootstrap.ConfigureRuntime` passes `ResolveLogDataRoot()` as the log
+  directory; on Windows that is `ResolvePersistentDataRoot()` = LocalLow (known folder
+  `A520A1A4-…`) + `Ludeon Studios\RimWorld by Ludeon Studios` (`_scratch/src/RimWorld/RimWorldWaylith/Bootstrap.cs`).
+- `Waylith.Logging.FileLog` writes `Logs/Player.log` under it and rotates `Player-prev.log`
+  (`_scratch/src/Waylith/Waylith.Logging/FileLog.cs`, `LogSubfolder = "Logs"`).
+- `UnityEngine.Application.consoleLogPath` returns the same path (`_scratch/src/UnityStubs/UnityEngine/Application.cs`).
+
+This is **one folder deeper than under Unity**: the `Player.log` directly in
+`RimWorld by Ludeon Studios\` is the old 1.6 log (it starts with `Mono path[0]`, engine
+2022.3.35f1; `Config/LastPlayedVersion.txt` says `1.6.4566`). `Logs\` does not exist yet:
+Waylith has not been run on this machine since its install (2026-10-13 09:04, `ls -l $G/Version.txt`).
+`-savedatafolder=` moves saves and config, not the log. `-NoFileLog` disables the file.
+
+**Starting for a test.** Switches read by `RimWorldWaylith.Program.Main` and `Bootstrap`
+(matched case-insensitively, `-` or `+` prefix, values as `-name=value`,
+`Verse.GenCommandLine`):
+
+| Switch | Effect | Source |
+|---|---|---|
+| `-headless` | no window, no graphics device, audio on the null output, still boots the Entry scene and loads mods | `Program.cs`, `Waylith/EngineApplication.cs` (ctor, `RunLoop` → `RunHeadlessLoop`) |
+| `-QuitAfterBoot` | `Root.Shutdown()` 180 frames after the game finished loading (`PlayDataLoader.Loaded`, no long event) | `Bootstrap.RunAfterBootSwitches` |
+| `-ScreenshotAfterBoot=<file>` | screenshot 120 frames after boot | same |
+| `-quicktest` | the classic quick test: Crashlanded, Cassandra Rough, straight into a map | `Verse/QuickStarter.cs`, `Root_Play.SetupForQuickTestPlay` |
+| `-savedatafolder=<dir>` | saves, config and shader cache elsewhere | `Bootstrap.ResolveCacheRootOverride` |
+| `-console` | attaches a console to the Windows process (also implied by `-headless`) | `WindowsConsole.cs` |
+| `-Verbose` | trace-level logging | `Program.InitLogger` |
+| `-SuppressUnityStubs`, `-NoFileLog`, `-NoCrashDialog` | as named | `Program.cs` |
+
+So `RimWorld.exe -headless -QuitAfterBoot` is the candidate for an unattended load test: it
+should load every active mod, write Player.log and exit, with no window and no sound. Not run
+yet (an agent does not launch the game unasked); proving it is ticket r4's.
+
+## 4. ModUpdating.txt
+
+Nothing new for 1.7. `$G/ModUpdating.txt` is dated 2021-07-20 (`ls -l`); its CHANGELOG has
+only `1.0 -> 1.1` (`grep -n -- '->' ModUpdating.txt`), and it never mentions .NET, Unity
+replacement, Harmony or Waylith. Its MOD FILE STRUCTURE, MOD METADATA and LOAD FOLDERS
+sections still apply: Harmony's own `LoadFolders.xml` has a `<v1.7>` entry loading `/` and
+`1.7` (`$W/2009463077/LoadFolders.xml`), the layout we follow.

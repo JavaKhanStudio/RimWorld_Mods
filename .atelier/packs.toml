@@ -13,15 +13,21 @@ context = """
 RimLib is the library every mod on this board and its sub boards depends on.
 Source: Source/RimLib/ (planned), one .csproj, built by tools/build.sh (planned) into
 Mods/RimLib/1.7/Assemblies/RimLib.dll. Built assemblies are gitignored.
-Target: RimWorld 1.7 "Waylith". The game runs on its own .NET 10 runtime
-(/mnt/e/steam/steamapps/common/RimWorld/RimWorld.runtimeconfig.json, 10.0.10-waylithclr.dev)
-with UnityEngine* redirected to UnityStubs.dll. Game code: Assembly-CSharp.dll beside it.
-Which TargetFramework a mod must use is the Waylith survey's finding: docs/waylith.md (planned).
-Every hook goes through Harmony 2 (workshop 2009463077, ships 1.7/Assemblies/0Harmony.dll):
-reference it, never ship a copy. We hook the reference game, we never replace its loop: a
-prefix returning false needs a comment saying why.
-Proof a change works is the game's Player.log (path in docs/waylith.md, planned): agents
-cannot see the game, Simon runs it.
+Target: RimWorld 1.7 "Waylith", surveyed in docs/waylith.md (read it before choosing a
+reference or a Unity call). The game runs on its own .NET 10 runtime
+(/mnt/e/steam/steamapps/common/RimWorld/RimWorld.runtimeconfig.json, 10.0.10-waylithclr.dev);
+Assembly-CSharp, UnityStubs and the 1.7 Harmony all target net10.0, and so do we.
+Reference, Private=false, never copied into the mod: Assembly-CSharp.dll and UnityStubs.dll
+(game folder), 0Harmony.dll (workshop 2009463077/1.7/Assemblies/). Not Waylith*.dll.
+Harmony on 1.7 is Harmony 3 (0Harmony 3.0.0.0-rc.2), namespace HarmonyLib unchanged.
+Unity is UnityStubs: an unimplemented member logs a UnityStubs warning, and one in the log is
+our bug. Draw through Verse (Widgets, Graphic, ContentFinder), never CommandBuffer,
+ComputeShader, GL or ParticleSystem (stubs: docs/waylith.md section 2).
+We hook the reference game, we never replace its loop: a prefix returning false needs a
+comment saying why.
+Proof a change works is the game's log, which moved one folder down under Waylith:
+.../LocalLow/Ludeon Studios/RimWorld by Ludeon Studios/Logs/Player.log. The Player.log
+directly in "RimWorld by Ludeon Studios/" is the old 1.6 Unity log: never read that one.
 """
 
 [tags.defs]
@@ -48,13 +54,21 @@ color = "#5a6b7d"
 sort = 30
 context = """
 There is no dotnet inside WSL. The SDK is Windows': /mnt/c/Program Files/dotnet/sdk/8.0.400,
-called as dotnet.exe from WSL with Windows paths (wslpath -w).
+called as dotnet.exe from WSL with Windows paths (wslpath -w). SDK 8 cannot build net10.0
+(NETSDK1045) and net8.0 fails against the game (CS1705): only net472 compiles with it.
+tests/tfm-probe/run.sh <tfm> rebuilds that verdict; docs/waylith.md section 1 has it.
+Two dotnet.exe traps from WSL: a Windows path ending in a backslash before a closing quote
+eats the quote (end paths in '/'), and -p:TargetFramework= on the command line breaks
+restore (NETSDK1013 "TargetFramework ''"): put the framework in the .csproj.
+tools/asminfo.py <dll> prints an assembly's TargetFramework and references without dotnet.
 tools/build.sh (planned): builds every Source/*/ project into its Mods/<Mod>/1.7/Assemblies/.
 tools/deploy.sh (planned): copies Mods/<Mod>/ into /mnt/e/steam/steamapps/common/RimWorld/Mods/.
 That folder already holds Simon's ToolkitUtils.v7.0.5.0.beta: deploy only our own folders,
 never clean the whole Mods/ directory.
 The game is a Windows program with a window and sound: an agent never launches it unasked.
-A load is proved by a line in Player.log, after Simon ran the game.
+A load is proved by a line in Logs/Player.log (path in the lib pack), after the game ran.
+Waylith has switches for an unattended run, unproven here until r4: -headless (no window,
+null audio, still loads mods), -QuitAfterBoot, -quicktest, -savedatafolder=<dir>.
 """
 
 [tags.art]
