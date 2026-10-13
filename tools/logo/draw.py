@@ -2,7 +2,8 @@
 (UI/HeroArt/RimWorldLogo, Ludeon Studios): a silver ring round a ball-tipped star,
 black outline, white-to-grey gradient. Ours are redrawn, not copied.
 Usage: python draw.py <outdir>          (writes a.svg b.svg c.svg)
-       python draw.py --final <file>   (writes the chosen mark, worn)"""
+       python draw.py --final <file>   (writes the chosen mark, worn)
+       python draw.py --assetgen <file> (rimworld-assetgen's mark, r16)"""
 import math, sys, os
 
 HEAD = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
@@ -63,7 +64,7 @@ def mark_b():
             + '    <circle cx="32" cy="32" r="3.6" fill="#2a2a2a" stroke="#000" stroke-width="1.5"/>\n')
     return HEAD + outlined(body) + "</svg>\n"
 
-def damage(seed=7):
+def damage(seed=7, metal=None):
     """Chips and scratches over the silver, like the grunge on the game's title:
     sparse at the top, thicker toward the bottom. Clipped to the silver only."""
     import random
@@ -76,8 +77,10 @@ def damage(seed=7):
         r = ro if k % 4 in (1, 2) else ri
         a = math.radians(-90 + (k - 1.5) * 360 / (4 * n))
         pts.append(f"{f(32 + r * math.cos(a))},{f(32 + r * math.sin(a))}")
-    clip += '      <path d="M' + " L".join(pts) + ' Z"/>\n'
-    clip += "".join(f'      <circle cx="{f(x)}" cy="{f(y)}" r="2.4"/>\n' for x, y in tips(32, 32, 14.5, n=6))
+    if metal is None:
+        metal = '      <path d="M' + " L".join(pts) + ' Z"/>\n' + "".join(
+            f'      <circle cx="{f(x)}" cy="{f(y)}" r="2.4"/>\n' for x, y in tips(32, 32, 14.5, n=6))
+    clip += metal
     clip += '    </clipPath>\n'
     out = []
     for _ in range(170):
@@ -99,6 +102,34 @@ def damage(seed=7):
                  'stroke-linecap="round" fill="none"/>\n')
     rust = ('    <circle cx="32" cy="32" r="30" fill="url(#grime)" opacity="0.55"/>\n')
     return clip, '  <g clip-path="url(#metal)">\n' + rust + chips + scratches + '  </g>\n'
+
+def sparkle(cx, cy, ro, ri, ball):
+    """A four-point star with ball tips: the asset generator's spark."""
+    shape = star(cx, cy, ro, ri, n=4)
+    return shape, [(x, y, ball) for x, y in tips(cx, cy, ro, n=4)]
+
+def worn(svg, metal, seed=7):
+    """The r6 finish: warmer silver, grime, chips and scratches on the metal only."""
+    clip, wear = damage(seed, metal=metal)
+    svg = svg.replace('<stop offset="0" stop-color="#f4f4f4"/><stop offset="1" stop-color="#8c8c8c"/>',
+                      '<stop offset="0" stop-color="#e9e6df"/><stop offset="1" stop-color="#7d7871"/>')
+    grime = ('    <radialGradient id="grime" cx="0.5" cy="0.85" r="0.75">\n'
+             '      <stop offset="0" stop-color="#5a4a3a" stop-opacity="0.6"/>'
+             '<stop offset="1" stop-color="#5a4a3a" stop-opacity="0"/>\n'
+             '    </radialGradient>\n')
+    svg = svg.replace("  </defs>", grime + clip + "  </defs>")
+    return svg.replace("</svg>", wear + "</svg>")
+
+def mark_assetgen():
+    """r16, rimworld-assetgen: the board's worn ring, a big and a small ball spark inside
+    (the generator), a sibling of the rimworld mark rather than a new one."""
+    big, bb = sparkle(29.5, 34, 13, 5.6, 2.5)
+    small, sb = sparkle(41.5, 21, 5.5, 2.5, 1.3)
+    body = "".join(f'    <path d="{d}" fill="FILL" SW/>\n' for d in (big, small))
+    body += "".join(f'    <circle cx="{f(x)}" cy="{f(y)}" r="{r}" fill="FILL" SW/>\n' for x, y, r in bb + sb)
+    metal = "".join(f'      <path d="{d}"/>\n' for d in (big, small)) + "".join(
+        f'      <circle cx="{f(x)}" cy="{f(y)}" r="{r}"/>\n' for x, y, r in bb + sb)
+    return worn(HEAD + outlined(body) + "</svg>\n", metal, seed=11)
 
 def mark_final():
     """r6, Simon's choice: fig. 5 (mark B), worn like the game's title."""
@@ -124,6 +155,10 @@ def mark_c():
     return HEAD + outlined(body) + outlined(small) + "</svg>\n"
 
 if __name__ == "__main__":
+    if sys.argv[1] == "--assetgen":
+        with open(sys.argv[2], "w", newline="\n") as fh:
+            fh.write(mark_assetgen())
+        sys.exit()
     if sys.argv[1] == "--final":
         with open(sys.argv[2], "w", newline="\n") as fh:
             fh.write(mark_final())
