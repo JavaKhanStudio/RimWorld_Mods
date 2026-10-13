@@ -107,7 +107,7 @@ The loop: tools/build.sh && tools/deploy.sh && tools/run-game.sh (~45 s).
 
 [tags.art]
 label = "Art and assets"
-description = "Textures, sounds and previews of each mod, and the AI asset generator that will produce them"
+description = "Textures, sounds and previews of each mod, and the family's board marks (tools/logo/draw.py). Work on the AI asset generator itself belongs to the rimworld-assetgen sub board"
 color = "#8a4f7a"
 sort = 40
 context = """
