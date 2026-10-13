@@ -126,3 +126,19 @@ description and in its README: we always attribute.
 The AI asset generator is its own sub board, rimworld-assetgen (GitHub/RimWorld_AssetGen):
 its tickets go there, not here.
 """
+
+[tags.meta]
+label = 'Board meta'
+description = 'Board-meta upkeep across every tag: context packs (.atelier/packs.toml), the lexicon (atelier term), doctrine wording. Not routing (#coordinator), not code (d3)'
+context = """
+Board-meta writing: the words every other session reads before it works. Decided by Simon in d3.
+Context packs live in .atelier/packs.toml, one [tags.<slug>] table each; edit there, keep each
+under the 20-line cap (atelier init reports the ones over), and use /write-context-pack.
+A pack naming a file that moved is worse than no pack: check every path it names exists
+(Source/<Mod>/, Mods/<Mod>/1.7/, tools/*.sh, docs/waylith.md) before calling it right.
+The mods are their own repos beside this one (../RimWorld_SuperChicken ...): tools/build.sh and
+tools/deploy.sh --repo DIR; a pack that says Mods/<Mod>/Textures for them is stale.
+The lexicon: atelier term (see /write-lexicon); define a word from the code that uses it.
+Routing, tag vocabulary and routing eval are #coordinator, not here.
+Commit .atelier/packs.toml with the ticket; nothing else in the repo changes for meta work.
+"""
