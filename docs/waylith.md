@@ -186,6 +186,28 @@ A direct `RimWorld.exe` start does see workshop mods: with `tools/gamedata/Confi
 listing `brrainz.harmony` and `javakhanstudio.rimlib`, the r4 run logged
 `Harmony Mod v3.0.0.0; Harmony library v3.0.0.0-rc.2` then `[RimLib] 0.1.0.0 loaded on 1.7.4976 rev1043`.
 
+**Letting game time pass in a test (r30).** Headless ticks at full speed: no dev mode, no flag.
+`tests/tick-rate/run.sh` (a test mod; prints its `[tickrate]` lines, exit 0 on PASS) measured on
+2026-10-13 with the default mod list: once the quick test is playable (`Find.CurrentMap` set,
+`!LongEventHandler.AnyEventNowOrWaiting`), Normal runs 52 ticks/s at ~900 frames/s
+(`RunHeadlessLoop` spins without a frame cap; `Time.deltaTime` is the real Stopwatch delta,
+capped at `maximumDeltaTime` 1/3 s), and `Find.TickManager.CurTimeSpeed = TimeSpeed.Ultrafast`
+set from a `GameComponentUpdate` holds (`TickRateMultiplier` 15): 2500 ticks pass in 2.8 s.
+The setter is refused silently while `Current.Game.PlayerHasControl` is false (`TickManager.CurTimeSpeed`),
+so set it once playable. `-QuitAfterBoot` (fixed in `run-game.sh`) calls `Root.Shutdown()` 180
+frames after boot, a fraction of a second here: a test that lets time pass holds it with a
+`Root.Shutdown` prefix until it is done (`tests/tick-rate/TickRateTest.cs`).
+
+**Headless hang: the colonist bar.** `UI.screenWidth` and `screenHeight` are 0 headless, so
+`ColonistBarDrawLocsFinder.FindBestScale` (`while (true)` until the colonists fit in
+`UI.screenWidth - 520`) never returns: anything that recaches `Find.ColonistBar.Entries` hangs
+the game for good (the probe stops it after 100000 tries and logs `HANGS`). The game itself only
+does that from the GUI, which headless does not draw; Twitch Toolkit's
+`GameComponentPawns.GameComponentTick` calls `Find.ColonistBar.GetColonistsInOrder()` every 1000
+ticks, so a run with it loaded freezes at tick 1000 (`run.sh ../RimWorld_TwitchMod/tests/load/gamedata`:
+fast up to tick 978, then no log line until the 900 s timeout). The slow ticking first reported
+from that mod list did not reproduce here.
+
 ## 4. ModUpdating.txt
 
 Nothing new for 1.7. `$G/ModUpdating.txt` is dated 2021-07-20 (`ls -l`); its CHANGELOG has

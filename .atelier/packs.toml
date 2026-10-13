@@ -103,6 +103,10 @@ tools/gamedata/: Harmony, Core, the five DLCs, RimLib. A direct start sees works
 A load is proved by a line in that Player.log: RimLib logs
 "[RimLib] <version> loaded on <game version>" from RimLibMod's constructor.
 The loop: tools/build.sh && tools/deploy.sh && tools/run-game.sh (~45 s).
+Game time passes at full speed headless: Ultrafast set once playable gives 2500 ticks in 3 s, and
+-QuitAfterBoot must be held by a Root.Shutdown prefix (tests/tick-rate, docs/waylith.md section 3).
+Never touch Find.ColonistBar headless (UI.screenWidth 0: it loops forever, r33) nor map pawns off
+the main thread (the crash report lands in Simon's LocalLow/Crashes, r32).
 """
 
 [tags.art]
