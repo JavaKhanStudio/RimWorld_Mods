@@ -23,15 +23,20 @@ RimLib (a shared C# library) and the RimWorld mods built on it, for **Waylith (R
 ```bash
 tools/build.sh      # dotnet.exe build Source/RimLib, output into Mods/RimLib/1.7/Assemblies
 tools/deploy.sh     # copy Mods/<mod> into the game's Mods/ folder
+tools/run-game.sh   # start the game headless, quick test, sound off; keeps its Player.log
 ```
 
-The game is a Windows program: an agent cannot see it. Proof that a mod loaded is a line in
-the game's `Logs/Player.log` (path in `docs/waylith.md` §3), read after the game ran.
+The game is a Windows program: an agent cannot see it. An agent starts it with
+`tools/run-game.sh` and nothing else (headless, quick test, sound off, its own save data
+folder; Simon's decision d1). Proof that a mod loaded is a line in the `Player.log` that
+script keeps (`docs/waylith.md` §3).
 
 ## Rules
 
 - Hook the reference game, never replace its loop: a Harmony prefix that skips the original
   needs a reason in the code.
 - Attribute every borrowed line, asset and mod; keep the original licence.
+- Our code is AGPL-3.0 (`LICENSE`), our assets CC BY-SA 4.0. Each mod is its own repo beside
+  this one, with its own sub board.
 
 ## Traps

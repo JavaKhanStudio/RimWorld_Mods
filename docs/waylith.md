@@ -164,9 +164,17 @@ Waylith has not been run on this machine since its install (2026-10-13 09:04, `l
 | `-Verbose` | trace-level logging | `Program.InitLogger` |
 | `-SuppressUnityStubs`, `-NoFileLog`, `-NoCrashDialog` | as named | `Program.cs` |
 
-So `RimWorld.exe -headless -QuitAfterBoot` is the candidate for an unattended load test: it
-should load every active mod, write Player.log and exit, with no window and no sound. Not run
-yet (an agent does not launch the game unasked); proving it is ticket r4's.
+**Proved on 2026-10-13** with `tools/run-game.sh` (Simon's decision d1: an agent may start the
+game with `-quicktest` and the sound off): `RimWorld.exe -headless -quicktest -QuitAfterBoot
+-NoCrashDialog -savedatafolder=<repo>\_scratch\gamedata` opened no window, played no sound,
+reached `Initializing new game with mods:` and exited 0 after 46 s. Its Player.log header
+shows `Runtime: .NET 10.0.10-waylithclr.dev` and `Save data folder overridden to ...`; the
+isolated folder got a fresh `Config/ModsConfig.xml` (Core and the five DLCs), and Simon's own
+`Config/LastPlayedVersion.txt` still read `1.6.4566` afterwards. Two lines every headless run
+logs and that are not ours: `ERROR [Verse] Resolution too small (0x0)` and
+`WARN [UnityStubs] DrawTexture (Graphics.cs:434): Stub!`. The run still writes the shared
+`Logs/Player.log` (rotating the previous one to `Player-prev.log`); the script copies it out.
+Not yet known: whether a direct `RimWorld.exe` start sees workshop mods (Harmony is one).
 
 ## 4. ModUpdating.txt
 

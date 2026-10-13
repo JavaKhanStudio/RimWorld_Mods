@@ -25,6 +25,8 @@ our bug. Draw through Verse (Widgets, Graphic, ContentFinder), never CommandBuff
 ComputeShader, GL or ParticleSystem (stubs: docs/waylith.md section 2).
 We hook the reference game, we never replace its loop: a prefix returning false needs a
 comment saying why.
+Mods are separate repos beside this one (decision d1), each with its own sub board, all
+depending on RimLib. Code is AGPL-3.0 (LICENSE), assets CC BY-SA 4.0.
 Proof a change works is the game's log, which moved one folder down under Waylith:
 .../LocalLow/Ludeon Studios/RimWorld by Ludeon Studios/Logs/Player.log. The Player.log
 directly in "RimWorld by Ludeon Studios/" is the old 1.6 Unity log: never read that one.
@@ -65,10 +67,16 @@ tools/build.sh (planned): builds every Source/*/ project into its Mods/<Mod>/1.7
 tools/deploy.sh (planned): copies Mods/<Mod>/ into /mnt/e/steam/steamapps/common/RimWorld/Mods/.
 That folder already holds Simon's ToolkitUtils.v7.0.5.0.beta: deploy only our own folders,
 never clean the whole Mods/ directory.
-The game is a Windows program with a window and sound: an agent never launches it unasked.
-A load is proved by a line in Logs/Player.log (path in the lib pack), after the game ran.
-Waylith has switches for an unattended run, unproven here until r4: -headless (no window,
-null audio, still loads mods), -QuitAfterBoot, -quicktest, -savedatafolder=<dir>.
+The game is a Windows program with a window and sound. An agent starts it with
+tools/run-game.sh and no other way (Simon's d1): it takes no arguments and always passes
+-headless (no window, null audio) -quicktest -QuitAfterBoot -NoCrashDialog and
+-savedatafolder=_scratch/gamedata, so Simon's own config and mod list are never touched.
+It refuses if RimWorld is already running, kills it after RUN_GAME_TIMEOUT (900 s), and
+copies the run's Player.log to _scratch/gamedata/Player.log. A bare run takes ~46 s.
+The mod list it loads is _scratch/gamedata/Config/ModsConfig.xml, seeded from
+tools/gamedata/ (planned) when that exists. Headless always logs
+"Resolution too small (0x0)" and a UnityStubs DrawTexture warning: the game's, not ours.
+A load is proved by a line in that Player.log.
 """
 
 [tags.art]

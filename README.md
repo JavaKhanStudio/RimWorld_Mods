@@ -25,10 +25,31 @@ tools/                build and deploy scripts
 docs/waylith.md       what changed for modders in Waylith
 ```
 
+## Sub projects
+
+Each mod is its own repository beside this one (`GitHub/<Repo>/`, as X4's mods sit beside
+X4_Mods) and its own sub board under this board; this repository holds RimLib only.
+
+1. **Super chicken** (new animal types): the first, once RimLib loads.
+2. **Twitch integration**: a fork of SirRandoo's
+   [ToolkitUtils](https://github.com/SirRandoo/ToolkitUtils) (AGPL-3.0, needs hodlhodl's Twitch
+   Toolkit) updated for Waylith. The fork keeps AGPL-3.0 and SirRandoo's name and copyright.
+3. **AI asset generator**, and more.
+
+## Licence
+
+Code: [GNU AGPL-3.0](LICENSE), RimLib and our own mods alike. Assets (textures, sounds):
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Anything borrowed keeps its
+own licence and names its author.
+
 ## Run it
 
-Nothing runs yet. The first tickets build RimLib, deploy it into the game's `Mods/` folder
-and prove it loads.
+Nothing of ours runs yet. The first tickets build RimLib, deploy it into the game's `Mods/`
+folder and prove it loads.
+
+The game can be started unattended: `tools/run-game.sh` runs it headless (no window, no
+sound) into a quick-test map with its own save data folder, waits for it to quit and keeps
+its `Player.log`. That is the only way an agent starts the game.
 
 Game install on this machine: `E:\steam\steamapps\common\RimWorld`
 (`/mnt/e/steam/steamapps/common/RimWorld` under WSL).
