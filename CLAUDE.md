@@ -23,6 +23,8 @@ RimLib (a shared C# library) and the RimWorld mods built on it, for **Waylith (R
 ```bash
 tools/build.sh      # dotnet.exe build every Source/<Mod>/<Mod>.csproj -> Mods/<Mod>/1.7/Assemblies/<Mod>.dll
 tools/deploy.sh     # copy our Mods/<Mod>/ into the game's Mods/ (only ours; never cleans Mods/)
+tools/build.sh --repo ../RimWorld_SuperChicken    # the same for a mod that is its own repo (its root
+tools/deploy.sh --repo ../RimWorld_SuperChicken   # is the mod folder); built against our RimLib.dll
 tools/run-game.sh   # start the game headless, quick test, sound off; keeps its Player.log
 ```
 

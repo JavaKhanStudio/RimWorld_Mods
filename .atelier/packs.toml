@@ -80,6 +80,11 @@ tools/deploy.sh [Mod...]: rsyncs each Mods/<Mod>/ (pdb excluded, --delete inside
 only) into /mnt/e/steam/steamapps/common/RimWorld/Mods/<Mod>/.
 That folder already holds Simon's ToolkitUtils.v7.0.5.0.beta: deploy only our own folders,
 never clean the whole Mods/ directory.
+A mod that is its own repo beside this one (RimWorld_SuperChicken; d1 on rimworld-superchicken)
+has no build tools of its own: build.sh --repo DIR builds DIR/Source/<Mod>/<Mod>.csproj into
+DIR/1.7/Assemblies/ with -p:RimLibDir= this checkout's RimLib (build RimLib first), and
+deploy.sh --repo DIR ships only About, LoadFolders.xml, 1.*, Defs, Patches, Languages, Textures,
+Sounds of DIR to the game's Mods/<Mod>/ (--delete-excluded: nothing else lingers there).
 The game is a Windows program with a window and sound. An agent starts it with
 tools/run-game.sh and no other way (Simon's d1): it takes no arguments and always passes
 -headless (no window, null audio) -quicktest -QuitAfterBoot -NoCrashDialog and
