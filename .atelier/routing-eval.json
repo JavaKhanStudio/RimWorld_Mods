@@ -1,0 +1,113 @@
+{
+ "board": "rimworld",
+ "built_at": "2026-10-13 11:40:01",
+ "tags": [
+  "art",
+  "build",
+  "commissar",
+  "coordinator",
+  "defs",
+  "lib"
+ ],
+ "tickets": [
+  {
+   "ref": "r22",
+   "title": "Grade sampled closes",
+   "detail": "Closes sampled for Simon's review (r839). Grade each 1-5 as he scores: 1 really bad, 2 bad, 3 neutral, 4 good, 5 very good. Read `atelier show <ref>` and what its closing note says it committed (git show). Was it the right thing, done well, and closed honestly? Your grade is set beside his, never shown to him first, and never counts against the persona.\n\n  r20\n\nFor each: `atelier grade <ref> <1-5> --why \"...\"` (one sentence, the reason). Then close this ticket.\n\nDone (zeno-DESKTOP-8U27D5I-rimworld-7) 2026-10-13 09:53: Graded r20: 4 (icon in place and committed, reproducible via draw.py, render attached, honest close; design sound but generic).",
+   "tags": [
+    "commissar"
+   ]
+  },
+  {
+   "ref": "r20",
+   "title": "Logo for sub project rimworld-twitchmod",
+   "detail": "Wanted: board rimworld-twitchmod, split off rimworld, has no logo: no icon.png at its root\n/mnt/c/Users/Simon/Documents/GitHub/RimWorld_TwitchMod, so its board mark is a letter. launch.board_icon turns\n<root>/icon.png (or icon.svg) into the mark with no setting.\n\nDo: make the image and put it there (this board names no recipe: [split] logo_recipe in projects/rimworld.toml).\n\nDone when: /mnt/c/Users/Simon/Documents/GitHub/RimWorld_TwitchMod/icon.png exists and the board shows it as its mark. Attach a render of the final mark and close with --saved <its path>:\nit is Simon's livrable (r14).\nDiscovered while: the split of rimworld-twitchmod (r1477).\n\nDone (cass-DESKTOP-8U27D5I-rimworld-2) 2026-10-13 09:52: icon.png (512 px) put at RimWorld_TwitchMod's root: rimworld's worn silver ring (r6) with a chat bubble inside whose three dots are the ball star's balls (viewers talking to the game). It is deliberately not Twitch's glyph, which is their trademark. It reads at 32 px. Drawn by RimWorld_Mods/tools/logo/draw.py --twitchmod (commit 2b0d80e, pushed; the earlier marks redraw byte-identical). The icon is committed in RimWorld_TwitchMod on branch waylith as 544b3a31, local only: that repo's only remote is SirRandoo's upstream, which is not ours to push to. The board wears it: /api/v1/icon?project=rimworld-twitchmod returns 200 with the image. Render attached.\nNote (DESKTOP-8U27D5I-rimworld) 2026-10-13 09:53: Quality of 2b0d80eb33 against its parent: no measure moved",
+   "tags": [
+    "art"
+   ]
+  },
+  {
+   "ref": "r23",
+   "title": "run-game.sh: isolate the mods' own LocalLow folders (TwitchToolkit/, ToolkitCore/...) from Simon's real ones",
+   "detail": "What is wrong: tools/run-game.sh isolates the game's data with -savedatafolder, but mods that build their own path from Application.persistentDataPath (LocalLow\\Ludeon Studios\\RimWorld by Ludeon Studios\\) ignore it. Twitch Toolkit (nry.twitchtoolkit, workshop 3013874066) does: rimworld-twitchmod r2's run (2026-10-13 10:00) read Simon's real TwitchToolkit/ViewerData.json and REWROTE his TwitchToolkit/StoreItems.json (4203 items -> 405) and StoreIncidents.json (alert twitchtoolkit-wrote-localow on rimworld-twitchmod). Same risk for ToolkitCore/, HugsLib/, and anything else a mod writes there (that folder lists CameraPlus, CharacterEditor, HugsLib, PawnEditor, RealRuins, RocketMan, ToolkitCore, TwitchToolkit...).\nWanted: a run through run-game.sh never writes into Simon's LocalLow except the shared Logs/Player.log the script already copies. Options to weigh: (a) before the run, snapshot every top-level folder of LocalLow except Logs/ (or just the ones the seeded mod list's mods own) and restore it after, even on timeout; (b) refuse to start when the mod list contains a mod known to write there (deny-list); (c) find whether UnityStubs' Application.persistentDataPath follows -savedatafolder (docs/waylith.md §3 says it does not move the log; check UnityStubs/UnityEngine/Application.cs) — if Waylith can be made to point it at the save folder, that is the clean fix.\nProves it done: a test run with nry.toolkitcore + nry.twitchtoolkit in the seed (rimworld-twitchmod tests/twitchtoolkit",
+   "tags": [
+    "build"
+   ]
+  },
+  {
+   "ref": "r14",
+   "title": "A test mod that proves Patcher.PatchAll survives a broken patch",
+   "detail": "Wanted: a committed proof of RimLib.Patcher.PatchAll's failure path (Source/RimLib/Patcher.cs:28-41). Today only the success path is proved by a commit (r5, 64dfe18). The failure path was checked ONCE by hand: a temporary [HarmonyPatch(typeof(Verse.Game), \"NoSuchMethod\")] class in RimLib logged \"ERROR ... [RimLib] RimLib (javakhanstudio.rimlib): patch RimLib.Patches.AA_Broken failed, the others still apply\" plus \"1 patch classes applied, 1 failed\", and the FinalizeInit postfix still ran. That class was removed, so nothing re-proves it.\nDo: a tiny test mod under tests/ (its own csproj referencing RimLib.dll Private=false, About.xml depending on javakhanstudio.rimlib) with one good and one broken patch class, deployed only when a test asks for it, never by default (tools/deploy.sh copies Mods/* only; tools/gamedata/Config/ModsConfig.xml is the mod list). A script under tests/ runs build, deploy, tools/run-game.sh and greps both lines.\nAlso note: two patch classes in one mod patching the SAME method: the second logs no \"patched\" line (Patcher diffs harmony.GetPatchedMethods(), owner-filtered). Fix if cheap (count patches per owner instead), else say it in the Patcher doc comment.\nDone when: the script exits 0 on the run that has both lines and the good patch's line, and fails if either is missing.\nOUT of scope: any new RimLib API.\nDiscovered while: r5 (first Harmony hook through RimLib).\n\nDone (iris-DESKTOP-8U27D5I-rimworld-4) 2026-10-13 09:45: Commit a29c3cb, pushed to origin/m",
+   "tags": [
+    "lib"
+   ]
+  },
+  {
+   "ref": "r18",
+   "title": "Logo for sub project rimworld-superchicken",
+   "detail": "Wanted: board rimworld-superchicken, split off rimworld, has no logo: no icon.png at its root\n/mnt/c/Users/Simon/Documents/GitHub/RimWorld_SuperChicken, so its board mark is a letter. launch.board_icon turns\n<root>/icon.png (or icon.svg) into the mark with no setting.\n\nDo: make the image and put it there (this board names no recipe: [split] logo_recipe in projects/rimworld.toml).\n\nDone when: /mnt/c/Users/Simon/Documents/GitHub/RimWorld_SuperChicken/icon.png exists and the board shows it as its mark. Attach a render of the final mark and close with --saved <its path>:\nit is Simon's livrable (r14).\nDiscovered while: the split of rimworld-superchicken (r1477).\n\nDone (cass-DESKTOP-8U27D5I-rimworld-2) 2026-10-13 09:50: icon.png (512 px) put at RimWorld_SuperChicken's root: rimworld's worn silver ring (r6) with a chicken inside wearing the game's ball star on its breast. It reads at 32 px. Drawn by RimWorld_Mods/tools/logo/draw.py --superchicken (commit 3cc8cd5, pushed; the r6 icon.svg and the r16 assetgen mark redraw byte-identical). The icon is committed in RimWorld_SuperChicken as d3571f6, local only: no remote. The board wears it: /api/v1/icon?project=rimworld-superchicken returns 200 with the image (served as WebP). Render attached. The bird has no translucent grime layer: cairosvg doubles it where clip shapes overlap. It keeps the chips and scratches.\nNote (DESKTOP-8U27D5I-rimworld) 2026-10-13 09:51: Quality of 3cc8cd520f against its parent: no measure moved",
+   "tags": [
+    "art"
+   ]
+  },
+  {
+   "ref": "r7",
+   "title": "Choose how Health measures this code",
+   "detail": "quality --preset found no stack: the repo has no code yet, and quality.PRESETS has no C# row (python, javascript, sonar, site; filed on atelier). Once Simon answers: write the [quality] block he chose at the FOOT of atelier's boards.local/rimworld.toml, then 'bin/atelier --project rimworld quality --record' for a first point. Best done after r3 (RimLib builds), so there is code to measure.\nNote (hal-DESKTOP-8U27D5I-rimworld-3) 2026-10-13 09:37: Blocked on atelier r28 (the C# row in quality.PRESETS): another session has it uncommitted, running its suite. Waiting up to 10 min for it to land, else release.\n\nDone (hal-DESKTOP-8U27D5I-rimworld-3) 2026-10-13 09:39: Commit 6b2c9b3 (pushed to origin/main). Health measures with atelier's csharp preset (r28, landed as atelier 0200d6d): a [quality] block, measure = \".../atelier/tools/measure_stack.py cs\", is now at the foot of atelier's boards.local/rimworld.toml. The preset builds the shallowest .sln/.slnx, or every .csproj if there is none. With no solution it also built tests/tfm-probe, which fails NETSDK1013 without run.sh's -p:ProbeTfm, so every point would have carried one standing error. RimWorld_Mods.slnx now lists only Source/RimLib. The #build pack says a new Source/ project goes in it. First point recorded: cs_errors=0, cs_warnings=0, ncloc_cs=27, about 5 s on a worktree. It was recorded on cae335a, then again on 6b2c9b3 after the amend (unchanged).\nNote (DESKTOP-8U27D5I-rimworld) 2026-10-13 09:43: Quality of 6b2c9b3e86 again",
+   "tags": [
+    "build"
+   ]
+  },
+  {
+   "ref": "r5",
+   "title": "First hook through RimLib: a Harmony helper and one postfix on the reference game",
+   "detail": "RimLib's first public API: one call a mod makes to register its Harmony patches under its own id (packageId), each patch applied logged once, a failed patch logged with the mod's name and NOT stopping the others. Prove it with one postfix in RimLib on a reference game method that runs on game start or colony load (pick one, name it in the code), logging a line.\nD1: hook, never replace: no prefix returning false. Done when the postfix's line is in Player.log after a game start, and README.md says how a mod depends on RimLib (About.xml modDependencies + loadAfter).\nNote (hal-DESKTOP-8U27D5I-rimworld-1) 2026-10-13 09:37: handed over: r5 (first Harmony hook through RimLib); verify it with tools/build.sh && tools/deploy.sh && tools/run-game.sh and a grep in _scratch/gamedata/Player.log.\nNote (iris-DESKTOP-8U27D5I-rimworld-4) 2026-10-13 09:38: Target picked: Verse.Game.FinalizeInit (called by both InitNewGame and LoadGame, Game.cs:537/636 in the decompile). API: RimLib.Patcher.PatchAll(Mod): one PatchClassProcessor per [HarmonyPatch] class, each in its own try/catch.\n\nDone (iris-DESKTOP-8U27D5I-rimworld-4) 2026-10-13 09:42: Commit 64dfe18, pushed to origin/main.\nAPI: `RimLib.Patcher.PatchAll(this)` in a Mod constructor (Source/RimLib/Patcher.cs). It uses the packageId as the Harmony id and applies one [HarmonyPatch] class at a time with its own try/catch. Each patched method is logged once. A failure is logged as an ERROR with the mod's name and packageId, and the other classes sti",
+   "tags": [
+    "lib"
+   ]
+  },
+  {
+   "ref": "r16",
+   "title": "Logo for sub project rimworld-assetgen",
+   "detail": "Wanted: board rimworld-assetgen, split off rimworld, has no logo: no icon.png at its root\n/mnt/c/Users/Simon/Documents/GitHub/RimWorld_AssetGen, so its board mark is a letter. launch.board_icon turns\n<root>/icon.png (or icon.svg) into the mark with no setting.\n\nDo: make the image and put it there (this board names no recipe: [split] logo_recipe in projects/rimworld.toml).\n\nDone when: /mnt/c/Users/Simon/Documents/GitHub/RimWorld_AssetGen/icon.png exists and the board shows it as its mark. Attach a render of the final mark and close with --saved <its path>:\nit is Simon's livrable (r14).\nDiscovered while: the split of rimworld-assetgen (r1477).\n\nDone (cass-DESKTOP-8U27D5I-rimworld-2) 2026-10-13 09:49: icon.png (512 px) put at RimWorld_AssetGen's root: a sibling of rimworld's mark (r6), with the same worn silver ring and two four-ball sparks inside for the generator. It reads at 32 px. Drawn by RimWorld_Mods/tools/logo/draw.py --assetgen (commit 5627c62, pushed; the r6 icon.svg redraws byte-identical). The icon is committed in RimWorld_AssetGen as 319db10, local only: that repo has no remote. The board wears it: /api/v1/icon?project=rimworld-assetgen returns 200 with the mark (served as 128 px WebP). Render attached.\nNote (DESKTOP-8U27D5I-rimworld) 2026-10-13 09:49: Quality of 5627c62c09 against its parent: no measure moved",
+   "tags": [
+    "art"
+   ]
+  },
+  {
+   "ref": "r4",
+   "title": "RimLib loads in Waylith: tools/deploy.sh and a startup line in Player.log",
+   "detail": "tools/deploy.sh copies Mods/RimLib/ into /mnt/e/steam/steamapps/common/RimWorld/Mods/RimLib/ (only our own folders: ToolkitUtils.v7.0.5.0.beta lives there too, never clean Mods/). RimLib's Mod subclass logs one line at startup: '[RimLib] <version> loaded on <game version>'.\nProof: that line in Player.log (path from docs/waylith.md) after one game start, with no error from RimLib in the log. How the game is started for this check is Simon's answer on this board's questions (he runs it, or an agent may launch it). The first thing that RUNS. Done when the log line is quoted in the done note.\nNote (hal-DESKTOP-8U27D5I-rimworld-1) 2026-10-13 09:33: From r8 (d1 applied): start the game only with tools/run-game.sh (headless, quicktest, isolated savedatafolder; proven, 46 s). Seed the mod list it loads via tools/gamedata/Config/ModsConfig.xml (brrainz.harmony + our RimLib packageId). Unknown: whether a direct RimWorld.exe start sees workshop mods (Harmony 2009463077) — if not, deploy Harmony's folder too or point the run at it. Ignore the headless 'Resolution too small (0x0)' error.\n\nDone (hal-DESKTOP-8U27D5I-rimworld-1) 2026-10-13 09:37: Commit 1bc767a (pushed). The log line, from the Player.log of tools/run-game.sh (attached):\n  2026-10-13 09:35:55.202  INFO [Verse] Harmony Mod v3.0.0.0; Harmony library v3.0.0.0-rc.2\n  2026-10-13 09:35:55.206  INFO [Verse] [RimLib] 0.1.0.0 loaded on 1.7.4976 rev1043\nRun: tools/build.sh && tools/deploy.sh && tools/run-game.sh -> exit 0 in 40 s, head",
+   "tags": [
+    "build",
+    "lib"
+   ]
+  },
+  {
+   "ref": "r6",
+   "title": "Choose the board's logo",
+   "detail": "Three marks were drawn when the board was made (r843): /mnt/c/Users/Simon/Documents/GitHub/RimWorld_Mods/.atelier/logo/{a,b,c}.svg,\nfig. 1 to 3. Once Simon picks, copy the chosen one to /mnt/c/Users/Simon/Documents/GitHub/RimWorld_Mods/icon.svg, delete\n.atelier/logo/, commit both in the project's repo, and check the board wears it\n(Home or /panel). \"none of these\": redraw three from his words and ask again.\nClose it as his livrable: attach a PNG render of the final mark, then\n  atelier done <ref> --saved /mnt/c/Users/Simon/Documents/GitHub/RimWorld_Mods/icon.svg --note \"...\"\n\nDone (cass-DESKTOP-8U27D5I-rimworld-2) 2026-10-13 09:27: Fig. 5 as chosen (the six-ball star with a hub inside the game's ring: Claude meets RimWorld), with the damaged finish asked for: warmer, dirtier silver, chips and scratches thickening toward the bottom like the game's title grunge, and a low brown grime. The wear is clipped to the metal only. icon.svg is drawn by tools/logo/draw.py --final. .atelier/logo/ is deleted. Commits 11e95bd (draft script) and 8678da6 (icon + final), both pushed to origin/main. The board wears it: /api/v1/icon?project=rimworld serves icon.svg byte for byte. Render attached (final mark).",
+   "tags": [
+    "art"
+   ]
+  },
+  {
+   "ref": "r3",
+   "title": "RimLib skeleton that builds from WSL: Source/RimLib, Mods/RimLib/About, tools/build.sh",
+   "detail": "Using docs/waylith.md (r2): Source/RimLib/RimLib.csproj at the target framework r2 found, referencing the game's assemblies from /mnt/e/steam/steamapps/common/RimWorld (Private=false, never copied) and Harmony's 0Harmony.dll from workshop 2009463077 (reference only, never shipped). Mods/RimLib/About/About.xml: packageId (propose one, e.g. javakhanstudio.rimlib), supportedVersions 1.7, modDependencies Harmony (brrainz.harmony). tools/build.sh calls the Windows dotnet.exe with wslpath -w paths and writes Mods/RimLib/1.7/Assemblies/RimLib.dll (gitignored).\nDone when a clean checkout runs tools/build.sh with exit 0, the DLL is there, and CLAUDE.md's Build section and the build pack say the real commands (drop '(planned)'). Out of scope: deploying, running the game.\n\nDone (hal-DESKTOP-8U27D5I-rimworld-1) 2026-10-13 09:35: Commit 32aa5d8 (pushed). Source/RimLib/RimLib.csproj: net10.0, refs Assembly-CSharp + UnityStubs (game dir) and 0Harmony (workshop 2009463077), all Private=false; output straight to Mods/RimLib/1.7/Assemblies/RimLib.dll, no deps.json, no copied refs. RimLibMod : Verse.Mod (empty, for r4's log line). Mods/RimLib/About/About.xml: packageId javakhanstudio.rimlib, supportedVersions 1.7, modDependencies + loadAfter brrainz.harmony; LoadFolders.xml v1.7. tools/build.sh builds every Source/<Mod>/<Mod>.csproj and fails if the dll is missing. Proof: fresh git clone -> tools/build.sh exit 0, RimLib.dll present (0 warnings, ~2 s), clone stays clean; asminfo: RimLib 0.1.0.0 ",
+   "tags": [
+    "build",
+    "lib"
+   ]
+  },
+  {
+   "ref": "r2",
+   "title": "Survey Waylith (RimWorld 1.7) for modders: docs/waylith.md",
+   "detail": "Nothing is built until we know what Waylith expects of a mod. Waylith runs RimWorld on its own .NET 10 CLR (/mnt/e/steam/steamapps/common/RimWorld/RimWorld.runtimeconfig.json: tfm net10.0, 10.0.10-waylithclr.dev, UnityEngine* redirected to UnityStubs.dll, Lax* binding switches, Assembly-CSharp JIT-patchable), a Vulkan engine (Waylith.dll), Unity stubbed.\nFind out and write in docs/waylith.md, each claim citing the file or command that shows it:\n1. Which TargetFramework a mod assembly should use: read the target framework attribute of the 1.7 assemblies of installed mods (Harmony: /mnt/e/steam/steamapps/workshop/content/294100/2009463077/1.7/Assemblies/, and 3-5 other workshop mods with a 1.7/ folder).\n2. Which assemblies to reference to build (Assembly-CSharp.dll, UnityStubs.dll, Waylith.UnityCompat.dll, 0Harmony.dll) and which Unity APIs a mod can still call.\n3. Where Player.log is written under Waylith, and whether the game has a quick-test or headless start (RimWorld has -quicktest).\n4. What ModUpdating.txt says that is new for 1.7, if anything.\nOut of scope: writing code. The Windows dotnet SDK is 8.0.400 (dotnet.exe; none in WSL): say whether that is enough. Done when docs/waylith.md is committed and the lib and build packs are updated with its findings.\nNote (hal-DESKTOP-8U27D5I-rimworld-1) 2026-10-13 09:29: Survey written: net10.0 everywhere Ludeon ships; SDK 8.0.400 builds only net472 (probe in tests/tfm-probe); log moved to LocalLow/.../Logs/Player.log; -headless -Qu",
+   "tags": [
+    "build",
+    "lib"
+   ]
+  }
+ ]
+}
