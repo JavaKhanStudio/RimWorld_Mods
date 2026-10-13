@@ -1,7 +1,8 @@
 """Draw the three board-logo candidates for r6, in the style of RimWorld's title "O"
 (UI/HeroArt/RimWorldLogo, Ludeon Studios): a silver ring round a ball-tipped star,
 black outline, white-to-grey gradient. Ours are redrawn, not copied.
-Usage: python draw.py <outdir>   (writes a.svg b.svg c.svg)"""
+Usage: python draw.py <outdir>          (writes a.svg b.svg c.svg)
+       python draw.py --final <file>   (writes the chosen mark, worn)"""
 import math, sys, os
 
 HEAD = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
@@ -62,6 +63,57 @@ def mark_b():
             + '    <circle cx="32" cy="32" r="3.6" fill="#2a2a2a" stroke="#000" stroke-width="1.5"/>\n')
     return HEAD + outlined(body) + "</svg>\n"
 
+def damage(seed=7):
+    """Chips and scratches over the silver, like the grunge on the game's title:
+    sparse at the top, thicker toward the bottom. Clipped to the silver only."""
+    import random
+    rnd = random.Random(seed)
+    n, ro, ri = 6, 13.5, 8.5
+    clip = ('    <clipPath id="metal">\n'
+            '      <path d="M32 3.5 a28.5 28.5 0 1 0 0.01 0 Z M32 10.5 a21.5 21.5 0 1 1 -0.01 0 Z"/>\n')
+    pts = []
+    for k in range(4 * n):
+        r = ro if k % 4 in (1, 2) else ri
+        a = math.radians(-90 + (k - 1.5) * 360 / (4 * n))
+        pts.append(f"{f(32 + r * math.cos(a))},{f(32 + r * math.sin(a))}")
+    clip += '      <path d="M' + " L".join(pts) + ' Z"/>\n'
+    clip += "".join(f'      <circle cx="{f(x)}" cy="{f(y)}" r="2.4"/>\n' for x, y in tips(32, 32, 14.5, n=6))
+    clip += '    </clipPath>\n'
+    out = []
+    for _ in range(170):
+        x, y = rnd.uniform(3, 61), 3 + 58 * rnd.random() ** 0.6
+        size = rnd.uniform(0.25, 0.9) * (0.6 + 0.6 * (y / 64))
+        poly = []
+        for j in range(rnd.randint(3, 5)):
+            a = j * 2 * math.pi / 5 + rnd.uniform(-0.4, 0.4)
+            r = size * rnd.uniform(0.5, 1.3)
+            poly.append(f"{f(x + r * math.cos(a))},{f(y + r * math.sin(a) * 0.7)}")
+        out.append("M" + " L".join(poly) + " Z")
+    chips = '    <path d="' + " ".join(out) + '" fill="#141414"/>\n'
+    lines = []
+    for _ in range(9):
+        x, y = rnd.uniform(6, 58), rnd.uniform(14, 60)
+        a, l = rnd.uniform(-0.5, 0.5), rnd.uniform(2, 6)
+        lines.append(f"M{f(x)},{f(y)} L{f(x + l * math.cos(a))},{f(y + l * math.sin(a))}")
+    scratches = ('    <path d="' + " ".join(lines) + '" stroke="#1c1c1c" stroke-width="0.45" '
+                 'stroke-linecap="round" fill="none"/>\n')
+    rust = ('    <circle cx="32" cy="32" r="30" fill="url(#grime)" opacity="0.55"/>\n')
+    return clip, '  <g clip-path="url(#metal)">\n' + rust + chips + scratches + '  </g>\n'
+
+def mark_final():
+    """r6, Simon's choice: fig. 5 (mark B), worn like the game's title."""
+    clip, worn = damage()
+    svg = mark_b()
+    svg = svg.replace('<stop offset="0" stop-color="#f4f4f4"/><stop offset="1" stop-color="#8c8c8c"/>',
+                      '<stop offset="0" stop-color="#e9e6df"/><stop offset="1" stop-color="#7d7871"/>')
+    grime = ('    <radialGradient id="grime" cx="0.5" cy="0.85" r="0.75">\n'
+             '      <stop offset="0" stop-color="#5a4a3a" stop-opacity="0.6"/>'
+             '<stop offset="1" stop-color="#5a4a3a" stop-opacity="0"/>\n'
+             '    </radialGradient>\n')
+    svg = svg.replace("  </defs>", grime + clip + "  </defs>")
+    hub = '  <circle cx="32" cy="32" r="3.6" fill="#2a2a2a" stroke="#000" stroke-width="1.5"/>\n'
+    return svg.replace("</svg>", worn + hub + "</svg>")
+
 def mark_c():
     # The title's squared R inside the ring, the ball star small at its shoulder.
     r = ("M21 45 V19 H32 a7 7 0 0 1 0 14 H30 L39 45 H33.5 L25.5 33.5 V45 Z "
@@ -72,6 +124,10 @@ def mark_c():
     return HEAD + outlined(body) + outlined(small) + "</svg>\n"
 
 if __name__ == "__main__":
+    if sys.argv[1] == "--final":
+        with open(sys.argv[2], "w", newline="\n") as fh:
+            fh.write(mark_final())
+        sys.exit()
     out = sys.argv[1]
     for name, fn in (("a", mark_a), ("b", mark_b), ("c", mark_c)):
         with open(os.path.join(out, name + ".svg"), "w", newline="\n") as fh:
