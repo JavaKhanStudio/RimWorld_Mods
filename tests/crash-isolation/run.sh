@@ -16,6 +16,8 @@ set -u
 control=0; [ "${1:-}" = --control ] && control=1
 here=$(cd "$(dirname "$0")" && pwd)
 repo=$(cd "$here/../.." && pwd)
+# Deploy, test mod install and run under one hold of the game lock (tools/with-game-lock.sh, r39).
+[ -n "${GAME_LOCK_HELD:-}" ] || exec "$repo/tools/with-game-lock.sh" "$0" "$@"
 game_mods=${GAME_MODS:-/mnt/e/steam/steamapps/common/RimWorld/Mods}
 local_low="/mnt/c/Users/Simon/AppData/LocalLow/Ludeon Studios/RimWorld by Ludeon Studios"
 data="$repo/_scratch/gamedata"

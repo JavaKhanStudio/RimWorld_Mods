@@ -73,8 +73,8 @@ its own data folder _scratch/gamedata (mod list seeded from tools/gamedata/), lo
 _scratch/gamedata/Player.log. Its header comment lists every exit code; never bypass one.
 5 = Simon's LocalLow changed: run-sandbox (tools/run-sandbox, loaded first) repoints the
 paths mods write to; tests/locallow-isolation and tests/crash-isolation prove it (r23, r32).
-A crashed game can exit 0 (run-game.sh exits 8). One run per checkout: it waits on flock
-_scratch/run-game.lock (r34). Sessions share _scratch/gamedata: read your Player.log at once.
+A crashed game can exit 0 (run-game.sh exits 8). run-game.sh and deploy.sh wait on one lock
+(tools/game-lock.sh, r34/r39): a test wraps deploy+install+run in tools/with-game-lock.sh.
 Two lines every headless run logs, not ours: "Resolution too small (0x0)" and a UnityStubs
 DrawTexture warning. Never touch Find.ColonistBar headless (loops forever, r33), and hold
 -QuitAfterBoot with a Root.Shutdown prefix to let time pass (tests/tick-rate; waylith.md s3).

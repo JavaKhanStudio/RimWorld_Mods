@@ -12,6 +12,10 @@ set -u
 repo=$(cd "$(dirname "$0")/.." && pwd)
 game_mods=${GAME_MODS:-/mnt/e/steam/steamapps/common/RimWorld/Mods}
 [ -d "$game_mods" ] || { echo "game Mods/ not found: $game_mods" >&2; exit 2; }
+# A running game holds its dlls, and a run loading Mods/ must not see them swapped: deploy
+# waits for the game lock (tools/game-lock.sh, r39), already held under with-game-lock.sh.
+. "$repo/tools/game-lock.sh"
+game_lock "$repo" deploy
 
 if [ "${1:-}" = --repo ]; then
   [ -f "${2:-}/About/About.xml" ] || { echo "--repo needs a mod folder with About/About.xml" >&2; exit 2; }
