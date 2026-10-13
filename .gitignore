@@ -1,0 +1,9 @@
+bin/
+obj/
+*.user
+.vs/
+*.suo
+# built assemblies are produced by tools/build.sh
+Mods/*/1.*/Assemblies/*.dll
+Mods/*/1.*/Assemblies/*.pdb
+_scratch/
