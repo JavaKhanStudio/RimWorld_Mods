@@ -5,7 +5,8 @@ Usage: python draw.py <outdir>          (writes a.svg b.svg c.svg)
        python draw.py --final <file>   (writes the chosen mark, worn)
        python draw.py --assetgen <file> (rimworld-assetgen's mark, r16)
        python draw.py --superchicken <file> (rimworld-superchicken's mark, r18)
-       python draw.py --twitchmod <file> (rimworld-twitchmod's mark, r20)"""
+       python draw.py --twitchmod <file> (rimworld-twitchmod's mark, r20)
+       python draw.py --chickenification <file> (rimworld-chickenification's mark, r35)"""
 import math, sys, os
 
 HEAD = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
@@ -186,6 +187,28 @@ def mark_twitchmod():
                    'stroke-width="1.2"/>\n' for x in (24.5, 32, 39.5))
     return svg.replace("</svg>", dots + "</svg>")
 
+def mark_chickenification():
+    """r35, rimworld-chickenification (a viewer asks to become a chicken): the
+    twitchmod chat bubble, a chicken's head where its dots were. The two parent
+    boards' marks in one: chat in, chicken out."""
+    bubble = ("M21 21 H43 a3.5 3.5 0 0 1 3.5 3.5 V35.5 a3.5 3.5 0 0 1 -3.5 3.5 H30.5 "
+              "L23.5 46 L24.5 39 H21 a3.5 3.5 0 0 1 -3.5 -3.5 V24.5 a3.5 3.5 0 0 1 3.5 -3.5 Z")
+    body = outlined(f'    <path d="{bubble}" fill="FILL" SW/>\n').replace("url(#s)", "url(#chat)")
+    chat = ('    <linearGradient id="chat" gradientUnits="userSpaceOnUse" x1="0" y1="18" x2="0" y2="50">\n'
+            '      <stop offset="0" stop-color="#f4f4f4"/><stop offset="1" stop-color="#8c8c8c"/>\n'
+            '    </linearGradient>\n')
+    metal = f'      <path d="{bubble}"/>\n'
+    svg = worn(HEAD.replace("  </defs>", chat + "  </defs>") + body + "</svg>\n", metal, seed=37)
+    # Each piece outlined on its own: the lines between them are what draw the comb.
+    ink = 'fill="#2a2a2a" stroke="#000" stroke-width="1" stroke-linejoin="round"'
+    head = "".join(f'  <circle cx="{x}" cy="{y}" r="{r}" {ink}/>\n'
+                   for x, y, r in ((28.4, 25.9, 1.7), (30.9, 25, 1.9), (33.4, 25.9, 1.6),
+                                   (35.6, 35.2, 1.3)))
+    head += f'  <path d="M35 29.6 L40.2 31.5 L35 33.4 Z" {ink}/>\n'
+    head += f'  <circle cx="31" cy="31.5" r="4.9" {ink}/>\n'
+    head += '  <circle cx="32.6" cy="30.3" r="1" fill="#d8d4cc"/>\n'
+    return svg.replace("</svg>", head + "</svg>")
+
 def mark_final():
     """r6, Simon's choice: fig. 5 (mark B), worn like the game's title."""
     clip, worn = damage()
@@ -213,6 +236,10 @@ if __name__ == "__main__":
     if sys.argv[1] == "--superchicken":
         with open(sys.argv[2], "w", newline="\n") as fh:
             fh.write(mark_superchicken())
+        sys.exit()
+    if sys.argv[1] == "--chickenification":
+        with open(sys.argv[2], "w", newline="\n") as fh:
+            fh.write(mark_chickenification())
         sys.exit()
     if sys.argv[1] == "--twitchmod":
         with open(sys.argv[2], "w", newline="\n") as fh:
