@@ -3,7 +3,8 @@
 black outline, white-to-grey gradient. Ours are redrawn, not copied.
 Usage: python draw.py <outdir>          (writes a.svg b.svg c.svg)
        python draw.py --final <file>   (writes the chosen mark, worn)
-       python draw.py --assetgen <file> (rimworld-assetgen's mark, r16)"""
+       python draw.py --assetgen <file> (rimworld-assetgen's mark, r16)
+       python draw.py --superchicken <file> (rimworld-superchicken's mark, r18)"""
 import math, sys, os
 
 HEAD = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
@@ -108,9 +109,13 @@ def sparkle(cx, cy, ro, ri, ball):
     shape = star(cx, cy, ro, ri, n=4)
     return shape, [(x, y, ball) for x, y in tips(cx, cy, ro, n=4)]
 
-def worn(svg, metal, seed=7):
-    """The r6 finish: warmer silver, grime, chips and scratches on the metal only."""
+def worn(svg, metal, seed=7, grime=True):
+    """The r6 finish: warmer silver, grime, chips and scratches on the metal only.
+    grime=False for a metal of overlapping pieces: cairosvg applies a clipped
+    translucent fill once per overlapping clip child, so the overlaps show as seams."""
     clip, wear = damage(seed, metal=metal)
+    if not grime:
+        wear = "".join(l for l in wear.splitlines(True) if "url(#grime)" not in l)
     svg = svg.replace('<stop offset="0" stop-color="#f4f4f4"/><stop offset="1" stop-color="#8c8c8c"/>',
                       '<stop offset="0" stop-color="#e9e6df"/><stop offset="1" stop-color="#7d7871"/>')
     grime = ('    <radialGradient id="grime" cx="0.5" cy="0.85" r="0.75">\n'
@@ -130,6 +135,39 @@ def mark_assetgen():
     metal = "".join(f'      <path d="{d}"/>\n' for d in (big, small)) + "".join(
         f'      <circle cx="{f(x)}" cy="{f(y)}" r="{r}"/>\n' for x, y, r in bb + sb)
     return worn(HEAD + outlined(body) + "</svg>\n", metal, seed=11)
+
+def mark_superchicken():
+    """r18, rimworld-superchicken: the board's worn ring, a chicken inside wearing the
+    game's ball star on its breast (the super one)."""
+    shapes = [
+        "M22 37 a11.5 8.5 0 0 0 23 0 a11.5 8.5 0 0 0 -23 0 Z",            # body
+        "M41 33 L46.5 21.5 L51 27 L46.5 39 Z",                              # tail
+        "M21 27 L27 25 L31 33 L24 36 Z",                                    # neck
+        "M18.5 24 a5.5 5.5 0 0 0 11 0 a5.5 5.5 0 0 0 -11 0 Z",            # head
+        "M19.2 22.6 L14.6 24.6 L19.2 26.2 Z",                               # beak
+        "M29 44 H31.2 V47.4 H33.4 V49 H27 V47.4 H29 Z",                     # leg
+        "M35.6 44 H37.8 V47.4 H39.8 V49 H33.6 V47.4 H35.6 Z",               # leg
+    ]
+    bumps = [(21.2, 18.4, 1.7), (24, 17.6, 1.8), (26.8, 18.6, 1.6), (19.4, 28.6, 1.3)]
+    body = "".join(f'    <path d="{d}" fill="FILL" SW/>\n' for d in shapes)
+    body += "".join(f'    <circle cx="{x}" cy="{y}" r="{r}" fill="FILL" SW/>\n' for x, y, r in bumps)
+    metal = "".join(f'      <path d="{d}"/>\n' for d in shapes) + "".join(
+        f'      <circle cx="{x}" cy="{y}" r="{r}"/>\n' for x, y, r in bumps)
+    emblem = (f'  <path d="{star(34, 37.5, 4.6, 2.1)}" fill="#2a2a2a" stroke="#000" '
+              'stroke-width="0.8" stroke-linejoin="round"/>\n'
+              + "".join(f'  <circle cx="{f(x)}" cy="{f(y)}" r="1" fill="#2a2a2a" stroke="#000" '
+                        'stroke-width="0.6"/>\n' for x, y in tips(34, 37.5, 4.6))
+              + '  <circle cx="24.6" cy="23.2" r="1.1" fill="#000"/>\n')
+    # One gradient across the whole bird, not one per piece: per-piece gradients seam.
+    body = outlined(body).replace("url(#s)", "url(#bird)")
+    bird = ('    <linearGradient id="bird" gradientUnits="userSpaceOnUse" x1="0" y1="16" x2="0" y2="50">\n'
+            '      <stop offset="0" stop-color="#f4f4f4"/><stop offset="1" stop-color="#8c8c8c"/>\n'
+            '    </linearGradient>\n')
+    svg = worn(HEAD.replace("  </defs>", bird + "  </defs>") + body + "</svg>\n", metal, seed=23,
+               grime=False)
+    svg = svg.replace('<stop offset="0" stop-color="#f4f4f4"/><stop offset="1" stop-color="#8c8c8c"/>',
+                      '<stop offset="0" stop-color="#e9e6df"/><stop offset="1" stop-color="#7d7871"/>')
+    return svg.replace("</svg>", emblem + "</svg>")
 
 def mark_final():
     """r6, Simon's choice: fig. 5 (mark B), worn like the game's title."""
@@ -155,6 +193,10 @@ def mark_c():
     return HEAD + outlined(body) + outlined(small) + "</svg>\n"
 
 if __name__ == "__main__":
+    if sys.argv[1] == "--superchicken":
+        with open(sys.argv[2], "w", newline="\n") as fh:
+            fh.write(mark_superchicken())
+        sys.exit()
     if sys.argv[1] == "--assetgen":
         with open(sys.argv[2], "w", newline="\n") as fh:
             fh.write(mark_assetgen())
