@@ -16,12 +16,12 @@ runtime with a Vulkan engine; Unity is replaced by stubs. Every mod here is made
 - We always attribute, we always share. A mod built on someone else's work names them and
   keeps their licence.
 
-## Layout (planned)
+## Layout
 
 ```
 Source/RimLib/        the shared library (C#)
 Mods/RimLib/          the mod folder the game loads: About/, 1.7/Assemblies/, Defs/
-tools/                build and deploy scripts
+tools/                build.sh, run-game.sh, asminfo.py (deploy.sh planned)
 docs/waylith.md       what changed for modders in Waylith
 ```
 

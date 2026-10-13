@@ -11,8 +11,11 @@ color = "#7a5c3e"
 sort = 10
 context = """
 RimLib is the library every mod on this board and its sub boards depends on.
-Source: Source/RimLib/ (planned), one .csproj, built by tools/build.sh (planned) into
-Mods/RimLib/1.7/Assemblies/RimLib.dll. Built assemblies are gitignored.
+Source: Source/RimLib/RimLib.csproj (entry point RimLibMod : Verse.Mod), built by
+tools/build.sh into Mods/RimLib/1.7/Assemblies/RimLib.dll (gitignored, with its pdb).
+packageId javakhanstudio.rimlib (Mods/RimLib/About/About.xml), depends on brrainz.harmony.
+The csproj writes straight into Assemblies/ with no deps.json and no copied reference: the
+game loads every dll there, so nothing but RimLib.dll may land in it.
 Target: RimWorld 1.7 "Waylith", surveyed in docs/waylith.md (read it before choosing a
 reference or a Unity call). The game runs on its own .NET 10 runtime
 (/mnt/e/steam/steamapps/common/RimWorld/RimWorld.runtimeconfig.json, 10.0.10-waylithclr.dev);
@@ -38,7 +41,7 @@ description = "XML content: Defs/, Patches/ (PatchOperations), Languages/, About
 color = "#4f7a3e"
 sort = 20
 context = """
-A mod's folder is Mods/<Mod>/ here (planned), deployed into the game's Mods/ by tools/deploy.sh
+A mod's folder is Mods/<Mod>/ here (Mods/RimLib/ exists), deployed into the game's Mods/ by tools/deploy.sh
 (planned). Its About/About.xml carries packageId, supportedVersions (1.7) and
 modDependencies (Harmony: brrainz.harmony, workshop 2009463077).
 The layout rules are the game's own notes: /mnt/e/steam/steamapps/common/RimWorld/ModUpdating.txt
@@ -64,8 +67,10 @@ Two dotnet.exe traps from WSL: a Windows path ending in a backslash before a clo
 eats the quote (end paths in '/'), and -p:TargetFramework= on the command line breaks
 restore (NETSDK1013 "TargetFramework ''"): put the framework in the .csproj.
 tools/asminfo.py <dll> prints an assembly's TargetFramework and references without dotnet.
-tools/build.sh (planned): builds every Source/*/ project into its Mods/<Mod>/1.7/Assemblies/.
-tools/deploy.sh (planned): copies Mods/<Mod>/ into /mnt/e/steam/steamapps/common/RimWorld/Mods/.
+tools/build.sh [Debug|Release]: builds every Source/<Mod>/<Mod>.csproj with dotnet.exe into
+Mods/<Mod>/1.7/Assemblies/<Mod>.dll and fails if that dll is missing (~2 s for RimLib).
+Game and Harmony paths are csproj properties GameDir / HarmonyDir (E: drive defaults).
+tools/deploy.sh (planned, r4): copies Mods/<Mod>/ into /mnt/e/steam/steamapps/common/RimWorld/Mods/.
 That folder already holds Simon's ToolkitUtils.v7.0.5.0.beta: deploy only our own folders,
 never clean the whole Mods/ directory.
 The game is a Windows program with a window and sound. An agent starts it with

@@ -18,11 +18,11 @@ RimLib (a shared C# library) and the RimWorld mods built on it, for **Waylith (R
   modding notes: `ModUpdating.txt`.
 - Workshop mods: `/mnt/e/steam/steamapps/workshop/content/294100/<id>/`.
 
-## Build, deploy, test (planned)
+## Build, deploy, test
 
 ```bash
-tools/build.sh      # dotnet.exe build Source/RimLib, output into Mods/RimLib/1.7/Assemblies
-tools/deploy.sh     # copy Mods/<mod> into the game's Mods/ folder
+tools/build.sh      # dotnet.exe build every Source/<Mod>/<Mod>.csproj -> Mods/<Mod>/1.7/Assemblies/<Mod>.dll
+tools/deploy.sh     # (planned, r4) copy Mods/<mod> into the game's Mods/ folder
 tools/run-game.sh   # start the game headless, quick test, sound off; keeps its Player.log
 ```
 

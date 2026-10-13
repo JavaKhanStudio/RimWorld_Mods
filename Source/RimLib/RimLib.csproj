@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- RimLib: the shared library of our mods. Built by tools/build.sh (dotnet.exe, SDK 10)
+       into Mods/RimLib/1.7/Assemblies/RimLib.dll. Target net10.0: Waylith's own (d2,
+       docs/waylith.md section 1). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>RimLib</AssemblyName>
+    <RootNamespace>RimLib</RootNamespace>
+    <Version>0.1.0</Version>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <!-- The game loads every dll in Assemblies/: write only RimLib.dll there, nothing else. -->
+    <OutputPath>..\..\Mods\RimLib\1.7\Assemblies\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <DebugType>portable</DebugType>
+    <!-- Overridable: dotnet build -p:GameDir=... -p:HarmonyDir=... -->
+    <GameDir Condition="'$(GameDir)' == ''">E:\steam\steamapps\common\RimWorld</GameDir>
+    <HarmonyDir Condition="'$(HarmonyDir)' == ''">E:\steam\steamapps\workshop\content\294100\2009463077\1.7\Assemblies</HarmonyDir>
+  </PropertyGroup>
+  <!-- The game's and Harmony's assemblies: referenced, never copied (Private=false). -->
+  <ItemGroup>
+    <Reference Include="Assembly-CSharp" HintPath="$(GameDir)\Assembly-CSharp.dll" Private="false" />
+    <Reference Include="UnityStubs" HintPath="$(GameDir)\UnityStubs.dll" Private="false" />
+    <Reference Include="0Harmony" HintPath="$(HarmonyDir)\0Harmony.dll" Private="false" />
+  </ItemGroup>
+</Project>
