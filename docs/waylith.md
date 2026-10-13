@@ -161,6 +161,15 @@ Crash reports go to `LogDataPath\Crashes\crash-<date>.txt` (`Waylith.Diagnostics
 `Player.log` stays in `Logs\`: `FileLog` opened it before any mod loads. A crashed game may
 exit 0 under `-NoCrashDialog` (seen, and 82 the next run): the crash report is what says it crashed.
 
+**Exit codes seen from WSL are a low byte** (r42). A Windows exit code passes WSL interop as its
+last byte: an unhandled .NET exception (0xE0434352) reads 82, a native access violation
+(0xC0000005) reads 5. The game sometimes dies ~23 s into a headless run, before the map, with
+the second: the Application event log (event 1000) says 0xc0000005 in `coreclr.dll`+0x1dbae0,
+the same offset each time (5 times on 2026-10-13, with and without our test mods, in every
+session's runs). That is a crash inside Waylith's own runtime: no managed crash report, Player.log
+just stops. Not ours to fix. `tools/run-game.sh` never passes the game's code on: any nonzero
+one becomes 9, printed with the event log's fault.
+
 **Starting for a test.** Switches read by `RimWorldWaylith.Program.Main` and `Bootstrap`
 (matched case-insensitively, `-` or `+` prefix, values as `-name=value`,
 `Verse.GenCommandLine`):

@@ -26,7 +26,8 @@
 # RUN_GAME_SEED=<dir> seeds the data folder (the mod list) from <dir> instead of tools/gamedata:
 # a test that loads a test mod passes its own Config/ModsConfig.xml (tests/patcher-failure/run.sh).
 # Another run, or a deploy, of this checkout makes it wait (RUN_GAME_LOCK_WAIT, 1200 s; r34).
-# Prints the path of the copied log; exit code is the game's (124 = timed out), 3 if RimWorld
+# Prints the path of the copied log. Exit code: 0 ok, 124 timed out, 9 the game failed (its
+# code and Windows fault are printed: never passed on, r42), 3 if RimWorld
 # is already running or the other run held the lock too long, 5 if LocalLow changed outside
 # Logs/, 6 if the sandbox mod could not be put in place, 7 if a crash report landed in
 # LocalLow (moved out), 8 if the game crashed but exited 0 (the run wrote a crash report).
@@ -87,6 +88,20 @@ rc=$?
 echo "RimWorld exited $rc after $(( $(date +%s) - start ))s" >&2
 if [ $rc -eq 124 ]; then
   taskkill.exe /IM RimWorld.exe /F >/dev/null 2>&1
+elif [ $rc -ne 0 ]; then
+  # The game's own code is never passed on (r42): WSL keeps only its low byte, so a native
+  # crash (0xC0000005) arrives as 5 and an unhandled .NET exception (0xE0434352) as 82, and 5
+  # would read as the LocalLow guard. Windows' event log has the whole fault: name it.
+  fault() {  # one line for powershell: a newline in -Command ends the statement
+    local q="Get-WinEvent -FilterHashtable @{LogName='Application'; ProviderName='Application Error'; Id=1000;"
+    q+=" StartTime=[DateTimeOffset]::FromUnixTimeSeconds($start).LocalDateTime} -ErrorAction SilentlyContinue"
+    q+=" | Where-Object { \$_.Properties[0].Value -eq 'RimWorld.exe' } | Select-Object -First 1"
+    q+=" | ForEach-Object { 'exception 0x{0} in {1}+0x{2}' -f \$_.Properties[6].Value, \$_.Properties[3].Value, \$_.Properties[7].Value }"
+    powershell.exe -NoProfile -Command "$q" 2>/dev/null | tr -d '\r'
+  }
+  f=$(fault); [ -n "$f" ] || { sleep 3; f=$(fault); }
+  echo "the game failed: exit $rc (low byte of its Windows code), ${f:-no Application Error event}: run-game.sh exits 9" >&2
+  rc=9
 fi
 
 # Crash reports: run-sandbox sends them to $data/Crashes; any in LocalLow newer than the start
