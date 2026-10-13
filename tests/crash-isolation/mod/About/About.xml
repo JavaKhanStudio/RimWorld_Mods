@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>RimLib Crash Test</name>
+  <author>JavaKhanStudio</author>
+  <packageId>javakhanstudio.rimlibcrashtest</packageId>
+  <supportedVersions>
+    <li>1.7</li>
+  </supportedVersions>
+  <description>Test mod of tests/crash-isolation/run.sh: crashes the game on purpose. Never shipped, never in the default mod list.</description>
+</ModMetaData>

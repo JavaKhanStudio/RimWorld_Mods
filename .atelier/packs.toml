@@ -97,6 +97,10 @@ builds tools/run-sandbox, installs it for the run only and puts it FIRST in the 
 repoints that path at _scratch/gamedata. It also compares a LocalLow manifest (Logs/ excluded)
 before and after: exit 5 = Simon's data changed, 6 = sandbox not in place. Never bypass either.
 tests/locallow-isolation/run.sh proves it (--control must fail).
+Crash reports (Waylith writes them to LogDataPath/Crashes, LocalLow) are repointed by run-sandbox
+to _scratch/gamedata/Crashes/; one that lands in LocalLow anyway is moved there (exit 7). A crashed
+game can exit 0: run-game.sh exits 8 then. Every report of the run is named on stderr.
+tests/crash-isolation/run.sh proves it (--control: a fake report in LocalLow, must exit 7).
 The mod list it loads is _scratch/gamedata/Config/ModsConfig.xml, seeded from
 tools/gamedata/: Harmony, Core, the five DLCs, RimLib. A direct start sees workshop mods. Headless always logs
 "Resolution too small (0x0)" and a UnityStubs DrawTexture warning: the game's, not ours.

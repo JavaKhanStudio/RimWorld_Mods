@@ -156,6 +156,10 @@ It does not move `Application.persistentDataPath` either: that is still LocalLow
 (`WaylithAppState.PersistentDataPath`, set once by `ConfigurePaths`, internal setter), and mods
 that build their folder from it (Twitch Toolkit's `SaveHelper.dataPath`) write into the player's
 own data. `tools/run-game.sh` repoints it with a mod of its own, `tools/run-sandbox` (r23).
+Crash reports go to `LogDataPath\Crashes\crash-<date>.txt` (`Waylith.Diagnostics.CrashReporter`,
+`ResolveCrashDirectory`), and `LogDataPath` is LocalLow too: run-sandbox repoints it as well (r32).
+`Player.log` stays in `Logs\`: `FileLog` opened it before any mod loads. A crashed game may
+exit 0 under `-NoCrashDialog` (seen, and 82 the next run): the crash report is what says it crashed.
 
 **Starting for a test.** Switches read by `RimWorldWaylith.Program.Main` and `Bootstrap`
 (matched case-insensitively, `-` or `+` prefix, values as `-name=value`,

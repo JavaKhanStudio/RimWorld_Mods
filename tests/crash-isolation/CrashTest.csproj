@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- RimLibCrashTest: a test mod, never deployed by tools/deploy.sh. Built and run only by
+       tests/crash-isolation/run.sh, which proves a crash report of a test run stays out of LocalLow (r32).
+       Built out of tree (run.sh passes OutputPath and BaseIntermediateOutputPath). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>RimLibCrashTest</AssemblyName>
+    <RootNamespace>RimLibCrashTest</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <GameDir Condition="'$(GameDir)' == ''">E:\steam\steamapps\common\RimWorld</GameDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Assembly-CSharp" HintPath="$(GameDir)\Assembly-CSharp.dll" Private="false" />
+    <Reference Include="UnityStubs" HintPath="$(GameDir)\UnityStubs.dll" Private="false" />
+  </ItemGroup>
+</Project>

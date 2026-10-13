@@ -24,10 +24,18 @@ namespace RunSandbox
             // reads it. UnityData keeps its own copy from startup (UnityData.CopyUnityData).
             typeof(WaylithAppState).GetProperty(nameof(WaylithAppState.PersistentDataPath))
                 .SetValue(WaylithRuntime.Current.App, dir);
+            // The crash reporter writes to LogDataPath/Crashes (Waylith CrashReporter.ResolveCrashDirectory),
+            // which is LocalLow too (r32). Player.log is not moved: FileLog opened its file at startup.
+            string logWas = WaylithRuntime.Current.App.LogDataPath;
+            typeof(WaylithAppState).GetProperty(nameof(WaylithAppState.LogDataPath))
+                .SetValue(WaylithRuntime.Current.App, dir);
             UnityData.persistentDataPath = dir;
             if (Application.persistentDataPath != dir)
                 throw new InvalidOperationException("[RunSandbox] persistentDataPath still " + Application.persistentDataPath);
+            if (WaylithRuntime.Current.App.LogDataPath != dir)
+                throw new InvalidOperationException("[RunSandbox] LogDataPath still " + WaylithRuntime.Current.App.LogDataPath);
             Log.Message("[RunSandbox] persistentDataPath " + was + " -> " + dir);
+            Log.Message("[RunSandbox] crash reports " + Path.Combine(logWas, "Crashes") + " -> " + Path.Combine(dir, "Crashes"));
         }
     }
 }

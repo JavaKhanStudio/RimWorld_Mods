@@ -16,6 +16,9 @@
 # TwitchToolkit/StoreItems.json on a test run (r23). So every run:
 #   - loads tools/run-sandbox FIRST in the mod list, whatever the seed says: it repoints
 #     persistentDataPath at the run's data folder before any later mod reads it;
+#   - run-sandbox also points Waylith's crash reports (LogDataPath/Crashes) at the run's data
+#     folder (r32); one written to LocalLow anyway (a crash before run-sandbox's constructor)
+#     is moved into _scratch/gamedata/Crashes/ and the run exits 7;
 #   - lists every file of LocalLow outside Logs/ (size, mtime) before and after, and exits 5,
 #     naming them, if any changed. The run is not trusted until that is fixed.
 #
@@ -23,7 +26,9 @@
 # RUN_GAME_SEED=<dir> seeds the data folder (the mod list) from <dir> instead of tools/gamedata:
 # a test that loads a test mod passes its own Config/ModsConfig.xml (tests/patcher-failure/run.sh).
 # Prints the path of the copied log; exit code is the game's (124 = timed out), 5 if LocalLow
-# changed outside Logs/, 6 if the sandbox mod could not be put in place.
+# changed outside Logs/, 6 if the sandbox mod could not be put in place, 7 if a crash report
+# landed in LocalLow (moved out), 8 if the game crashed but exited 0 (the run
+# wrote a crash report). Every crash report of the run is named on stderr.
 set -u
 [ $# -eq 0 ] || { echo "run-game.sh takes no arguments: its flags are fixed (d1)" >&2; exit 2; }
 
@@ -61,9 +66,12 @@ sed -i '/<li>javakhanstudio.runsandbox<\/li>/d; s#<activeMods>#&\n    <li>javakh
 grep -q '<li>javakhanstudio.runsandbox</li>' "$mods_config" \
   || { echo "could not put run-sandbox in $mods_config: not starting" >&2; exit 6; }
 
-# What LocalLow holds outside Logs/, to prove the run left it alone.
-manifest() { ( cd "$local_low" && find . -path ./Logs -prune -o -printf '%P\t%s\t%T@\n' | sort ); }
+# What LocalLow holds outside Logs/, to prove the run left it alone. Not LocalLow's own line:
+# its mtime moves when a Crashes/ made by the run is removed (r32), and a file added at its top
+# level is a line of its own anyway.
+manifest() { ( cd "$local_low" && find . -path ./Logs -prune -o -mindepth 1 -printf '%P\t%s\t%T@\n' | sort ); }
 manifest >"$data/locallow-before.txt"
+had_crashes=0; [ -d "$local_low/Crashes" ] && had_crashes=1
 
 start=$(date +%s)
 ( cd "$game" && timeout "$timeout_s" ./RimWorld.exe -headless -quicktest -QuitAfterBoot \
@@ -73,6 +81,20 @@ echo "RimWorld exited $rc after $(( $(date +%s) - start ))s" >&2
 if [ $rc -eq 124 ]; then
   taskkill.exe /IM RimWorld.exe /F >/dev/null 2>&1
 fi
+
+# Crash reports: run-sandbox sends them to $data/Crashes; any in LocalLow newer than the start
+# is this run's (r32) and is moved there too, so the next run does not compare against it.
+mkdir -p "$data/Crashes"
+if [ -d "$local_low/Crashes" ]; then
+  while IFS= read -r -d '' f; do
+    mv "$f" "$data/Crashes/" && echo "crash report written to LocalLow, moved: Crashes/${f##*/} -> ${data#$repo/}/Crashes/" >&2
+    crash_moved=1
+  done < <(find "$local_low/Crashes" -maxdepth 1 -type f -newermt "@$start" -print0)
+  [ $had_crashes = 0 ] && rmdir "$local_low/Crashes" 2>/dev/null
+fi
+# A crashed game may exit 0 under -NoCrashDialog (seen, and 82 the next run; r32): the report is what says it crashed.
+run_crashes=$(find "$data/Crashes" -maxdepth 1 -type f -newermt "@$start" -printf "crash report of this run: ${data#$repo/}/Crashes/%f\n")
+[ -n "$run_crashes" ] && { echo "$run_crashes" >&2; [ $rc -eq 0 ] && rc=8; }
 
 manifest >"$data/locallow-after.txt"
 if ! cmp -s "$data/locallow-before.txt" "$data/locallow-after.txt"; then
@@ -88,5 +110,6 @@ else
   echo "no Player.log written by this run (looked in $log_dir); stdout in $data/stdout.log" >&2
   [ $rc -eq 0 ] && rc=4
 fi
+[ "${crash_moved:-0}" = 1 ] && rc=7
 [ "${locallow_changed:-0}" = 1 ] && rc=5
 exit $rc
