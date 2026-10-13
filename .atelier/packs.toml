@@ -1,0 +1,71 @@
+# RimWorld Mods's TAGS AND THEIR CONTEXT PACKS. Only [tags.<slug>] tables belong in this file.
+# The board file (atelier's boards.local/rimworld.toml) points here with packs = ".atelier/packs.toml".
+#
+# FIRST DRAFT, written from the brief (procedure run p119, 2026-10-13) before any code existed.
+# Every path marked (planned) is not there yet. Refine with /write-context-pack as the code arrives.
+
+[tags.lib]
+label = "RimLib"
+description = "The shared C# library every mod here builds on: its source, its Harmony hooks, its public API"
+color = "#7a5c3e"
+sort = 10
+context = """
+RimLib is the library every mod on this board and its sub boards depends on.
+Source: Source/RimLib/ (planned), one .csproj, built by tools/build.sh (planned) into
+Mods/RimLib/1.7/Assemblies/RimLib.dll. Built assemblies are gitignored.
+Target: RimWorld 1.7 "Waylith". The game runs on its own .NET 10 runtime
+(/mnt/e/steam/steamapps/common/RimWorld/RimWorld.runtimeconfig.json, 10.0.10-waylithclr.dev)
+with UnityEngine* redirected to UnityStubs.dll. Game code: Assembly-CSharp.dll beside it.
+Which TargetFramework a mod must use is the Waylith survey's finding: docs/waylith.md (planned).
+Every hook goes through Harmony 2 (workshop 2009463077, ships 1.7/Assemblies/0Harmony.dll):
+reference it, never ship a copy. We hook the reference game, we never replace its loop: a
+prefix returning false needs a comment saying why.
+Proof a change works is the game's Player.log (path in docs/waylith.md, planned): agents
+cannot see the game, Simon runs it.
+"""
+
+[tags.defs]
+label = "Defs and patches"
+description = "XML content: Defs/, Patches/ (PatchOperations), Languages/, About/About.xml of each mod"
+color = "#4f7a3e"
+sort = 20
+context = """
+A mod's folder is Mods/<Mod>/ here (planned), deployed into the game's Mods/ by tools/deploy.sh
+(planned). Its About/About.xml carries packageId, supportedVersions (1.7) and
+modDependencies (Harmony: brrainz.harmony, workshop 2009463077).
+The layout rules are the game's own notes: /mnt/e/steam/steamapps/common/RimWorld/ModUpdating.txt
+(sections MOD FILE STRUCTURE, MOD METADATA, MOD LOAD FOLDERS).
+Change other mods' or the game's Defs with Patches/ (PatchOperations), never by copying a Def.
+Reference Defs to read: /mnt/e/steam/steamapps/common/RimWorld/Data/Core/Defs/ and the DLCs
+beside it (Royalty, Ideology, Biotech, Anomaly, Odyssey).
+Text shown to players goes in Languages/English/Keyed/, UTF-8.
+"""
+
+[tags.build]
+label = "Build and deploy"
+description = "The toolchain: dotnet.exe builds from WSL, tools/build.sh and tools/deploy.sh, reading Player.log"
+color = "#5a6b7d"
+sort = 30
+context = """
+There is no dotnet inside WSL. The SDK is Windows': /mnt/c/Program Files/dotnet/sdk/8.0.400,
+called as dotnet.exe from WSL with Windows paths (wslpath -w).
+tools/build.sh (planned): builds every Source/*/ project into its Mods/<Mod>/1.7/Assemblies/.
+tools/deploy.sh (planned): copies Mods/<Mod>/ into /mnt/e/steam/steamapps/common/RimWorld/Mods/.
+That folder already holds Simon's ToolkitUtils.v7.0.5.0.beta: deploy only our own folders,
+never clean the whole Mods/ directory.
+The game is a Windows program with a window and sound: an agent never launches it unasked.
+A load is proved by a line in Player.log, after Simon ran the game.
+"""
+
+[tags.art]
+label = "Art and assets"
+description = "Textures, sounds and previews of each mod, and the AI asset generator that will produce them"
+color = "#8a4f7a"
+sort = 40
+context = """
+Textures go in Mods/<Mod>/Textures/, sounds in Sounds/ (planned), as ModUpdating.txt says.
+About/Preview.png: aspect ratio 2.468:1 (ModUpdating.txt).
+Every asset not made here names its author and licence in the mod's About/About.xml
+description and in its README: we always attribute.
+The AI asset generator is a planned sub project; until it has a board, its tickets are art.
+"""
