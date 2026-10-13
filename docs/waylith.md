@@ -178,7 +178,9 @@ isolated folder got a fresh `Config/ModsConfig.xml` (Core and the five DLCs), an
 logs and that are not ours: `ERROR [Verse] Resolution too small (0x0)` and
 `WARN [UnityStubs] DrawTexture (Graphics.cs:434): Stub!`. The run still writes the shared
 `Logs/Player.log` (rotating the previous one to `Player-prev.log`); the script copies it out.
-Not yet known: whether a direct `RimWorld.exe` start sees workshop mods (Harmony is one).
+A direct `RimWorld.exe` start does see workshop mods: with `tools/gamedata/Config/ModsConfig.xml`
+listing `brrainz.harmony` and `javakhanstudio.rimlib`, the r4 run logged
+`Harmony Mod v3.0.0.0; Harmony library v3.0.0.0-rc.2` then `[RimLib] 0.1.0.0 loaded on 1.7.4976 rev1043`.
 
 ## 4. ModUpdating.txt
 

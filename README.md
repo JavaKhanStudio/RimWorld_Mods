@@ -21,7 +21,7 @@ runtime with a Vulkan engine; Unity is replaced by stubs. Every mod here is made
 ```
 Source/RimLib/        the shared library (C#)
 Mods/RimLib/          the mod folder the game loads: About/, 1.7/Assemblies/, Defs/
-tools/                build.sh, run-game.sh, asminfo.py (deploy.sh planned)
+tools/                build.sh, deploy.sh, run-game.sh, asminfo.py; gamedata/ = the test mod list
 docs/waylith.md       what changed for modders in Waylith
 ```
 
@@ -44,8 +44,10 @@ own licence and names its author.
 
 ## Run it
 
-Nothing of ours runs yet. The first tickets build RimLib, deploy it into the game's `Mods/`
-folder and prove it loads.
+```bash
+tools/build.sh && tools/deploy.sh && tools/run-game.sh
+grep '\[RimLib\]' _scratch/gamedata/Player.log   # [RimLib] 0.1.0.0 loaded on 1.7.4976 rev1043
+```
 
 The game can be started unattended: `tools/run-game.sh` runs it headless (no window, no
 sound) into a quick-test map with its own save data folder, waits for it to quit and keeps

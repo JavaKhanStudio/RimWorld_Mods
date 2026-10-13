@@ -41,8 +41,7 @@ description = "XML content: Defs/, Patches/ (PatchOperations), Languages/, About
 color = "#4f7a3e"
 sort = 20
 context = """
-A mod's folder is Mods/<Mod>/ here (Mods/RimLib/ exists), deployed into the game's Mods/ by tools/deploy.sh
-(planned). Its About/About.xml carries packageId, supportedVersions (1.7) and
+A mod's folder is Mods/<Mod>/ here (Mods/RimLib/ exists), deployed into the game's Mods/ by tools/deploy.sh. Its About/About.xml carries packageId, supportedVersions (1.7) and
 modDependencies (Harmony: brrainz.harmony, workshop 2009463077).
 The layout rules are the game's own notes: /mnt/e/steam/steamapps/common/RimWorld/ModUpdating.txt
 (sections MOD FILE STRUCTURE, MOD METADATA, MOD LOAD FOLDERS).
@@ -70,7 +69,8 @@ tools/asminfo.py <dll> prints an assembly's TargetFramework and references witho
 tools/build.sh [Debug|Release]: builds every Source/<Mod>/<Mod>.csproj with dotnet.exe into
 Mods/<Mod>/1.7/Assemblies/<Mod>.dll and fails if that dll is missing (~2 s for RimLib).
 Game and Harmony paths are csproj properties GameDir / HarmonyDir (E: drive defaults).
-tools/deploy.sh (planned, r4): copies Mods/<Mod>/ into /mnt/e/steam/steamapps/common/RimWorld/Mods/.
+tools/deploy.sh [Mod...]: rsyncs each Mods/<Mod>/ (pdb excluded, --delete inside OUR folder
+only) into /mnt/e/steam/steamapps/common/RimWorld/Mods/<Mod>/.
 That folder already holds Simon's ToolkitUtils.v7.0.5.0.beta: deploy only our own folders,
 never clean the whole Mods/ directory.
 The game is a Windows program with a window and sound. An agent starts it with
@@ -80,9 +80,11 @@ tools/run-game.sh and no other way (Simon's d1): it takes no arguments and alway
 It refuses if RimWorld is already running, kills it after RUN_GAME_TIMEOUT (900 s), and
 copies the run's Player.log to _scratch/gamedata/Player.log. A bare run takes ~46 s.
 The mod list it loads is _scratch/gamedata/Config/ModsConfig.xml, seeded from
-tools/gamedata/ (planned) when that exists. Headless always logs
+tools/gamedata/: Harmony, Core, the five DLCs, RimLib. A direct start sees workshop mods. Headless always logs
 "Resolution too small (0x0)" and a UnityStubs DrawTexture warning: the game's, not ours.
-A load is proved by a line in that Player.log.
+A load is proved by a line in that Player.log: RimLib logs
+"[RimLib] <version> loaded on <game version>" from RimLibMod's constructor.
+The loop: tools/build.sh && tools/deploy.sh && tools/run-game.sh (~45 s).
 """
 
 [tags.art]
