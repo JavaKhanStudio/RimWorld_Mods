@@ -25,10 +25,12 @@
 # Usage: tools/run-game.sh            (no arguments: there is nothing to choose)
 # RUN_GAME_SEED=<dir> seeds the data folder (the mod list) from <dir> instead of tools/gamedata:
 # a test that loads a test mod passes its own Config/ModsConfig.xml (tests/patcher-failure/run.sh).
-# Prints the path of the copied log; exit code is the game's (124 = timed out), 5 if LocalLow
-# changed outside Logs/, 6 if the sandbox mod could not be put in place, 7 if a crash report
-# landed in LocalLow (moved out), 8 if the game crashed but exited 0 (the run
-# wrote a crash report). Every crash report of the run is named on stderr.
+# Another run of this checkout makes it wait (RUN_GAME_LOCK_WAIT, 1200 s by default; r34).
+# Prints the path of the copied log; exit code is the game's (124 = timed out), 3 if RimWorld
+# is already running or the other run held the lock too long, 5 if LocalLow changed outside
+# Logs/, 6 if the sandbox mod could not be put in place, 7 if a crash report landed in
+# LocalLow (moved out), 8 if the game crashed but exited 0 (the run wrote a crash report).
+# Every crash report of the run is named on stderr.
 set -u
 [ $# -eq 0 ] || { echo "run-game.sh takes no arguments: its flags are fixed (d1)" >&2; exit 2; }
 
@@ -40,6 +42,19 @@ game_mods=$game/Mods
 sandbox=RimWorldMods_RunSandbox
 data="$repo/_scratch/gamedata"
 timeout_s=${RUN_GAME_TIMEOUT:-900}
+lock_wait_s=${RUN_GAME_LOCK_WAIT:-1200}
+
+# One run at a time in this checkout (r34): board sessions share _scratch/gamedata, the sandbox
+# mod folder and the LocalLow manifest. The lock is held until this script exits (fd 9); the
+# kernel drops it if the holder dies. A caller waits for it, then gives up with exit 3.
+mkdir -p "$repo/_scratch"
+lock="$repo/_scratch/run-game.lock"
+exec 9>>"$lock"
+if ! flock -n 9; then
+  echo "run-game.sh: another run holds $lock ($(cat "$lock" 2>/dev/null)): waiting up to ${lock_wait_s}s" >&2
+  flock -w "$lock_wait_s" 9 || { echo "run-game.sh: still held after ${lock_wait_s}s: not starting" >&2; exit 3; }
+fi
+echo "pid $$ ${ATELIER_AGENT:-no agent} since $(date '+%F %T')" >"$lock"
 
 if tasklist.exe /FI "IMAGENAME eq RimWorld.exe" 2>/dev/null | grep -qi rimworld.exe; then
   echo "RimWorld is already running (Simon is playing?): not starting a second one" >&2

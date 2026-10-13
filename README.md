@@ -95,7 +95,8 @@ grep '\[RimLib\]' _scratch/gamedata/Player.log
 
 The game can be started unattended: `tools/run-game.sh` runs it headless (no window, no
 sound) into a quick-test map with its own save data folder, waits for it to quit and keeps
-its `Player.log`. That is the only way an agent starts the game.
+its `Player.log`. That is the only way an agent starts the game. Runs from several sessions
+in this checkout queue on a lock (`_scratch/run-game.lock`) and go one at a time.
 
 Game install on this machine: `E:\steam\steamapps\common\RimWorld`
 (`/mnt/e/steam/steamapps/common/RimWorld` under WSL).

@@ -24,7 +24,7 @@ work="$repo/_scratch/crash-isolation"
 installed="$game_mods/$name"
 trap 'rm -rf "$installed"' EXIT
 
-rm -rf "$work" "$data/Crashes" && mkdir -p "$work/mod/1.7/Assemblies" "$work/seed"
+rm -rf "$work" && mkdir -p "$work/mod/1.7/Assemblies" "$work/seed"
 cp -r "$repo/tools/gamedata/." "$work/seed/"
 crashes_before=$(ls "$local_low/Crashes" 2>/dev/null)
 if [ $control = 0 ]; then
@@ -37,17 +37,27 @@ if [ $control = 0 ]; then
   rsync -r --delete "$work/mod/" "$installed/"
   sed -i 's#    <li>javakhanstudio.rimlib</li>#&\n    <li>javakhanstudio.rimlibcrashtest</li>#' "$work/seed/Config/ModsConfig.xml"
   grep -q rimlibcrashtest "$work/seed/Config/ModsConfig.xml" || { echo "FAIL: mod list not edited" >&2; exit 1; }
-else
-  fake="$local_low/Crashes/crash-r32-control.txt"
-  # Only once THIS run-game.sh took its LocalLow manifest, i.e. got past its "already running"
-  # guard: otherwise the fake would stay in LocalLow, or another session's run would move it.
-  touch "$work/started"
-  ( sleep 15; [ "$data/locallow-before.txt" -nt "$work/started" ] || exit 0
-    mkdir -p "${fake%/*}"; echo "r32 control: run-game.sh moves me" >"$fake" ) &
 fi
 
-log=$(RUN_GAME_SEED="$work/seed" "$repo/tools/run-game.sh" 2>"$work/run-game.err"); game_rc=$?
-wait
+# _scratch/gamedata/Crashes/ is not emptied: another session's run may be using it (r34). Only
+# reports newer than this launch count.
+touch "$work/launched"
+RUN_GAME_SEED="$work/seed" "$repo/tools/run-game.sh" >"$work/run-game.out" 2>"$work/run-game.err" &
+rg=$!
+if [ $control = 1 ]; then
+  # 15 s after THIS run-game.sh holds the lock (its pid is in the lock file) and took its
+  # "before" manifest: it may first wait for another session's run (r34), and _scratch/gamedata
+  # is shared, so only the lock says whose run is on.
+  lock="$repo/_scratch/run-game.lock"
+  fake="$local_low/Crashes/crash-r32-control.txt"
+  ( until grep -q "^pid $rg " "$lock" 2>/dev/null && [ "$data/locallow-before.txt" -nt "$lock" ]; do
+      kill -0 $rg 2>/dev/null || exit 0; sleep 1; done
+    sleep 15; mkdir -p "${fake%/*}"; echo "r32 control: run-game.sh moves me" >"$fake" ) &
+  writer=$!
+fi
+wait $rg; game_rc=$?
+log=$(cat "$work/run-game.out")
+kill ${writer:-} 2>/dev/null; wait   # no fake once the run is over: nothing would move it
 cat "$work/run-game.err" >&2
 
 rc=0
@@ -60,11 +70,12 @@ if [ $control = 0 ]; then
   check "run-game.sh failed the run, not for LocalLow (got $game_rc; 5 or 7 = LocalLow was written)" \
     [ "$game_rc" != 0 -a "$game_rc" != 5 -a "$game_rc" != 7 ]
   check "crash report in ${data#$repo/}/Crashes/ names the test's exception" \
-    grep -qlF "deliberate background-thread crash (r32)" "$data"/Crashes/crash-*.txt
+    grep -qlF "deliberate background-thread crash (r32)" $(find "$data/Crashes" -name 'crash-*.txt' -newer "$work/launched")
   check "RunSandbox repointed crash reports" grep -qF "[RunSandbox] crash reports " "${log:-/dev/null}"
   check "the test mod ran" grep -qF "[CrashTest] throwing on a background thread" "${log:-/dev/null}"
 else
   check "run-game.sh exited 7 (got $game_rc)" [ "$game_rc" = 7 ]
-  check "the fake report was moved into ${data#$repo/}/Crashes/" [ -f "$data/Crashes/crash-r32-control.txt" ]
+  check "the fake report was moved into ${data#$repo/}/Crashes/" \
+    [ "$data/Crashes/crash-r32-control.txt" -nt "$work/launched" ]
 fi
 exit $rc

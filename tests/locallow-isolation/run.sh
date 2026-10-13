@@ -41,9 +41,21 @@ grep -q nry.twitchtoolkit "$work/seed/Config/ModsConfig.xml" || { echo "FAIL: mo
 rm -rf "$data/TwitchToolkit" "$data/ToolkitCore"
 
 probe="$local_low/_r23_guard_probe"
-if [ $control = 1 ]; then ( sleep 15; echo "r23 control: delete me" >"$probe" ) & fi
-log=$(RUN_GAME_SEED="$work/seed" "$repo/tools/run-game.sh"); game_rc=$?
-wait; rm -f "$probe"
+RUN_GAME_SEED="$work/seed" "$repo/tools/run-game.sh" >"$work/run-game.out" &
+rg=$!
+if [ $control = 1 ]; then
+  # 15 s after THIS run-game.sh holds the lock (its pid is in the lock file) and took its
+  # "before" manifest: it may first wait for another session's run (r34), and _scratch/gamedata
+  # is shared, so only the lock says whose run is on.
+  lock="$repo/_scratch/run-game.lock"
+  ( until grep -q "^pid $rg " "$lock" 2>/dev/null && [ "$data/locallow-before.txt" -nt "$lock" ]; do
+      kill -0 $rg 2>/dev/null || exit 0; sleep 1; done
+    sleep 15; echo "r23 control: delete me" >"$probe" ) &
+  writer=$!
+fi
+wait $rg; game_rc=$?
+log=$(cat "$work/run-game.out")
+kill ${writer:-} 2>/dev/null; wait; rm -f "$probe"   # no probe once the run is over
 fingerprint >"$work/after.txt"
 
 rc=0
