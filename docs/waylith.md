@@ -67,10 +67,12 @@ Player.log yet, see 3).
 **Recommendation:** `<TargetFramework>net10.0</TargetFramework>`, compiled against the game's
 own assemblies, so a mod binds exactly and needs none of the Lax switches.
 
-### Is the SDK 8.0.400 enough?
+### Which SDK
 
-No, not for `net10.0`. `tests/tfm-probe/run.sh` with `dotnet.exe` 8.0.400 (the only SDK:
-`dotnet.exe --list-sdks`; runtimes 6.0 and 8.0):
+**Decided (d2): RimLib and our mods target `net10.0`, built with the .NET 10 SDK.** Simon
+installed SDK 10.0.401 beside 8.0.400 (`dotnet.exe --list-sdks`, 2026-10-13).
+
+SDK 8.0.400 alone was not enough. `tests/tfm-probe/run.sh` with only it installed:
 
 ```
 net10.0 FAILS  error NETSDK1045  (the current .NET SDK does not support targeting .NET 10.0)
@@ -78,9 +80,11 @@ net8.0  FAILS  error CS1705      (Assembly-CSharp uses System.Runtime 10.0.0.0, 
 net472  BUILDS                   (with the Microsoft.NETFramework.ReferenceAssemblies 1.0.3 package)
 ```
 
-So with what is installed, `net472` is the only target that compiles; `net10.0` needs a
-.NET 10 SDK on Windows. `net8.0` is a dead end whatever the SDK: the game's own assemblies
-reference .NET 10.
+With SDK 10.0.401 installed, the same script gives `net10.0 BUILDS`, `net8.0 FAILS` (CS1705),
+`net472 BUILDS`; `tools/asminfo.py` on the net10.0 probe reads `.NETCoreApp,Version=v10.0`,
+references `0Harmony 3.0.0.0`, `Assembly-CSharp 1.7.9781.31297`, `UnityStubs 1.0.0.0`.
+`net8.0` is a dead end whatever the SDK: the game's own assemblies reference .NET 10.
+`dotnet.exe` picks the newest SDK, so no `global.json` is needed.
 
 Probe trap: pass the framework through a property the project copies into
 `<TargetFramework>` (the probe uses `-p:ProbeTfm=`). `-p:TargetFramework=` on the command line
@@ -98,7 +102,7 @@ Reference, with `Private="false"` (never copy them into the mod):
 
 `Waylith.UnityCompat.dll` and `Waylith.dll` are not needed for mod-shaped code: the probe
 (`tests/tfm-probe/Probe.cs`: `Verse.Log`, `StaticConstructorOnStartup`, `Mathf`, `Color`,
-`new Harmony(...).PatchAll()`) builds for net472 with only the three above. A mod that touches
+`new Harmony(...).PatchAll()`) builds for net10.0 (and net472) with only the three above. A mod that touches
 the engine directly (`Waylith.*` namespaces) would add them; we do not, we hook the game.
 
 **Harmony on 1.7 is Harmony 3**: `0Harmony 3.0.0.0`, informational version

@@ -6,7 +6,7 @@ RimLib (a shared C# library) and the RimWorld mods built on it, for **Waylith (R
 ## Stack
 
 - C#, built by the **Windows** .NET SDK (`dotnet.exe` from WSL; there is no dotnet inside
-  WSL). The target framework is `net10.0` (`docs/waylith.md`), which SDK 8.0.400 cannot build.
+  WSL). The target framework is `net10.0` (decision d2, `docs/waylith.md`), built by SDK 10.0.401.
 - Harmony for every hook into the game (workshop item 2009463077; its `1.7/` build is
   Harmony 3, net10.0: see `docs/waylith.md`).
 - XML `Defs/` and `Patches/` for content.

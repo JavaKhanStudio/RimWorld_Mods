@@ -16,7 +16,7 @@ Mods/RimLib/1.7/Assemblies/RimLib.dll. Built assemblies are gitignored.
 Target: RimWorld 1.7 "Waylith", surveyed in docs/waylith.md (read it before choosing a
 reference or a Unity call). The game runs on its own .NET 10 runtime
 (/mnt/e/steam/steamapps/common/RimWorld/RimWorld.runtimeconfig.json, 10.0.10-waylithclr.dev);
-Assembly-CSharp, UnityStubs and the 1.7 Harmony all target net10.0, and so do we.
+Assembly-CSharp, UnityStubs and the 1.7 Harmony all target net10.0, and so do we (d2).
 Reference, Private=false, never copied into the mod: Assembly-CSharp.dll and UnityStubs.dll
 (game folder), 0Harmony.dll (workshop 2009463077/1.7/Assemblies/). Not Waylith*.dll.
 Harmony on 1.7 is Harmony 3 (0Harmony 3.0.0.0-rc.2), namespace HarmonyLib unchanged.
@@ -55,9 +55,10 @@ description = "The toolchain: dotnet.exe builds from WSL, tools/build.sh and too
 color = "#5a6b7d"
 sort = 30
 context = """
-There is no dotnet inside WSL. The SDK is Windows': /mnt/c/Program Files/dotnet/sdk/8.0.400,
-called as dotnet.exe from WSL with Windows paths (wslpath -w). SDK 8 cannot build net10.0
-(NETSDK1045) and net8.0 fails against the game (CS1705): only net472 compiles with it.
+There is no dotnet inside WSL. The SDK is Windows': /mnt/c/Program Files/dotnet/sdk/10.0.401
+(8.0.400 beside it), called as dotnet.exe from WSL with Windows paths (wslpath -w).
+Every project targets net10.0 (Simon's d2): never net472 or net8.0 (net8.0 fails against the
+game with CS1705). SDK 10 is needed for it: SDK 8 alone fails NETSDK1045.
 tests/tfm-probe/run.sh <tfm> rebuilds that verdict; docs/waylith.md section 1 has it.
 Two dotnet.exe traps from WSL: a Windows path ending in a backslash before a closing quote
 eats the quote (end paths in '/'), and -p:TargetFramework= on the command line breaks
