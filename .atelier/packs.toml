@@ -1,8 +1,8 @@
 # RimWorld Mods's TAGS AND THEIR CONTEXT PACKS. Only [tags.<slug>] tables belong in this file.
 # The board file (atelier's boards.local/rimworld.toml) points here with packs = ".atelier/packs.toml".
 #
-# FIRST DRAFT, written from the brief (procedure run p119, 2026-10-13) before any code existed.
-# Every path marked (planned) is not there yet. Refine with /write-context-pack as the code arrives.
+# Each pack is 8 to 20 lines (atelier init names the ones over) and every path in it exists:
+# reviewed against the code on 2026-10-13 (r24). Repair with /write-context-pack.
 
 [tags.lib]
 label = "RimLib"
@@ -10,34 +10,26 @@ description = "The shared C# library every mod here builds on: its source, its H
 color = "#7a5c3e"
 sort = 10
 context = """
-RimLib is the library every mod on this board and its sub boards depends on.
-Source: Source/RimLib/RimLib.csproj (entry point RimLibMod : Verse.Mod), built by
-tools/build.sh into Mods/RimLib/1.7/Assemblies/RimLib.dll (gitignored, with its pdb).
-packageId javakhanstudio.rimlib (Mods/RimLib/About/About.xml), depends on brrainz.harmony.
-Harmony patches go through RimLib.Patcher.PatchAll(this) in the Mod constructor
-(Source/RimLib/Patcher.cs): Harmony id = packageId, one [HarmonyPatch] class at a time, each
-logged "[RimLib] <packageId>: patched <Type.Method> with <class>", a failure logged as an
-ERROR with the mod's name and the rest still applied. RimLib's own patches: Source/RimLib/Patches/.
-A change to Patcher.cs is proved by tests/patcher-failure/run.sh (exit 0; one game start, ~45 s).
-The csproj writes straight into Assemblies/ with no deps.json and no copied reference: the
-game loads every dll there, so nothing but RimLib.dll may land in it.
-Target: RimWorld 1.7 "Waylith", surveyed in docs/waylith.md (read it before choosing a
-reference or a Unity call). The game runs on its own .NET 10 runtime
-(/mnt/e/steam/steamapps/common/RimWorld/RimWorld.runtimeconfig.json, 10.0.10-waylithclr.dev);
-Assembly-CSharp, UnityStubs and the 1.7 Harmony all target net10.0, and so do we (d2).
-Reference, Private=false, never copied into the mod: Assembly-CSharp.dll and UnityStubs.dll
-(game folder), 0Harmony.dll (workshop 2009463077/1.7/Assemblies/). Not Waylith*.dll.
-Harmony on 1.7 is Harmony 3 (0Harmony 3.0.0.0-rc.2), namespace HarmonyLib unchanged.
-Unity is UnityStubs: an unimplemented member logs a UnityStubs warning, and one in the log is
-our bug. Draw through Verse (Widgets, Graphic, ContentFinder), never CommandBuffer,
-ComputeShader, GL or ParticleSystem (stubs: docs/waylith.md section 2).
-We hook the reference game, we never replace its loop: a prefix returning false needs a
-comment saying why.
-Mods are separate repos beside this one (decision d1), each with its own sub board, all
-depending on RimLib. Code is AGPL-3.0 (LICENSE), assets CC BY-SA 4.0.
-Proof a change works is the game's log, which moved one folder down under Waylith:
-.../LocalLow/Ludeon Studios/RimWorld by Ludeon Studios/Logs/Player.log. The Player.log
-directly in "RimWorld by Ludeon Studios/" is the old 1.6 Unity log: never read that one.
+Source/RimLib/RimLib.csproj (RimLibMod : Verse.Mod) -> Mods/RimLib/1.7/Assemblies/RimLib.dll
+by tools/build.sh; packageId javakhanstudio.rimlib (Mods/RimLib/About/About.xml).
+Mods in their own repos build against it (../RimWorld_SuperChicken: tools/build.sh --repo):
+after an API change, rebuild them too. ../RimWorld_TwitchMod does not use it.
+Harmony patches go through RimLib.Patcher.PatchAll(this) (Source/RimLib/Patcher.cs): id =
+packageId, one [HarmonyPatch] class at a time, each logged "[RimLib] <packageId>: patched ...";
+a failure is an ERROR naming the mod and the rest still apply. RimLib's own: Source/RimLib/Patches/.
+A Patcher.cs change is proved by tests/patcher-failure/run.sh (exit 0; one game start, ~45 s).
+Nothing but RimLib.dll may land in Assemblies/: the game loads every dll there. The csproj
+copies no reference and writes no deps.json; keep it so.
+Reference (Private=false): Assembly-CSharp.dll, UnityStubs.dll (game folder), 0Harmony.dll
+(workshop 2009463077/1.7/Assemblies/, Harmony 3, namespace HarmonyLib). Never Waylith*.dll.
+Target net10.0 (d2): the game runs its own .NET 10; docs/waylith.md sections 1-2 before
+choosing a reference or a Unity call.
+Unity is UnityStubs: a "[UnityStubs] ... Stub!" warning is our bug unless docs/waylith.md
+section 3 lists it. Draw through Verse (Widgets, Graphic, ContentFinder), never
+CommandBuffer, ComputeShader, GL or ParticleSystem.
+A prefix returning false needs a comment saying why: we hook the game, never replace its loop.
+Proof is Logs/Player.log under LocalLow (docs/waylith.md section 3); the Player.log one folder
+up is the old 1.6 log. tools/run-game.sh copies the run's to _scratch/gamedata/Player.log.
 """
 
 [tags.defs]
@@ -46,8 +38,12 @@ description = "XML content: Defs/, Patches/ (PatchOperations), Languages/, About
 color = "#4f7a3e"
 sort = 20
 context = """
-A mod's folder is Mods/<Mod>/ here (Mods/RimLib/ exists), deployed into the game's Mods/ by tools/deploy.sh. Its About/About.xml carries packageId, supportedVersions (1.7) and
-modDependencies (Harmony: brrainz.harmony, workshop 2009463077).
+RimLib's mod folder is Mods/RimLib/ here; every other mod is its own repo beside this one and
+its root IS the mod folder (../RimWorld_SuperChicken/About, Defs, Patches, Languages).
+tools/deploy.sh --repo DIR ships only About, LoadFolders.xml, 1.*, Defs, Patches, Languages,
+Textures, Sounds: content anywhere else never reaches the game.
+About/About.xml carries packageId, supportedVersions (1.7) and modDependencies:
+brrainz.harmony (workshop 2009463077), and javakhanstudio.rimlib for a mod built on RimLib.
 The layout rules are the game's own notes: /mnt/e/steam/steamapps/common/RimWorld/ModUpdating.txt
 (sections MOD FILE STRUCTURE, MOD METADATA, MOD LOAD FOLDERS).
 Change other mods' or the game's Defs with Patches/ (PatchOperations), never by copying a Def.
@@ -62,55 +58,26 @@ description = "The toolchain: dotnet.exe builds from WSL, tools/build.sh and too
 color = "#5a6b7d"
 sort = 30
 context = """
-There is no dotnet inside WSL. The SDK is Windows': /mnt/c/Program Files/dotnet/sdk/10.0.401
-(8.0.400 beside it), called as dotnet.exe from WSL with Windows paths (wslpath -w).
-Every project targets net10.0 (Simon's d2): never net472 or net8.0 (net8.0 fails against the
-game with CS1705). SDK 10 is needed for it: SDK 8 alone fails NETSDK1045.
-tests/tfm-probe/run.sh <tfm> rebuilds that verdict; docs/waylith.md section 1 has it.
-Two dotnet.exe traps from WSL: a Windows path ending in a backslash before a closing quote
-eats the quote (end paths in '/'), and -p:TargetFramework= on the command line breaks
-restore (NETSDK1013 "TargetFramework ''"): put the framework in the .csproj.
-tools/asminfo.py <dll> prints an assembly's TargetFramework and references without dotnet.
-tools/build.sh [Debug|Release]: builds every Source/<Mod>/<Mod>.csproj with dotnet.exe into
-Mods/<Mod>/1.7/Assemblies/<Mod>.dll and fails if that dll is missing (~2 s for RimLib).
-RimWorld_Mods.slnx lists the mods' projects (not tests/tfm-probe): Health (atelier's csharp
-preset) builds it for cs_warnings/cs_errors. A new Source/ project goes in it too.
-Game and Harmony paths are csproj properties GameDir / HarmonyDir (E: drive defaults).
-tools/deploy.sh [Mod...]: rsyncs each Mods/<Mod>/ (pdb excluded, --delete inside OUR folder
-only) into /mnt/e/steam/steamapps/common/RimWorld/Mods/<Mod>/.
-That folder already holds Simon's ToolkitUtils.v7.0.5.0.beta: deploy only our own folders,
-never clean the whole Mods/ directory.
-A mod that is its own repo beside this one (RimWorld_SuperChicken; d1 on rimworld-superchicken)
-has no build tools of its own: build.sh --repo DIR builds DIR/Source/<Mod>/<Mod>.csproj into
-DIR/1.7/Assemblies/ with -p:RimLibDir= this checkout's RimLib (build RimLib first), and
-deploy.sh --repo DIR ships only About, LoadFolders.xml, 1.*, Defs, Patches, Languages, Textures,
-Sounds of DIR to the game's Mods/<Mod>/ (--delete-excluded: nothing else lingers there).
-The game is a Windows program with a window and sound. An agent starts it with
-tools/run-game.sh and no other way (Simon's d1): it takes no arguments and always passes
--headless (no window, null audio) -quicktest -QuitAfterBoot -NoCrashDialog and
--savedatafolder=_scratch/gamedata, so Simon's own config and mod list are never touched.
-It refuses if RimWorld is already running, kills it after RUN_GAME_TIMEOUT (900 s), and
-copies the run's Player.log to _scratch/gamedata/Player.log. A bare run takes ~46 s.
--savedatafolder does NOT move Application.persistentDataPath (Simon's LocalLow), and mods
-build folders from it (Twitch Toolkit rewrote his StoreItems.json once). So run-game.sh always
-builds tools/run-sandbox, installs it for the run only and puts it FIRST in the mod list: it
-repoints that path at _scratch/gamedata. It also compares a LocalLow manifest (Logs/ excluded)
-before and after: exit 5 = Simon's data changed, 6 = sandbox not in place. Never bypass either.
-tests/locallow-isolation/run.sh proves it (--control must fail).
-Crash reports (Waylith writes them to LogDataPath/Crashes, LocalLow) are repointed by run-sandbox
-to _scratch/gamedata/Crashes/; one that lands in LocalLow anyway is moved there (exit 7). A crashed
-game can exit 0: run-game.sh exits 8 then. Every report of the run is named on stderr.
-tests/crash-isolation/run.sh proves it (--control: a fake report in LocalLow, must exit 7).
-The mod list it loads is _scratch/gamedata/Config/ModsConfig.xml, seeded from
-tools/gamedata/: Harmony, Core, the five DLCs, RimLib. A direct start sees workshop mods. Headless always logs
-"Resolution too small (0x0)" and a UnityStubs DrawTexture warning: the game's, not ours.
-A load is proved by a line in that Player.log: RimLib logs
-"[RimLib] <version> loaded on <game version>" from RimLibMod's constructor.
+No dotnet in WSL: dotnet.exe (Windows SDK 10.0.401) with Windows paths (wslpath -w).
+Everything targets net10.0 (d2); net8.0 fails against the game (CS1705), SDK 8 fails NETSDK1045.
+dotnet.exe traps: a Windows path ending in a backslash eats the closing quote (end in '/');
+-p:TargetFramework= breaks restore (NETSDK1013): the framework goes in the .csproj.
+tools/build.sh: every Source/<Mod>/<Mod>.csproj -> Mods/<Mod>/1.7/Assemblies/<Mod>.dll.
+--repo DIR builds a mod that is its own repo into DIR/1.7/Assemblies/ against this RimLib.
+A new Source/ project goes in RimWorld_Mods.slnx too: Health builds that for cs_warnings.
+tools/deploy.sh rsyncs only our folders into the game's Mods/: never clean that directory
+(Simon's ToolkitUtils is there). --repo DIR ships About, LoadFolders.xml, 1.*, Defs, Patches,
+Languages, Textures, Sounds and deletes anything else in that mod's game folder.
+The game starts ONLY by tools/run-game.sh (d1): no arguments, headless, quick test, sound off,
+its own data folder _scratch/gamedata (mod list seeded from tools/gamedata/), log copied to
+_scratch/gamedata/Player.log. Its header comment lists every exit code; never bypass one.
+5 = Simon's LocalLow changed: run-sandbox (tools/run-sandbox, loaded first) repoints the
+paths mods write to; tests/locallow-isolation and tests/crash-isolation prove it (r23, r32).
+A crashed game can exit 0: run-game.sh exits 8 and names the crash report.
+Two lines every headless run logs, not ours: "Resolution too small (0x0)" and a UnityStubs
+DrawTexture warning. Never touch Find.ColonistBar headless (loops forever, r33), and hold
+-QuitAfterBoot with a Root.Shutdown prefix to let time pass (tests/tick-rate; waylith.md s3).
 The loop: tools/build.sh && tools/deploy.sh && tools/run-game.sh (~45 s).
-Game time passes at full speed headless: Ultrafast set once playable gives 2500 ticks in 3 s, and
--QuitAfterBoot must be held by a Root.Shutdown prefix (tests/tick-rate, docs/waylith.md section 3).
-Never touch Find.ColonistBar headless (UI.screenWidth 0: it loops forever, r33) nor map pawns off
-the main thread (the crash report lands in Simon's LocalLow/Crashes, r32).
 """
 
 [tags.art]
@@ -119,11 +86,15 @@ description = "Textures, sounds and previews of each mod, and the family's board
 color = "#8a4f7a"
 sort = 40
 context = """
-Textures go in Mods/<Mod>/Textures/, sounds in Sounds/ (planned), as ModUpdating.txt says.
-About/Preview.png: aspect ratio 2.468:1 (ModUpdating.txt).
+A mod's textures and sounds go in Textures/ and Sounds/ at the root of ITS repo
+(../RimWorld_SuperChicken/Textures/Things/): tools/deploy.sh --repo ships those folders.
+Mods/<Mod>/Textures/ here is only for RimLib, which has none.
+About/Preview.png: aspect ratio 2.468:1 (ModUpdating.txt, MOD FILE STRUCTURE).
 Every asset not made here names its author and licence in the mod's About/About.xml
-description and in its README: we always attribute.
-The AI asset generator is its own sub board, rimworld-assetgen (GitHub/RimWorld_AssetGen):
+description and in its README: we always attribute. Ours are CC BY-SA 4.0.
+The family's board marks: tools/logo/draw.py, one flag per board (--superchicken,
+--twitchmod, --assetgen, --chickenification).
+The AI asset generator is its own sub board, rimworld-assetgen (../RimWorld_AssetGen):
 its tickets go there, not here.
 """
 
