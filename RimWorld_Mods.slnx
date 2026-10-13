@@ -1,0 +1,8 @@
+<Solution>
+  <!-- What `dotnet build RimWorld_Mods.slnx` builds, and so what Health measures (r7):
+       the mods' code only. tests/tfm-probe is left out: it builds only with run.sh's
+       -p:ProbeTfm=<tfm>, and alone fails NETSDK1013. -->
+  <Folder Name="/Source/">
+    <Project Path="Source/RimLib/RimLib.csproj" />
+  </Folder>
+</Solution>

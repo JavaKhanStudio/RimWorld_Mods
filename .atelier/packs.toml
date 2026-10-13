@@ -68,6 +68,8 @@ restore (NETSDK1013 "TargetFramework ''"): put the framework in the .csproj.
 tools/asminfo.py <dll> prints an assembly's TargetFramework and references without dotnet.
 tools/build.sh [Debug|Release]: builds every Source/<Mod>/<Mod>.csproj with dotnet.exe into
 Mods/<Mod>/1.7/Assemblies/<Mod>.dll and fails if that dll is missing (~2 s for RimLib).
+RimWorld_Mods.slnx lists the mods' projects (not tests/tfm-probe): Health (atelier's csharp
+preset) builds it for cs_warnings/cs_errors. A new Source/ project goes in it too.
 Game and Harmony paths are csproj properties GameDir / HarmonyDir (E: drive defaults).
 tools/deploy.sh [Mod...]: rsyncs each Mods/<Mod>/ (pdb excluded, --delete inside OUR folder
 only) into /mnt/e/steam/steamapps/common/RimWorld/Mods/<Mod>/.
