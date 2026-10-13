@@ -10,6 +10,7 @@ namespace RimLib
         {
             // The line tools/run-game.sh's Player.log is searched for: proof RimLib loaded (r4).
             Log.Message($"[RimLib] {typeof(RimLibMod).Assembly.GetName().Version} loaded on {VersionControl.CurrentVersionStringWithRev}");
+            Patcher.PatchAll(this);
         }
     }
 }

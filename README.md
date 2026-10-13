@@ -36,6 +36,46 @@ X4_Mods) and its own sub board under this board; this repository holds RimLib on
    Toolkit) updated for Waylith. The fork keeps AGPL-3.0 and SirRandoo's name and copyright.
 3. **AI asset generator**, and more.
 
+## A mod that depends on RimLib
+
+In the mod's `About/About.xml`, list RimLib and Harmony as dependencies (the mod list flags
+the mod while either is missing) and load the mod after both:
+
+```xml
+<modDependencies>
+  <li>
+    <packageId>brrainz.harmony</packageId>
+    <displayName>Harmony</displayName>
+    <steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl>
+  </li>
+  <li>
+    <packageId>javakhanstudio.rimlib</packageId>
+    <displayName>RimLib</displayName>
+    <downloadUrl>https://github.com/JavaKhanStudio/RimWorld_Mods</downloadUrl>
+  </li>
+</modDependencies>
+<loadAfter>
+  <li>brrainz.harmony</li>
+  <li>javakhanstudio.rimlib</li>
+</loadAfter>
+```
+
+Its csproj references `RimLib.dll` (`Mods/RimLib/1.7/Assemblies/`) with `Private="false"`, like
+the game's assemblies: never copied into the mod. Its patches are applied by one call in its
+`Mod` constructor:
+
+```csharp
+public MyMod(ModContentPack content) : base(content)
+{
+    RimLib.Patcher.PatchAll(this);   // every [HarmonyPatch] class in this assembly
+}
+```
+
+`PatchAll` uses the mod's packageId as the Harmony id, logs each patched method once
+(`[RimLib] <packageId>: patched Verse.Game.FinalizeInit with ...`), and logs a patch class
+that fails as an error naming the mod, then applies the rest. Hook, never replace: a prefix
+that returns `false` needs a comment saying why.
+
 ## Licence
 
 Code: [GNU AGPL-3.0](LICENSE), RimLib and our own mods alike. Assets (textures, sounds):
@@ -46,7 +86,10 @@ own licence and names its author.
 
 ```bash
 tools/build.sh && tools/deploy.sh && tools/run-game.sh
-grep '\[RimLib\]' _scratch/gamedata/Player.log   # [RimLib] 0.1.0.0 loaded on 1.7.4976 rev1043
+grep '\[RimLib\]' _scratch/gamedata/Player.log
+# [RimLib] 0.1.0.0 loaded on 1.7.4976 rev1043
+# [RimLib] javakhanstudio.rimlib: patched Verse.Game.FinalizeInit with RimLib.Patches.Game_FinalizeInit
+# [RimLib] game ready: Verse.Game.FinalizeInit ran, 1 map(s)
 ```
 
 The game can be started unattended: `tools/run-game.sh` runs it headless (no window, no
