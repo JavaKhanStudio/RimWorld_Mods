@@ -12,6 +12,8 @@
 # A timeout kills it if it does not quit. Then the run's Player.log is copied beside the data.
 #
 # Usage: tools/run-game.sh            (no arguments: there is nothing to choose)
+# RUN_GAME_SEED=<dir> seeds the data folder (the mod list) from <dir> instead of tools/gamedata:
+# a test that loads a test mod passes its own Config/ModsConfig.xml (tests/patcher-failure/run.sh).
 # Prints the path of the copied log; exit code is the game's (124 = timed out).
 set -u
 [ $# -eq 0 ] || { echo "run-game.sh takes no arguments: its flags are fixed (d1)" >&2; exit 2; }
@@ -29,7 +31,8 @@ fi
 
 mkdir -p "$data/Config"
 # Seed the isolated data folder (the mod list to load) from the repo's copy, if there is one.
-[ -d "$repo/tools/gamedata" ] && cp -r "$repo/tools/gamedata/." "$data/"
+seed=${RUN_GAME_SEED:-$repo/tools/gamedata}
+[ -d "$seed" ] && cp -r "$seed/." "$data/"
 
 start=$(date +%s)
 ( cd "$game" && timeout "$timeout_s" ./RimWorld.exe -headless -quicktest -QuitAfterBoot \

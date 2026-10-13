@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>RimLib Patcher Test</name>
+  <author>JavaKhanStudio</author>
+  <packageId>javakhanstudio.rimlibpatchertest</packageId>
+  <supportedVersions>
+    <li>1.7</li>
+  </supportedVersions>
+  <modDependencies>
+    <li>
+      <packageId>brrainz.harmony</packageId>
+      <displayName>Harmony</displayName>
+      <steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl>
+    </li>
+    <li>
+      <packageId>javakhanstudio.rimlib</packageId>
+      <displayName>RimLib</displayName>
+    </li>
+  </modDependencies>
+  <loadAfter>
+    <li>brrainz.harmony</li>
+    <li>javakhanstudio.rimlib</li>
+  </loadAfter>
+  <description>Test mod of tests/patcher-failure/run.sh: never shipped, never in the default mod list.</description>
+</ModMetaData>

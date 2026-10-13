@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- RimLibPatcherTest: a test mod, never deployed by tools/deploy.sh. Built and run only by
+       tests/patcher-failure/run.sh, which proves Patcher.PatchAll survives a broken patch (r14).
+       Built out of tree (run.sh passes OutputPath and BaseIntermediateOutputPath). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>RimLibPatcherTest</AssemblyName>
+    <RootNamespace>RimLibPatcherTest</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <GameDir Condition="'$(GameDir)' == ''">E:\steam\steamapps\common\RimWorld</GameDir>
+    <HarmonyDir Condition="'$(HarmonyDir)' == ''">E:\steam\steamapps\workshop\content\294100\2009463077\1.7\Assemblies</HarmonyDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Assembly-CSharp" HintPath="$(GameDir)\Assembly-CSharp.dll" Private="false" />
+    <Reference Include="UnityStubs" HintPath="$(GameDir)\UnityStubs.dll" Private="false" />
+    <Reference Include="0Harmony" HintPath="$(HarmonyDir)\0Harmony.dll" Private="false" />
+    <Reference Include="RimLib" HintPath="..\..\Mods\RimLib\1.7\Assemblies\RimLib.dll" Private="false" />
+  </ItemGroup>
+</Project>

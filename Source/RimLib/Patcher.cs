@@ -30,11 +30,16 @@ namespace RimLib
                 if (!type.IsDefined(typeof(HarmonyPatch), false)) continue;
                 try
                 {
-                    // Patch() returns Harmony's replacements: name the originals this class patched.
-                    var before = new HashSet<MethodBase>(harmony.GetPatchedMethods());
+                    // Patch() returns Harmony's replacements: name the originals this class
+                    // patched, those where this mod's patch count grew (two classes may share one).
+                    var before = OwnPatchCounts(harmony);
                     harmony.CreateClassProcessor(type).Patch();
-                    foreach (MethodBase method in harmony.GetPatchedMethods().Where(m => !before.Contains(m)))
+                    foreach (var pair in OwnPatchCounts(harmony))
+                    {
+                        if (before.TryGetValue(pair.Key, out int was) && was >= pair.Value) continue;
+                        MethodBase method = pair.Key;
                         Log.Message($"[RimLib] {content.PackageId}: patched {method.DeclaringType?.FullName}.{method.Name} with {type.FullName}");
+                    }
                     applied++;
                 }
                 catch (Exception e)
@@ -46,6 +51,19 @@ namespace RimLib
             if (failed > 0)
                 Log.Warning($"[RimLib] {content.Name} ({content.PackageId}): {applied} patch classes applied, {failed} failed");
             return harmony;
+        }
+
+        /// <summary>For every method <paramref name="harmony"/>'s id has patched: how many of its patches it holds.</summary>
+        static Dictionary<MethodBase, int> OwnPatchCounts(Harmony harmony)
+        {
+            var counts = new Dictionary<MethodBase, int>();
+            foreach (MethodBase method in harmony.GetPatchedMethods())
+            {
+                HarmonyLib.Patches info = Harmony.GetPatchInfo(method);
+                counts[method] = new[] { info.Prefixes, info.Postfixes, info.Transpilers, info.Finalizers }
+                    .Sum(list => list.Count(p => p.owner == harmony.Id));
+            }
+            return counts;
         }
     }
 }
