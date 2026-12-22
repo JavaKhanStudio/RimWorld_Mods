@@ -37,7 +37,8 @@ Commit `out/steam/` (Steam loads its pictures from there) and `About/Preview.png
 `[words](url)`.
 "What it needs" and "Credits" are added at the end of every page.
 
-Examples: `../RimWorld_SuperChicken/page/page.toml` (with art), `docs/pages/rimlib/page.toml` (without).
+Examples: `../RimWorld_SuperChicken/page/page.toml` (its scenes place the mod's own pictures),
+`docs/pages/rimlib/page.toml` (a mod with no pictures: its hero and scenes are all drawn).
 
 - Write only what is built. A plan belongs in a pitch, not on a page players install from.
 - On Steam the scene and its title are a picture; the card's other words are text under it, which
