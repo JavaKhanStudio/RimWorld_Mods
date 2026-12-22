@@ -176,6 +176,10 @@ the same offset each time (5 times on 2026-10-13, with and without our test mods
 session's runs). That is a crash inside Waylith's own runtime: no managed crash report, Player.log
 just stops. Not ours to fix. `tools/run-game.sh` never passes the game's code on: any nonzero
 one becomes 9, printed with the event log's fault, or the crash report's first line (r44).
+That coreclr crash is not seen since the 2026-12-18 update (new `coreclr.dll`, 1.7.5041): 24 clean
+runs out of 24 on 2026-12-22 (`tools/r43/crash-rate.sh`), where 1 in 8 would leave a 4 % chance of
+that. So the retry Simon picked for it (r43) is not built: its offset names nothing in the new dll.
+If a run dies in coreclr.dll again, take the new offset from run-game.sh's output and build it then.
 
 **Starting for a test.** Switches read by `RimWorldWaylith.Program.Main` and `Bootstrap`
 (matched case-insensitively, `-` or `+` prefix, values as `-name=value`,
