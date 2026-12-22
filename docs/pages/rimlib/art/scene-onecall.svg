@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 630 300"><!-- One lever lights every lamp. Ours, CC BY-SA 4.0. -->
 <rect width="630" height="300" fill="#7fa7c9"/>
-<g fill="none" stroke="#111" stroke-width="16"><path d="M160 200h110M270 60v190M262 60h140M270 122h210M270 186h132M262 250h210"/></g>
+<g fill="none" stroke="#111" stroke-width="16"><path d="M160 200h110M270 60v190M262 60h140M270 122h210M270 186h132M262 250h218"/></g>
 <g fill="none" stroke="#f7e27a" stroke-width="6"><path d="M160 200h110M270 60v190M270 60h130M270 122h210M270 186h132M270 250h210"/></g>
 <g stroke="#111" stroke-width="6" stroke-linejoin="round"><path d="M50 128h116v136H50z" fill="#4d5a66"/><path d="M98 160h20v74H98z" fill="#111"/><path d="M108 200l54-74" stroke-width="24" stroke-linecap="round"/><path d="M108 200l54-74" stroke="#dfe6ec" stroke-width="12" stroke-linecap="round"/><circle cx="166" cy="118" r="20" fill="#c9503c"/>
 <g fill="#fff3a0"><circle cx="418" cy="60" r="25"/><circle cx="506" cy="122" r="25"/><circle cx="418" cy="186" r="25"/><circle cx="506" cy="248" r="25"/></g></g>
