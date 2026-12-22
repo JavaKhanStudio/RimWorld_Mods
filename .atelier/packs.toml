@@ -71,8 +71,8 @@ Languages, Textures, Sounds and deletes anything else in that mod's game folder.
 The game starts ONLY by tools/run-game.sh (d1): no arguments, headless, quick test, sound off,
 its own data folder _scratch/gamedata (mod list seeded from tools/gamedata/), log copied to
 _scratch/gamedata/Player.log. Its header comment lists every exit code; never bypass one.
-5 = Simon's LocalLow changed: run-sandbox (tools/run-sandbox, loaded first) repoints the
-paths mods write to; tests/locallow-isolation and tests/crash-isolation prove it (r23, r32).
+5 = Simon's LocalLow changed: run-sandbox (loaded first) repoints the paths mods write to, and
+DOTNET_DbgMiniDumpName the crash handler's (r44); tests/locallow-isolation, crash-isolation prove it.
 9 = the game failed (WSL keeps a low byte: 5 was a coreclr crash, r42); 8 = crashed, exited 0.
 run-game.sh, deploy.sh share a lock (tools/game-lock.sh); tests wrap in tools/with-game-lock.sh.
 Two lines every headless run logs, not ours: "Resolution too small (0x0)" and a UnityStubs

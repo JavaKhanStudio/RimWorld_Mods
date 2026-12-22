@@ -3,10 +3,10 @@
 # CrashReporter writes to LogDataPath/Crashes, LocalLow even with -savedatafolder; run-sandbox
 # repoints it. A test mod throws on a background thread (the r30 crash) once loaded; the run
 # goes through tools/run-game.sh. Checks, after the run:
-#   - run-game.sh exited 9 (the game failed; it names the Windows fault) or 8 (the crashed game
-#     exited 0): both seen. Never 5 (LocalLow changed) nor 7 (a report landed there);
+#   - run-game.sh exited 9 (the game failed) or 8 (the crashed game exited 0): both seen. Never 5 (LocalLow changed) nor 7 (a report landed there);
 #   - LocalLow has no Crashes/ entry it did not have before;
-#   - a crash report naming the test's exception is in _scratch/gamedata/Crashes/;
+#   - a crash report of this run is in _scratch/gamedata/Crashes/, and run-game.sh printed the
+#     test's exception from its summary (since 1.7.5041 a <date>.zip, no Windows event; r44);
 #   - Player.log has RunSandbox's crash-report redirect line.
 # Usage: tests/crash-isolation/run.sh    exit 0 only if every check passes.
 #        tests/crash-isolation/run.sh --control   the fallback: no test mod; during the run a
@@ -71,10 +71,8 @@ check "LocalLow Crashes/ as it was ($(ls "$local_low/Crashes" 2>/dev/null | wc -
 if [ $control = 0 ]; then
   check "run-game.sh failed the run as a crash, 8 or 9 (got $game_rc; 5 or 7 = LocalLow was written)" \
     [ "$game_rc" = 8 -o "$game_rc" = 9 ]
-  [ "$game_rc" = 9 ] && check "run-game.sh named the Windows fault (unhandled .NET exception)" \
-    grep -qF "exception 0xe0434352" "$work/run-game.err"
-  check "crash report in ${data#$repo/}/Crashes/ names the test's exception" \
-    grep -qlF "deliberate background-thread crash (r32)" $(find "$data/Crashes" -name 'crash-*.txt' -newer "$work/launched")
+  check "crash report in ${data#$repo/}/Crashes/, named with the test's exception" \
+    grep -q "^crash report of this run: ${data#$repo/}/Crashes/.*deliberate background-thread crash (r32)" "$work/run-game.err"
   check "RunSandbox repointed crash reports" grep -qF "[RunSandbox] crash reports " "${log:-/dev/null}"
   check "the test mod ran" grep -qF "[CrashTest] throwing on a background thread" "${log:-/dev/null}"
 else

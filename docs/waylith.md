@@ -158,6 +158,13 @@ that build their folder from it (Twitch Toolkit's `SaveHelper.dataPath`) write i
 own data. `tools/run-game.sh` repoints it with a mod of its own, `tools/run-sandbox` (r23).
 Crash reports go to `LogDataPath\Crashes\crash-<date>.txt` (`Waylith.Diagnostics.CrashReporter`,
 `ResolveCrashDirectory`), and `LogDataPath` is LocalLow too: run-sandbox repoints it as well (r32).
+Since 1.7.5041 (rev1065, 2026-12-18) that file is only the fallback. `Waylith.CrashHandler.exe`
+takes the crash: `CrashContext.Initialize` makes `Crashes\.pending\<pid>\` (`context.json`,
+`system.txt`) at start, before any mod loads, and `ProcessLifetime.OnProcessExit` deletes it, leaving
+the empty `.pending`; a crash turns it into `Crashes\<date>.zip` (`summary.txt`, `report.txt`, dump,
+log; the newest 10 are kept) and a managed one leaves no event 1000. The path is `System.Runtime.DbgMiniDumpName`
+in `RimWorld.runtimeconfig.json`, LocalLow spelled out; the environment variable
+`DOTNET_DbgMiniDumpName` wins over it, and `tools/run-game.sh` sets it to the run's data folder (r44).
 `Player.log` stays in `Logs\`: `FileLog` opened it before any mod loads. A crashed game may
 exit 0 under `-NoCrashDialog` (seen, and 82 the next run): the crash report is what says it crashed.
 
@@ -168,7 +175,7 @@ the second: the Application event log (event 1000) says 0xc0000005 in `coreclr.d
 the same offset each time (5 times on 2026-10-13, with and without our test mods, in every
 session's runs). That is a crash inside Waylith's own runtime: no managed crash report, Player.log
 just stops. Not ours to fix. `tools/run-game.sh` never passes the game's code on: any nonzero
-one becomes 9, printed with the event log's fault.
+one becomes 9, printed with the event log's fault, or the crash report's first line (r44).
 
 **Starting for a test.** Switches read by `RimWorldWaylith.Program.Main` and `Bootstrap`
 (matched case-insensitively, `-` or `+` prefix, values as `-name=value`,

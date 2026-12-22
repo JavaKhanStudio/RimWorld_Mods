@@ -19,6 +19,9 @@
 #   - run-sandbox also points Waylith's crash reports (LogDataPath/Crashes) at the run's data
 #     folder (r32); one written to LocalLow anyway (a crash before run-sandbox's constructor)
 #     is moved into _scratch/gamedata/Crashes/ and the run exits 7;
+#   - starts the game with DOTNET_DbgMiniDumpName pointing at the run's data folder (r44): since
+#     1.7.5041 the crash handler keeps Crashes/.pending/<pid>/ while the game runs, from before
+#     any mod loads, at the LocalLow path RimWorld.runtimeconfig.json gives (docs/waylith.md §3);
 #   - lists every file of LocalLow outside Logs/ (size, mtime) before and after, and exits 5,
 #     naming them, if any changed. The run is not trusted until that is fixed.
 #
@@ -76,11 +79,16 @@ grep -q '<li>javakhanstudio.runsandbox</li>' "$mods_config" \
 
 # What LocalLow holds outside Logs/, to prove the run left it alone. Not LocalLow's own line:
 # its mtime moves when a Crashes/ made by the run is removed (r32), and a file added at its top
-# level is a line of its own anyway.
-manifest() { ( cd "$local_low" && find . -path ./Logs -prune -o -mindepth 1 -printf '%P\t%s\t%T@\n' | sort ); }
+# level is a line of its own anyway. Whole seconds: touch on /mnt/c keeps no more, and Crashes/
+# gets its mtime put back after a report is moved out of it (r44).
+manifest() { ( cd "$local_low" && find . -path ./Logs -prune -o -mindepth 1 -printf '%P\t%s\t%Ts\n' | sort ); }
 manifest >"$data/locallow-before.txt"
-had_crashes=0; [ -d "$local_low/Crashes" ] && had_crashes=1
+had_crashes=0; [ -d "$local_low/Crashes" ] && { had_crashes=1; crashes_mtime=$(stat -c %y "$local_low/Crashes"); }
 
+# %p is the pid, filled in by the game. WSLENV hands the variable to a Windows program.
+export DOTNET_DbgMiniDumpName="$(wslpath -m "$data")/Crashes/.pending/%p/crash.dmp"
+export WSLENV="${WSLENV:+$WSLENV:}DOTNET_DbgMiniDumpName"
+mkdir -p "$data/Crashes"
 start=$(date +%s)
 ( cd "$game" && timeout "$timeout_s" ./RimWorld.exe -headless -quicktest -QuitAfterBoot \
     -NoCrashDialog -savedatafolder="$(wslpath -w "$data")" ) >"$data/stdout.log" 2>&1
@@ -104,18 +112,36 @@ elif [ $rc -ne 0 ]; then
   rc=9
 fi
 
-# Crash reports: run-sandbox sends them to $data/Crashes; any in LocalLow newer than the start
-# is this run's (r32) and is moved there too, so the next run does not compare against it.
-mkdir -p "$data/Crashes"
+# Crash reports: they go to $data/Crashes; any in LocalLow newer than the start is this run's
+# (r32) and is moved there too, so the next run does not compare against it. A report is a file
+# (crash-<date>.txt), or since 1.7.5041 a <date> folder or .zip; one the handler did not finish
+# stays in .pending/<pid>/ with more than the two files every run has there (r44).
+reports() {  # reports <Crashes dir>: this run's reports in it, NUL-separated
+  [ -d "$1" ] || return 0
+  find "$1" -mindepth 1 -maxdepth 1 ! -name .pending -newermt "@$start" -print0
+  [ -d "$1/.pending" ] || return 0
+  find "$1/.pending" -mindepth 2 -maxdepth 2 -type f -newermt "@$start" \
+    ! -name context.json ! -name system.txt ! -name '*.tmp' -printf '%h\0' | sort -zu
+}
 if [ -d "$local_low/Crashes" ]; then
   while IFS= read -r -d '' f; do
-    mv "$f" "$data/Crashes/" && echo "crash report written to LocalLow, moved: Crashes/${f##*/} -> ${data#$repo/}/Crashes/" >&2
+    mv "$f" "$data/Crashes/" && echo "crash report written to LocalLow, moved: ${f#$local_low/} -> ${data#$repo/}/Crashes/" >&2
     crash_moved=1
-  done < <(find "$local_low/Crashes" -maxdepth 1 -type f -newermt "@$start" -print0)
-  [ $had_crashes = 0 ] && rmdir "$local_low/Crashes" 2>/dev/null
+  done < <(reports "$local_low/Crashes")
+  if [ $had_crashes = 0 ]; then rmdir "$local_low/Crashes" 2>/dev/null
+  elif [ "${crash_moved:-0}" = 1 ]; then touch -d "$crashes_mtime" "$local_low/Crashes"; fi
 fi
 # A crashed game may exit 0 under -NoCrashDialog (seen, and 82 the next run; r32): the report is what says it crashed.
-run_crashes=$(find "$data/Crashes" -maxdepth 1 -type f -newermt "@$start" -printf "crash report of this run: ${data#$repo/}/Crashes/%f\n")
+# The handler takes a managed crash before Windows logs it (no event 1000): the first line of its
+# summary.txt names the exception instead (r44).
+summary() {
+  case $1 in
+    *.zip) python3 -Ic 'import sys,zipfile; print(zipfile.ZipFile(sys.argv[1]).read("summary.txt").decode("utf-8","replace").splitlines()[0])' "$1" 2>/dev/null ;;
+    *) head -n1 "$1/summary.txt" 2>/dev/null ;;
+  esac
+}
+run_crashes=$(reports "$data/Crashes" | while IFS= read -r -d '' f; do
+  s=$(summary "$f"); echo "crash report of this run: ${f#$repo/}${s:+ ($s)}"; done)
 [ -n "$run_crashes" ] && { echo "$run_crashes" >&2; [ $rc -eq 0 ] && rc=8; }
 
 manifest >"$data/locallow-after.txt"
