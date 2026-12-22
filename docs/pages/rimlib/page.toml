@@ -3,6 +3,7 @@
 mod = "../../../Mods/RimLib"
 tagline = "The part of our mods you never see."
 accent = "#7fa7c9"
+hero = "art/hero.svg"
 source = "https://github.com/JavaKhanStudio/RimWorld_Mods"
 
 pitch = """
@@ -14,11 +15,13 @@ colony: no animals, no guns, no surprises. If a mod asks for it, install it and 
 title = "What it does"
 
 [[section.card]]
-title = "One broken patch stays one"
+title = "One breaks, the rest run"
+scene = "art/scene-broken.svg"
 tag = "For players"
 text = "When a mod's change to the game fails, RimLib names the mod in the log and applies the rest."
 
 [[section.card]]
 title = "One call to patch"
+scene = "art/scene-onecall.svg"
 tag = "For modders"
 text = "**RimLib.Patcher.PatchAll(this)** applies every Harmony patch in your mod and logs each one, once, under your mod's id."

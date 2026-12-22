@@ -4,7 +4,7 @@ Each mod has one `page.toml`. `tools/present/present.py` makes both pages from i
 
 ```bash
 tools/present/present.py ../RimWorld_SuperChicken/page               # writes page/out/
-tools/present/present.py ../RimWorld_SuperChicken/page --look poster --out /tmp/try   # try a look
+tools/present/present.py ../RimWorld_SuperChicken/page --look NAME --out /tmp/try   # try another look
 tools/present/shoot.mjs   # node: photograph a page to look at it (usage in its header)
 ```
 
@@ -16,11 +16,15 @@ tools/present/shoot.mjs   # node: photograph a page to look at it (usage in its 
 | `out/steam/preview.html` | that text in a copy of Steam's column: look at it before pasting |
 | `out/Preview.png` | copy to the mod's `About/Preview.png` |
 
+Commit `out/steam/` (Steam loads its pictures from there) and `About/Preview.png`. `out/site/` and
+`out/Preview.png` are ignored by git: make them again.
+
 ## What swaps
 
 - **The mod**: `page.toml` and its `art/`. Name, dependencies, game version and author come from
   `About/About.xml`: change them there.
-- **The look**: `look = "poster"` in `page.toml`, or `--look`. A look is one file,
+- **The look**: poster, the one Simon chose (r46), unless `look =` in `page.toml` or `--look` says
+  otherwise. A look is one file,
   `tools/present/looks/<name>/look.css`; copy one to start another. Sizes shared by all looks are in
   `tools/present/base.css`. `accent` in `page.toml` is the mod's own colour in any look.
 
@@ -28,15 +32,29 @@ tools/present/shoot.mjs   # node: photograph a page to look at it (usage in its 
 
 `tagline`, `pitch` and `accent` are required; `hero`, `source`, `workshop` (the item id), `credits`,
 `mod` (path to the mod folder, default `..`) and `images_at` are not. Then `[[section]]` with a
-`title` and any of `text`, `[[section.card]]`, `list`, `qa`. A card has a `title` and any of `tag`,
-`image`, `text`, `facts`, `link`. Text takes `**bold**`, `*italic*` and `[words](url)`.
+`title` and any of `text`, `[[section.card]]`, `list`, `qa`. A card has a `title` and a `scene`
+(both required), and any of `tag`, `text`, `facts`, `link`. Text takes `**bold**`, `*italic*` and
+`[words](url)`.
 "What it needs" and "Credits" are added at the end of every page.
 
 Examples: `../RimWorld_SuperChicken/page/page.toml` (with art), `docs/pages/rimlib/page.toml` (without).
 
 - Write only what is built. A plan belongs in a pitch, not on a page players install from.
-- On Steam a card is a picture: search and translation cannot read it. Anything a player must find
-  (compatibility, load order) goes in `text`, `list` or `qa`.
+- On Steam the scene and its title are a picture; the card's other words are text under it, which
+  search and translation can read.
+
+## The picture says it, the words come second
+
+Simon, on r46: more images, clearly showing the meaning of the words; the words stay, for the
+passionate; a tourist can guess.
+
+- A card is one **scene** that tells its feature without its words: the mud and who is stuck in it,
+  not a portrait of the bird. Its title is two to five words. The rest is small, under the picture.
+- A scene is an SVG in `art/`, viewBox `0 0 630 300`, flat colours, black outlines 5 wide. It can
+  place the mod's own pictures: `<image href="art/walking.png" .../>`. Keep the top left 330 x 50
+  free: the title goes there. `hero` is drawn the same way, without a background.
+- Test it: hide the words, show the page to someone who knows nothing (a small model will do), and
+  ask what each scene says. Redraw the ones it gets wrong.
 
 ## How the groups do it (60 Workshop pages read on 22 Dec 2026)
 
@@ -62,4 +80,4 @@ We took the section banners and the one-card-per-item, and generate them instead
 - Steam does not host description pictures. The default address is the mod's repo on GitHub, branch
   main: a private repo shows holes. `--check-links` fetches every picture and fails if one is missing.
 
-Fonts: Barlow, Oxanium and Anton, under the SIL Open Font License (`tools/present/fonts/OFL-*.txt`).
+Fonts: Barlow and Anton, under the SIL Open Font License (`tools/present/fonts/OFL-*.txt`).

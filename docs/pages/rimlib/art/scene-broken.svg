@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 630 300"><!-- One mod's machine is broken and tagged; the others keep running. Ours, CC BY-SA 4.0. -->
+<rect width="630" height="300" fill="#7fa7c9"/><path d="M0 252h630v48H0z" fill="#4d5a66"/><path d="M0 252h630" stroke="#111" stroke-width="5"/>
+<g stroke="#111" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M28 112h120v140H28zM330 112h120v140H330zM482 112h120v140H482z" fill="#8a9a4a"/>
+<g transform="rotate(-9 238 250)"><path d="M178 112h120v140H178z" fill="#c9503c"/><path d="M212 112l14 26-16 18 22 20" fill="none"/></g>
+<g fill="none" stroke="#fff" stroke-width="15"><path d="M60 184l22 24 38-48M362 184l22 24 38-48M514 184l22 24 38-48"/><path d="M216 180l44 40M262 174l-48 52"/></g>
+<g fill="#eee" transform="translate(6 26)"><circle cx="196" cy="86" r="13"/><circle cx="176" cy="62" r="17"/><circle cx="206" cy="44" r="12"/></g></g>
+<g stroke="#111" stroke-width="5" stroke-linejoin="round"><path d="M284 88l78-30 14 34-78 30-20-14z" fill="#fbf7ee"/><circle cx="296" cy="103" r="5" fill="#111"/><path d="M314 98l40-15" stroke-linecap="round"/></g>
+</svg>

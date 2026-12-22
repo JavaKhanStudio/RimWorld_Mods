@@ -7,3 +7,5 @@ obj/
 Mods/*/1.*/Assemblies/*.dll
 Mods/*/1.*/Assemblies/*.pdb
 _scratch/
+docs/pages/*/out/site/
+docs/pages/*/out/Preview.png

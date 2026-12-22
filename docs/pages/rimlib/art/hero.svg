@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 260"><!-- Mods stand on the ground; RimLib is the slab under it. Ours, CC BY-SA 4.0. -->
+<path d="M4 146h292v110H4z" fill="#6b4a2e" stroke="#111" stroke-width="6"/>
+<g stroke="#111" stroke-width="6" stroke-linejoin="round"><path d="M26 74h70v72H26z" fill="#e0a83a"/><path d="M115 40h70v106h-70z" fill="#c9503c"/><path d="M204 86h70v60h-70z" fill="#8a9a4a"/>
+<path d="M50 146h22v36H50zM139 146h22v36h-22zM228 146h22v36h-22z" fill="#7fa7c9"/><path d="M22 180h256v52H22z" fill="#7fa7c9"/></g>
+<path d="M0 146h300" stroke="#111" stroke-width="8"/>
+<g fill="#111"><circle cx="42" cy="206" r="6"/><circle cx="258" cy="206" r="6"/></g><g fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M47 110l10 11 18-22M136 92l10 11 18-22M225 116l10 11 18-22"/></g>
+</svg>

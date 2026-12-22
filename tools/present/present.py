@@ -21,7 +21,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 STEAM_MAX = 8000          # bytes: k_cchPublishedDocumentDescriptionMax
 PREVIEW_MAX = 1_000_000   # bytes: SetItemPreview, "must be under 1MB"
-DEFAULT_LOOK = "console"
+DEFAULT_LOOK = "poster"   # Simon, r46
 
 
 def die(msg):
@@ -76,8 +76,11 @@ def load(page_dir):
     p["sections"] = p.pop("section", []) + closing(p)
     for s in p["sections"]:
         for c in s.get("card", []):
-            if c.get("image") and not (page_dir / c["image"]).is_file():
-                die(f"{f}: no picture {c['image']}")
+            if not c.get("scene"):
+                die(f"{f}: the card '{c['title']}' has no `scene`: the picture says it, the words come second")
+            c["scene"] = picture(page_dir, c["scene"])
+    if p.get("hero"):
+        p["hero"] = picture(page_dir, p["hero"])
     return p
 
 
@@ -99,23 +102,50 @@ def slug(s):
     return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
 
 
+def picture(page_dir, src):
+    """An <img>, or the SVG itself: only an SVG written into the page can show the art/ it names."""
+    f = page_dir / src
+    if not f.is_file():
+        die(f"no picture {f}")
+    if f.suffix != ".svg":
+        return f'<img src="{html.escape(src)}" alt="">'
+    svg = f.read_text(encoding="utf-8")
+    for href in re.findall(r'href="([^"#][^"]*)"', svg):
+        if not (page_dir / href).is_file():
+            die(f"{f}: no picture {href}")
+    # Two scenes may name a filter alike: one page holds them all.
+    return re.sub(r'(\bid="|url\(#|href="#)', lambda m: f"{m[1]}{f.stem}-", svg)
+
+
 def banner(title):
     return f'<h2 class="banner" id="{slug(title)}"><span>{html.escape(title)}</span></h2>'
 
 
+def scene(c):
+    """The part of a card a visitor reads without reading: the scene and its few big words."""
+    return f'<div class="scene">{c["scene"]}<h3><span>{html.escape(c["title"])}</span></h3></div>'
+
+
 def card(c):
-    art = f'<div class="card-art"><img src="{html.escape(c["image"])}" alt=""></div>' if c.get("image") else ""
     tag = f'<p class="tag">{to_html(c["tag"])}</p>' if c.get("tag") else ""
+    text = "".join(f"<p>{to_html(t)}</p>" for t in paragraphs(c.get("text")))
     facts = "".join(f"<div><dt>{to_html(k)}</dt><dd>{to_html(v)}</dd></div>" for k, v in c.get("facts", []))
     facts = f"<dl>{facts}</dl>" if facts else ""
-    text = "".join(f"<p>{to_html(t)}</p>" for t in paragraphs(c.get("text")))
-    kind = "" if art else " no-art"
-    return (f'<article class="card{kind}" id="card-{slug(c["title"])}">{art}<div class="card-body">'
-            f'<h3>{html.escape(c["title"])}</h3>{tag}<div class="card-text">{text}</div>{facts}</div></article>')
+    return (f'<article class="card" id="card-{slug(c["title"])}">{scene(c)}'
+            f'<div class="card-body">{tag}{text}{facts}</div></article>')
+
+
+def card_words(c):
+    """The same words under the card's Steam picture, as text: Steam can search and translate it."""
+    out = [f"[i]{to_bb(c['tag'])}[/i]"] if c.get("tag") else []
+    out += [to_bb(t) for t in paragraphs(c.get("text"))]
+    if c.get("facts"):
+        out.append(" · ".join(f"{to_bb(k)}: [b]{to_bb(v)}[/b]" for k, v in c["facts"]))
+    return "\n".join(out)
 
 
 def title_block(p, cls):
-    art = f'<div class="hero-art"><img src="{html.escape(p["hero"])}" alt=""></div>' if p.get("hero") else ""
+    art = f'<div class="hero-art">{p["hero"]}</div>' if p.get("hero") else ""
     words = "".join(f"<span>{html.escape(w)}</span> " for w in p["name"].split())
     kind = "" if art else " no-art"
     return (f'<div class="{cls}{kind}">{art}<div class="hero-words"><h1>{words}</h1>'
@@ -160,17 +190,18 @@ def steam(p, images_at):
     """The BBCode, and the blocks to photograph for it: (file name, HTML)."""
     shots, out = [], []
 
-    def picture(name, block):
+    def shot(name, block):
         shots.append((name, block))
         return f"[img]{images_at}{name}.png[/img]"
 
     out += [to_bb(t) for t in paragraphs(p["pitch"])]
     for i, s in enumerate(p["sections"], 1):
-        part = [picture(f"{i}-{slug(s['title'])}", banner(s["title"]))]
+        part = [shot(f"{i}-{slug(s['title'])}", banner(s["title"]))]
         part += [to_bb(t) for t in paragraphs(s.get("text"))]
         for c in s.get("card", []):
-            block = picture(f"{i}-{slug(s['title'])}-{slug(c['title'])}", card(c))
-            part.append(f"[url={c['link']}]{block}[/url]" if c.get("link") else block)
+            block = shot(f"{i}-{slug(s['title'])}-{slug(c['title'])}", scene(c))
+            block = f"[url={c['link']}]{block}[/url]" if c.get("link") else block
+            part.append(f"{block}\n{card_words(c)}\n")
         if s.get("list"):
             part.append("[list]\n" + "\n".join(f"[*]{to_bb(x)}" for x in s["list"]) + "\n[/list]")
         part += [f"[b]{to_bb(q)}[/b]\n{to_bb(a)}" for q, a in s.get("qa", [])]
@@ -244,8 +275,9 @@ def main():
     (out / "steam/preview.html").write_text(steam_mock(bb, p["name"], images_at), encoding="utf-8")
 
     # Steam's pictures: every block on one sheet beside the site's art and fonts, each photographed.
-    sheet = "".join(f'<div class="shot" data-file="{n}">{b}</div>' for n, b in shots)
-    sheet += f'<div class="shot" data-file="../../Preview">{title_block(p, "hero preview")}</div>'
+    # Preview first: below scenes of fractional height its edge row would be half transparent.
+    sheet = f'<div class="shot" data-file="../../Preview">{title_block(p, "hero preview")}</div>'
+    sheet += "".join(f'<div class="shot" data-file="{n}">{b}</div>' for n, b in shots)
     sheet_file = out / "site/.sheet.html"
     sheet_file.write_text(document("sheet", styles(p, look, ""), sheet, "sheet"), encoding="utf-8")
     try:
