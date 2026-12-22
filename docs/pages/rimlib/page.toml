@@ -1,0 +1,24 @@
+# RimLib's page, for the website and for Steam:  tools/present/present.py docs/pages/rimlib
+# It lives here, not in Mods/RimLib/: deploy.sh ships that whole folder to the game.
+mod = "../../../Mods/RimLib"
+tagline = "The part of our mods you never see."
+accent = "#7fa7c9"
+source = "https://github.com/JavaKhanStudio/RimWorld_Mods"
+
+pitch = """
+RimLib is the shared library under every JavaKhanStudio mod. On its own it adds nothing to your \
+colony: no animals, no guns, no surprises. If a mod asks for it, install it and forget it.
+"""
+
+[[section]]
+title = "What it does"
+
+[[section.card]]
+title = "One broken patch stays one"
+tag = "For players"
+text = "When a mod's change to the game fails, RimLib names the mod in the log and applies the rest."
+
+[[section.card]]
+title = "One call to patch"
+tag = "For modders"
+text = "**RimLib.Patcher.PatchAll(this)** applies every Harmony patch in your mod and logs each one, once, under your mod's id."

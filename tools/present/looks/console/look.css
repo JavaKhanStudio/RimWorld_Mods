@@ -1,0 +1,23 @@
+/* console: brushed silver and thin rules on Steam's own dark blue, so pictures and text read as one page. */
+@font-face { font-family: Oxanium; font-weight: 200 800; src: url(fonts/Oxanium.ttf); }
+body { color: #b9c2cb; background: #1b2838; }
+a { color: #fff; }
+b { color: #fff; font-weight: 600; }
+.hero h1, .banner span { font-family: Oxanium; font-weight: 800; color: transparent; background-clip: text;
+  background-image: linear-gradient(#fff 15%, #c3c8cd 55%, #868d95); }
+.hero h1 { text-transform: uppercase; letter-spacing: -.01em; filter: drop-shadow(0 3px 0 #0a0f15); }
+.hero { background: radial-gradient(ellipse 60% 95% at 50% 105%, color-mix(in srgb, var(--accent) 62%, #1b2838), transparent),
+  #131c27; border-bottom: 1px solid #55616e; }
+.hero-art img { filter: drop-shadow(0 10px 18px #0009); }
+.tagline { color: #e8ecef; }
+.banner { display: flex; align-items: center; gap: 18px; padding: 8px 0; font-size: 34px; line-height: 1.15; white-space: nowrap; }
+.banner::before, .banner::after { content: ""; flex: 1; height: 2px; background: linear-gradient(90deg, transparent, #8d99a5); }
+.banner::after { background: linear-gradient(270deg, transparent, #8d99a5); }
+.links a { border: 1px solid #8d99a5; padding: 6px 16px; text-decoration: none; }
+.card { background: #131c27; border: 1px solid #34414f; }
+.card-art { background: radial-gradient(circle at 50% 60%, color-mix(in srgb, var(--accent) 50%, #131c27), #131c27 72%); }
+.card h3, .qa h4 { color: #fff; font: 700 24px/1.2 Oxanium; }
+.qa h4 { font-size: 19px; }
+.tag { color: var(--accent); font-style: italic; margin: 2px 0 8px; }
+.card dl div { border-top: 1px solid #2b3744; padding: 4px 0; font-size: 15px; }
+.card dd { color: #fff; font-weight: 600; }

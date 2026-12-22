@@ -24,6 +24,7 @@ Mods/RimLib/          the mod folder the game loads: About/, 1.7/Assemblies/, De
 tools/                build.sh, deploy.sh, run-game.sh, asminfo.py; gamedata/ = the test mod list
 tests/                tfm-probe/ (which TargetFramework builds), patcher-failure/ (a test mod for Patcher)
 docs/waylith.md       what changed for modders in Waylith
+docs/pages.md         a mod's website and Steam page, both made from one file (tools/present/)
 ```
 
 ## Sub projects
