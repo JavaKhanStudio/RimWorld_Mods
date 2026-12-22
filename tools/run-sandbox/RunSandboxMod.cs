@@ -3,6 +3,7 @@ using System.IO;
 using UnityEngine;
 using Verse;
 using Waylith.Runtime;
+using Waylith.UnityCompat;
 
 namespace RunSandbox
 {
@@ -36,6 +37,21 @@ namespace RunSandbox
                 throw new InvalidOperationException("[RunSandbox] LogDataPath still " + WaylithRuntime.Current.App.LogDataPath);
             Log.Message("[RunSandbox] persistentDataPath " + was + " -> " + dir);
             Log.Message("[RunSandbox] crash reports " + Path.Combine(logWas, "Crashes") + " -> " + Path.Combine(dir, "Crashes"));
+            if (GenCommandLine.CommandLineArgPassed("headless")) FakeScreen();
+        }
+
+        // Headless, the screen is 0x0 and ColonistBarDrawLocsFinder.FindBestScale (while(true) until
+        // the colonists fit in UI.screenWidth - 520) never returns (r33, Simon's pick: fake the size
+        // here, in test runs only). Once is enough: headless, Bootstrap never syncs the window size
+        // and Root.OnGUI, the caller of UI.ApplyUIScale, is not drawn. Screen is set too, so an
+        // ApplyUIScale called by a mod does not put 0 back.
+        private static void FakeScreen()
+        {
+            const int width = 1920, height = 1080;
+            UnityRuntime.Current.ConfigureScreen(width, height);
+            UI.screenWidth = width;
+            UI.screenHeight = height;
+            Log.Message("[RunSandbox] headless screen faked: " + Screen.width + "x" + Screen.height);
         }
     }
 }

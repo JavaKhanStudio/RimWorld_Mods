@@ -3,7 +3,8 @@
 # script, installs it for one run of tools/run-game.sh (removed afterwards; never deployed by
 # tools/deploy.sh nor in tools/gamedata), and prints its "[tickrate]" lines: Normal speed for
 # 600 frames, then Ultrafast until 2500 ticks have passed.
-# Usage: tests/tick-rate/run.sh [SEED]    exit 0 only if 2500 ticks passed at Ultrafast in under 60 s.
+# Usage: tests/tick-rate/run.sh [SEED]    exit 0 only if 2500 ticks passed at Ultrafast in under 60 s
+# and the colonist bar could be recached (it looped forever on a 0-wide headless screen, r33).
 # SEED: a data folder whose Config/ModsConfig.xml is the mod list to measure (it must list
 # javakhanstudio.rimlib; the test mod goes after it). Default: tools/gamedata.
 set -u
@@ -35,4 +36,4 @@ grep -q tickratetest "$work/seed/Config/ModsConfig.xml" || { echo "FAIL: mod lis
 
 log=$(RUN_GAME_SEED="$work/seed" "$repo/tools/run-game.sh") || { echo "FAIL: run-game.sh exited $?" >&2; exit 1; }
 grep -F '[tickrate]' "$log"
-grep -qF '[tickrate] PASS' "$log"
+grep -qF '[tickrate] PASS' "$log" && grep -q '\[tickrate\] ColonistBar.GetColonistsInOrder returned' "$log"

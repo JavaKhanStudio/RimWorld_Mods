@@ -110,7 +110,7 @@ namespace TickRateTest
             }
         }
 
-        /// <summary>Headless, UI.screenWidth is 0, so ColonistBarDrawLocsFinder.FindBestScale's
+        /// <summary>Headless, UI.screenWidth is 0 unless run-sandbox fakes it (r33): then ColonistBarDrawLocsFinder.FindBestScale's
         /// while(true) (MaxColonistBarWidth = screenWidth - 520, negative) never finds a scale:
         /// anything that recaches the colonist bar's entries hangs the game. Twitch Toolkit's
         /// GameComponentPawns does, every 1000 ticks. A postfix on the loop's step throws after

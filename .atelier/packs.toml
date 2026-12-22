@@ -75,9 +75,9 @@ _scratch/gamedata/Player.log. Its header comment lists every exit code; never by
 DOTNET_DbgMiniDumpName the crash handler's (r44); tests/locallow-isolation, crash-isolation prove it.
 9 = the game failed (WSL keeps a low byte: 5 was a coreclr crash, r42); 8 = crashed, exited 0.
 run-game.sh, deploy.sh share a lock (tools/game-lock.sh); tests wrap in tools/with-game-lock.sh.
-Two lines every headless run logs, not ours: "Resolution too small (0x0)" and a UnityStubs
-DrawTexture warning. Never touch Find.ColonistBar headless (loops forever, r33), and hold
--QuitAfterBoot with a Root.Shutdown prefix to let time pass (tests/tick-rate; waylith.md s3).
+Every headless run logs a UnityStubs DrawTexture warning, not ours. run-sandbox fakes a 1920x1080
+screen headless: at 0x0 Find.ColonistBar loops forever (r33). To let time pass, hold
+-QuitAfterBoot with a Root.Shutdown prefix (tests/tick-rate; waylith.md s3).
 """
 
 [tags.art]

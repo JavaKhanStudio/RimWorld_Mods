@@ -199,7 +199,7 @@ reached `Initializing new game with mods:` and exited 0 after 46 s. Its Player.l
 shows `Runtime: .NET 10.0.10-waylithclr.dev` and `Save data folder overridden to ...`; the
 isolated folder got a fresh `Config/ModsConfig.xml` (Core and the five DLCs), and Simon's own
 `Config/LastPlayedVersion.txt` still read `1.6.4566` afterwards. Two lines every headless run
-logs and that are not ours: `ERROR [Verse] Resolution too small (0x0)` and
+logs and that are not ours: `ERROR [Verse] Resolution too small (0x0)` (gone since r33) and
 `WARN [UnityStubs] DrawTexture (Graphics.cs:434): Stub!`. The run still writes the shared
 `Logs/Player.log` (rotating the previous one to `Player-prev.log`); the script copies it out.
 A direct `RimWorld.exe` start does see workshop mods: with `tools/gamedata/Config/ModsConfig.xml`
@@ -218,15 +218,14 @@ so set it once playable. `-QuitAfterBoot` (fixed in `run-game.sh`) calls `Root.S
 frames after boot, a fraction of a second here: a test that lets time pass holds it with a
 `Root.Shutdown` prefix until it is done (`tests/tick-rate/TickRateTest.cs`).
 
-**Headless hang: the colonist bar.** `UI.screenWidth` and `screenHeight` are 0 headless, so
-`ColonistBarDrawLocsFinder.FindBestScale` (`while (true)` until the colonists fit in
-`UI.screenWidth - 520`) never returns: anything that recaches `Find.ColonistBar.Entries` hangs
-the game for good (the probe stops it after 100000 tries and logs `HANGS`). The game itself only
-does that from the GUI, which headless does not draw; Twitch Toolkit's
-`GameComponentPawns.GameComponentTick` calls `Find.ColonistBar.GetColonistsInOrder()` every 1000
-ticks, so a run with it loaded freezes at tick 1000 (`run.sh ../RimWorld_TwitchMod/tests/load/gamedata`:
-fast up to tick 978, then no log line until the 900 s timeout). The slow ticking first reported
-from that mod list did not reproduce here.
+**Headless hang: the colonist bar (cut, r33).** The headless screen is 0x0, and at
+`UI.screenWidth` 0 `ColonistBarDrawLocsFinder.FindBestScale` (`while (true)` until the colonists
+fit in `UI.screenWidth - 520`) never returns: anything that recached `Find.ColonistBar.Entries`
+hung the game. Twitch Toolkit's `GameComponentPawns.GameComponentTick` does it every 1000 ticks,
+so its runs froze there. `tools/run-sandbox` now fakes a 1920x1080 screen under `-headless`
+(Simon's pick: test runs only, players untouched); nothing headless sets it back. It also ends the
+`Resolution too small (0x0)` error. `tests/tick-rate/run.sh` fails if the bar hangs again; it
+passes with `../RimWorld_TwitchMod/tests/load/gamedata` too (2518 ticks in 3.4 s, 2026-12-22).
 
 ## 4. ModUpdating.txt
 
