@@ -53,8 +53,8 @@ passionate; a tourist can guess.
 - A scene is an SVG in `art/`, viewBox `0 0 630 300`, flat colours, black outlines 5 wide. It can
   place the mod's own pictures: `<image href="art/walking.png" .../>`. Keep the top left 330 x 50
   free: the title goes there. `hero` is drawn the same way, without a background.
-- Test it: hide the words, show the page to someone who knows nothing (a small model will do), and
-  ask what each scene says. Redraw the ones it gets wrong.
+- Test it: `tools/present/guess.py <page> [scene ...]` hides the words and asks a small model that
+  knows nothing what each scene says. Redraw the ones it gets wrong before the page is shown.
 
 ## How the groups do it (60 Workshop pages read on 22 Dec 2026)
 
