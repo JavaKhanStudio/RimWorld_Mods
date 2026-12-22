@@ -210,6 +210,12 @@ A direct `RimWorld.exe` start does see workshop mods: with `tools/gamedata/Confi
 listing `brrainz.harmony` and `javakhanstudio.rimlib`, the r4 run logged
 `Harmony Mod v3.0.0.0; Harmony library v3.0.0.0-rc.2` then `[RimLib] 0.1.0.0 loaded on 1.7.4976 rev1043`.
 
+**A picture of the game.** Headless has no graphics device, so nothing can be captured. For a ticket
+where Simon said yes to a window, `RUN_GAME_WINDOWED=<ticket> tools/run-game.sh` drops `-headless`:
+muted, 1600x900, on his desktop. Rehearse the test headless first, then spend the one run
+(`../RimWorld_TwitchMod/tests/settings-window/run.sh`; `ScreenCapture.CaptureScreenshot` from a
+test mod takes the picture, RimWorld_TwitchMod r31).
+
 **Letting game time pass in a test (r30).** Headless ticks at full speed: no dev mode, no flag.
 `tests/tick-rate/run.sh` (a test mod; prints its `[tickrate]` lines, exit 0 on PASS) measured on
 2026-10-13 with the default mod list: once the quick test is playable (`Find.CurrentMap` set,

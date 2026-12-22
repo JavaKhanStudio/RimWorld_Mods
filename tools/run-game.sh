@@ -28,6 +28,9 @@
 # Usage: tools/run-game.sh            (no arguments: there is nothing to choose)
 # RUN_GAME_SEED=<dir> seeds the data folder (the mod list) from <dir> instead of tools/gamedata:
 # a test that loads a test mod passes its own Config/ModsConfig.xml (tests/patcher-failure/run.sh).
+# RUN_GAME_WINDOWED=<ticket ref> drops -headless for one run: a real window on Simon's desktop, still
+# muted, 1600x900, not fullscreen (Prefs.xml, put back afterwards). It needs Simon's yes ON THAT
+# TICKET, each time: the first was RimWorld_TwitchMod r31, one run to screenshot a settings window.
 # Another run, or a deploy, of this checkout makes it wait (RUN_GAME_LOCK_WAIT, 1200 s; r34).
 # Prints the path of the copied log. Exit code: 0 ok, 124 timed out, 9 the game failed (its
 # code and Windows fault are printed: never passed on, r42), 3 if RimWorld
@@ -36,6 +39,10 @@
 # LocalLow (moved out), 8 if the game crashed but exited 0 (the run wrote a crash report).
 # Every crash report of the run is named on stderr.
 set -u
+case ${RUN_GAME_WINDOWED:-} in
+  ""|r[0-9]*) ;;
+  *) echo "RUN_GAME_WINDOWED is the ref of the ticket Simon said yes on (r31), not '$RUN_GAME_WINDOWED'" >&2; exit 2 ;;
+esac
 [ $# -eq 0 ] || { echo "run-game.sh takes no arguments: its flags are fixed (d1)" >&2; exit 2; }
 
 repo=$(cd "$(dirname "$0")/.." && pwd)
@@ -77,6 +84,23 @@ sed -i '/<li>javakhanstudio.runsandbox<\/li>/d; s#<activeMods>#&\n    <li>javakh
 grep -q '<li>javakhanstudio.runsandbox</li>' "$mods_config" \
   || { echo "could not put run-sandbox in $mods_config: not starting" >&2; exit 6; }
 
+# Windowed (see the header): sound off and a plain window come from Prefs.xml, read before anything
+# plays; runInBackground, or the game stops drawing while Simon works in another window.
+display=-headless
+if [ -n "${RUN_GAME_WINDOWED:-}" ]; then
+  display=
+  prefs="$data/Config/Prefs.xml"
+  [ -f "$prefs" ] || { echo "windowed: no $prefs to mute (a headless run writes it): not starting" >&2; exit 6; }
+  cp "$prefs" "$data/Prefs.before-windowed.xml"
+  trap 'rm -rf "${game_mods:?}/$sandbox"; mv "$data/Prefs.before-windowed.xml" "$prefs"' EXIT
+  for kv in volumeMaster=0 volumeGame=0 volumeMusic=0 volumeAmbient=0 volumeUI=0 \
+      screenWidth=1600 screenHeight=900 fullscreen=False runInBackground=True; do
+    sed -i "s#<${kv%%=*}>[^<]*</#<${kv%%=*}>${kv#*=}</#" "$prefs"
+    grep -q "<${kv%%=*}>${kv#*=}</" "$prefs" || { echo "windowed: could not set $kv in $prefs: not starting" >&2; exit 6; }
+  done
+  echo "windowed run for $RUN_GAME_WINDOWED: a muted 1600x900 window opens on the desktop" >&2
+fi
+
 # What LocalLow holds outside Logs/, to prove the run left it alone. Not LocalLow's own line:
 # its mtime moves when a Crashes/ made by the run is removed (r32), and a file added at its top
 # level is a line of its own anyway. Whole seconds: touch on /mnt/c keeps no more, and Crashes/
@@ -90,7 +114,7 @@ export DOTNET_DbgMiniDumpName="$(wslpath -m "$data")/Crashes/.pending/%p/crash.d
 export WSLENV="${WSLENV:+$WSLENV:}DOTNET_DbgMiniDumpName"
 mkdir -p "$data/Crashes"
 start=$(date +%s)
-( cd "$game" && timeout "$timeout_s" ./RimWorld.exe -headless -quicktest -QuitAfterBoot \
+( cd "$game" && timeout "$timeout_s" ./RimWorld.exe $display -quicktest -QuitAfterBoot \
     -NoCrashDialog -savedatafolder="$(wslpath -w "$data")" ) >"$data/stdout.log" 2>&1
 rc=$?
 echo "RimWorld exited $rc after $(( $(date +%s) - start ))s" >&2

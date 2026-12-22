@@ -78,6 +78,7 @@ run-game.sh, deploy.sh share a lock (tools/game-lock.sh); tests wrap in tools/wi
 Every headless run logs a UnityStubs DrawTexture warning, not ours. run-sandbox fakes a 1920x1080
 screen headless: at 0x0 Find.ColonistBar loops forever (r33). To let time pass, hold
 -QuitAfterBoot with a Root.Shutdown prefix (tests/tick-rate; waylith.md s3).
+A picture needs a window: RUN_GAME_WINDOWED=<ticket>, only with Simon's yes on that ticket.
 """
 
 [tags.art]
