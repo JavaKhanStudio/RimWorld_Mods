@@ -62,6 +62,8 @@ No dotnet in WSL: dotnet.exe (Windows SDK 10.0.401) with Windows paths (wslpath 
 Everything targets net10.0 (d2); net8.0 fails against the game (CS1705), SDK 8 fails NETSDK1045.
 dotnet.exe traps: a Windows path ending in a backslash eats the closing quote (end in '/');
 -p:TargetFramework= breaks restore (NETSDK1013): the framework goes in the .csproj.
+A worker session's PATH has no Windows folder: source tools/windows-path.sh before any *.exe
+(build.sh, run-game.sh and with-game-lock.sh do, so a test under the lock has it).
 tools/build.sh: every Source/<Mod>/<Mod>.csproj -> Mods/<Mod>/1.7/Assemblies/<Mod>.dll.
 --repo DIR builds a mod that is its own repo into DIR/1.7/Assemblies/ against this RimLib.
 A new Source/ project goes in RimWorld_Mods.slnx too: Health builds that for cs_warnings.
@@ -73,6 +75,7 @@ its own data folder _scratch/gamedata (mod list seeded from tools/gamedata/), lo
 _scratch/gamedata/Player.log. Its header comment lists every exit code; never bypass one.
 5 = Simon's LocalLow changed: run-sandbox (loaded first) repoints the paths mods write to, and
 DOTNET_DbgMiniDumpName the crash handler's (r44); tests/locallow-isolation, crash-isolation prove it.
+10 = tasklist.exe failed: cannot tell whether Simon is playing, so no start.
 9 = the game failed (WSL keeps a low byte: 5 was a coreclr crash, r42); 8 = crashed, exited 0.
 run-game.sh, deploy.sh share a lock (tools/game-lock.sh); tests wrap in tools/with-game-lock.sh.
 Every headless run logs a UnityStubs DrawTexture warning, not ours. run-sandbox fakes a 1920x1080

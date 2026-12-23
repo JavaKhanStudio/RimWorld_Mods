@@ -4,6 +4,7 @@
 # Usage: tests/tfm-probe/run.sh [tfm...]   (default: net10.0 net8.0 net472)
 set -u
 here=$(cd "$(dirname "$0")" && pwd)
+. "$here/../../tools/windows-path.sh"
 out=$(mktemp -d)
 trap 'rm -rf "$out"' EXIT
 for tfm in "${@:-net10.0 net8.0 net472}"; do

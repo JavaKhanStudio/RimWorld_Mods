@@ -14,7 +14,8 @@ if [ "${1:-}" = --repo ]; then
   extra=("-p:RimLibDir=$(wslpath -w "$repo/Mods/RimLib/1.7/Assemblies")")
 fi
 config=${1:-Release}
-command -v dotnet.exe >/dev/null || { echo "dotnet.exe not on PATH (Windows SDK 10 needed)" >&2; exit 2; }
+. "$repo/tools/windows-path.sh"
+command -v dotnet.exe >/dev/null || { echo "dotnet.exe not found, even in /mnt/c/Program Files/dotnet (Windows SDK 10 needed)" >&2; exit 2; }
 
 rc=0
 shopt -s nullglob

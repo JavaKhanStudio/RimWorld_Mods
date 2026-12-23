@@ -7,6 +7,7 @@
 set -u
 [ $# -gt 0 ] || { echo "usage: with-game-lock.sh <command...>" >&2; exit 2; }
 repo=$(cd "$(dirname "$0")/.." && pwd)
+. "$repo/tools/windows-path.sh"
 . "$repo/tools/game-lock.sh"
 game_lock "$repo" "with-game-lock: ${1##*/}"
 export GAME_LOCK_HELD=1

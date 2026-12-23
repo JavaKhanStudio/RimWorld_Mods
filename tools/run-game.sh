@@ -37,6 +37,7 @@
 # is already running or the other run held the lock too long, 5 if LocalLow changed outside
 # Logs/, 6 if the sandbox mod could not be put in place, 7 if a crash report landed in
 # LocalLow (moved out), 8 if the game crashed but exited 0 (the run wrote a crash report).
+# 10 if tasklist.exe is missing or fails, so nothing can say whether Simon is playing.
 # Every crash report of the run is named on stderr.
 set -u
 case ${RUN_GAME_WINDOWED:-} in
@@ -56,10 +57,15 @@ timeout_s=${RUN_GAME_TIMEOUT:-900}
 
 # One run at a time in this checkout (r34): tools/game-lock.sh. Already held if a test runs
 # under tools/with-game-lock.sh.
+. "$repo/tools/windows-path.sh"
 . "$repo/tools/game-lock.sh"
 game_lock "$repo" run-game
 
-if tasklist.exe /FI "IMAGENAME eq RimWorld.exe" 2>/dev/null | grep -qi rimworld.exe; then
+# An unanswered question is not "no": without tasklist.exe the guard would let a run start over
+# a game Simon is playing (rimworld-superchicken r47). No match is exit 0 too, with an INFO line.
+running=$(tasklist.exe /FI "IMAGENAME eq RimWorld.exe" 2>&1) \
+  || { echo "tasklist.exe failed, cannot tell whether RimWorld is running: not starting ($running)" >&2; exit 10; }
+if grep -qi rimworld.exe <<<"$running"; then
   echo "RimWorld is already running (Simon is playing?): not starting a second one" >&2
   exit 3
 fi
