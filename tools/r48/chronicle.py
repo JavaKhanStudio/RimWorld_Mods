@@ -23,10 +23,10 @@ LABEL = {  # {a} the tale's first pawn, {b} its second, {w} the thing it names
     "GainedMasterSkillWithPassion": "{a} mastered a skill", "CraftedArt": "{a} crafted art ({w})",
     "BondedWithAnimal": "{a} bonded with {b}", "SocialFight": "{a} fought {b}",
     "KilledMajorThreat": "{a} killed {b}, a major threat", "ButcheredHumanlikeCorpse": "{a} butchered a human corpse",
-    "AteRawHumanlikeMeat": "{a} ate raw human meat", "Captured": "{a} captured {b}", "TileSettled": "{a} settled a new tile",
+    "AteRawHumanlikeMeat": "{a} ate raw human meat", "Captured": "{a} captured {b}", "TileSettled": "the colony settled a new tile",
     "CaravanAssaultSuccessful": "{a}'s caravan won an assault", "ShipPartCrash": "a ship part crashed ({a} saw it)",
     "Infestation": "an infestation ({a} saw it)", "ManhunterPack": "a manhunter pack ({a} saw it)",
-    "Raid": "a raid ({a} saw it)", "KilledColonyAnimal": "{a} killed the colony animal {b}"}
+    "Raid": "a raid ({a} saw it)", "KilledColonyAnimal": "{a} killed {b}, a colony animal"}
 
 
 def slug(s):
@@ -56,6 +56,12 @@ def day_logs(tk):
 def lst(names, n=12):
     names = [x for x in names if x]
     return ", ".join(names[:n]) + (f" and {len(names) - n} more" if len(names) > n else "")
+
+
+def called(h, k):
+    """The name of an event's pawn k ("a" or "b"), else its kind: "a yak"."""
+    kind = h.get(k + "Kind")
+    return h[k] or (f"{'an' if kind[0] in 'aeiou' else 'a'} {kind}" if kind else "someone")
 
 
 def parts(eps):
@@ -91,11 +97,16 @@ def tell(eps, first):
     if looks:
         L.append(f"- New look or gear: {lst(looks, 8)}")
     hl = [h for e in eps for h in e.get("highlights", [])]
+    # Births among unnamed animals get one line, not the slots of the day's events (r61).
+    births = Counter(h["aKind"] for h in hl if h["def"] == "GaveBirth" and "aKind" in h and "bKind" in h)
+    hl = [h for h in hl if not (h["def"] == "GaveBirth" and "aKind" in h and "bKind" in h)]
     for h in hl[:15]:
-        text = LABEL.get(h["def"], "{a}: " + h["def"]).format(a=h["a"] or "someone", b=h["b"] or "someone", w=h["what"] or "?")
-        L.append(f"- Game day {h['day']}: {text.replace(', someone,', '').replace(' someone, a major threat', ' a major threat')}")
+        text = LABEL.get(h["def"], "{a}: " + h["def"]).format(a=called(h, "a"), b=called(h, "b"), w=h["what"] or "?")
+        L.append(f"- Game day {h['day']}: {text}")
     if len(hl) > 15:
         L.append(f"- and {len(hl) - 15} more events (run.json)")
+    if births:
+        L.append(f"- Animal births: {', '.join(f'{k} {n}' for k, n in births.most_common())}")
     bought = Counter(b for e in eps for b in e.get("bought", []))
     if bought:
         L.append(f"- Store: {sum(bought.values())} purchases seen: {', '.join(f'{b} x{n}' for b, n in bought.most_common(6))}")

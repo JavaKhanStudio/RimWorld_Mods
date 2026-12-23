@@ -14,7 +14,7 @@ left; how each colonist's look changed; the tales that are new. Episodes are in 
 they were saved; "reloadedFrom" is set where a save does not go on from the one saved just
 before it. The output holds viewers' names: keep it out of git.
 """
-import json, os, sys
+import json, os, re, sys
 from collections import Counter, defaultdict
 from multiprocessing import Pool
 
@@ -50,12 +50,24 @@ HIGHLIGHTS = {"KilledColonist", "Marriage", "GaveBirth", "Recruited", "ExecutedP
               "CaravanAssaultSuccessful", "ShipPartCrash", "Infestation", "ManhunterPack", "Raid", "KilledColonyAnimal"}
 
 
+def kind_words(kind):
+    """A pawn kind def in plain words: AA_Aerofleet -> aerofleet, Mech_CentipedeBlaster -> centipede blaster."""
+    parts = kind.split("_")
+    kept = [w for w in parts if not re.fullmatch(r"[A-Z0-9]{2,}|(CA)?Mech|PawnKind", w)] or parts
+    return re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", " ".join(kept)).lower()
+
+
 def highlight(t, start):
-    """start = the save's gameStartAbsTick: a tale is dated in absolute ticks, a save in ticksGame (r59)."""
-    who = lambda k: (lambda n: n and (n.get("nick") or n.get("single") or n.get("first")))((t.get(k) or {}).get("name"))
-    return {"def": t["def"], "day": round((int(t.get("date") or 0) - start) / 60000, 1),
-            "a": who("pawnData") or who("firstPawnData"), "b": who("secondPawnData"),
-            "what": t.get("defData/def") or t.get("thingData/thingDef") or t.get("thingData/title")}
+    """start = the save's gameStartAbsTick: a tale is dated in absolute ticks, a save in ticksGame (r59).
+    aKind, bKind: set only for a pawn with no name, mostly animals and mechanoids (r61)."""
+    a, b = t.get("pawnData") or t.get("firstPawnData") or {}, t.get("secondPawnData") or {}
+    who = lambda p: (lambda n: n.get("nick") or n.get("single") or n.get("first"))(p.get("name") or {})
+    h = {"def": t["def"], "day": round((int(t.get("date") or 0) - start) / 60000, 1), "a": who(a), "b": who(b),
+         "what": t.get("defData/def") or t.get("thingData/thingDef") or t.get("thingData/title")}
+    for k, p in (("a", a), ("b", b)):
+        if not h[k] and p.get("kind"):
+            h[k + "Kind"] = kind_words(p["kind"])
+    return h
 
 
 def colonists(save):
