@@ -107,7 +107,7 @@ its tickets go there, not here.
 
 [tags.meta]
 label = 'Board meta'
-description = 'Board-meta upkeep across every tag: context packs (.atelier/packs.toml), the lexicon (atelier term), doctrine wording. Not routing (#coordinator), not code (d3)'
+description = 'Board-meta upkeep across every tag: context packs (.atelier/packs.toml), the lexicon (atelier term), doctrine wording. Not routing (#coordinator), not code, not docs/ about the game or the tools (d3)'
 context = """
 Board-meta writing: the words every other session reads before it works. Decided by Simon in d3.
 Context packs live in .atelier/packs.toml, one [tags.<slug>] table each; edit there, keep each

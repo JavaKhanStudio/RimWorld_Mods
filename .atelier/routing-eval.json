@@ -1,30 +1,308 @@
 {
  "board": "rimworld",
- "built_at": "2026-10-13 11:40:01",
+ "built_at": "2026-12-23 15:45:47",
  "tags": [
   "art",
   "build",
   "commissar",
   "coordinator",
   "defs",
-  "lib"
+  "lib",
+  "meta",
+  "saves"
  ],
  "tickets": [
   {
-   "ref": "r22",
+   "ref": "r64",
    "title": "Grade sampled closes",
-   "detail": "Closes sampled for Simon's review (r839). Grade each 1-5 as he scores: 1 really bad, 2 bad, 3 neutral, 4 good, 5 very good. Read `atelier show <ref>` and what its closing note says it committed (git show). Was it the right thing, done well, and closed honestly? Your grade is set beside his, never shown to him first, and never counts against the persona.\n\n  r20\n\nFor each: `atelier grade <ref> <1-5> --why \"...\"` (one sentence, the reason). Then close this ticket.\n\nDone (zeno-DESKTOP-8U27D5I-rimworld-7) 2026-10-13 09:53: Graded r20: 4 (icon in place and committed, reproducible via draw.py, render attached, honest close; design sound but generic).",
+   "detail": "Closes sampled for Simon's review (r839). Grade each on THREE AXES, then an OVERALL (r2314, Simon's), every one 1-5 as he scores: 1 really bad, 2 bad, 3 neutral, 4 good, 5 very good.\n  --asked  Did what was asked: the ask done, all of it, nothing it did not ask\n  --well   Did it well: code quality, tests, renders at 1100 and 390, closed honestly\n  --taste  With proper taste: heavy on the doctrines: asked what needed asking, kept to the guidelines already set\n  the overall: your verdict on the whole, weighing the three; it is the number shown first.\nRead `atelier show <ref>` and what its closing note says it committed (git show). Simon reads your grades and the why on the tile BEFORE he scores, in place of the whole result: write the why for him. The grade never counts against the persona; a fault (below) does.\n\n  r59  r48: RimWorld_Runs chronicles: the 'Game day N' of every event is wrong, while the save's own game day is right. tools/r\n      asked Simon on this card: never\n      (its close has no Chose: block: read the note for choices it made unsaid)\n\nTASTE (D2, r2125): for each choice quoted above, and any the note made unsaid, ask: is it a look, an icon, a word or a name, i.e. taste? Taste is Simon's. If it is, and he was not given 2-3 takes to pick from (an `atelier ask` on the card or a ticket it cites), --taste is at most 3, and one --defect asks for takes put to him with atelier ask, naming the choice. The one exception (r2513): he handed this choice to the agent in h",
    "tags": [
     "commissar"
+   ],
+   "accepted": []
+  },
+  {
+   "ref": "r43",
+   "title": "Waylith's runtime crashes ~23 s into some headless runs (0xc0000005, coreclr.dll+0x1dbae0): retry once, or leave tests failing?",
+   "detail": "What: about one test run in eight on 2026-10-13 (at least 5 in all sessions' runs) died ~23 s in, before the map, with a native access violation inside Waylith's own runtime. Every time it was 0xc0000005 in coreclr.dll+0x1dbae0 (Application event log, event 1000). Player.log just stops after the UnityStubs DrawTexture warning; no managed crash report. With and without our test mods. Since r42, tools/run-game.sh exits 9 and prints that fault (docs/waylith.md section 3).\nWanted: a choice, asked of Simon: (a) run-game.sh retries the run ONCE when the fault is exactly that one, saying so on stderr (cost: a flaky engine bug is hidden from test results, ~25 s per hit); (b) leave it and let each test fail (cost: one test in eight fails for nothing); (c) also report it to Ludeon (Waylith is in beta) with the event data and offsets. Then do the picked one.\nDone when: the choice is recorded. If (a): a forced repeat of the fault (or a stubbed fault() result) proves exactly one retry, and the r42 tests still pass.\nOut of scope: fixing coreclr.\nDiscovered while: r42 (game exit 5 vs the LocalLow guard).",
+   "tags": [
+    "build"
+   ],
+   "accepted": []
+  },
+  {
+   "ref": "r55",
+   "title": "r46: docs/pages.md, 'Examples' line: it still calls docs/pages/rimlib/page.toml the example 'without' art, but since 446d9cb that page has a hero and two scenes in art/, and a card without a scene is refused. Correct the line.",
+   "detail": "Wanted: docs/pages.md, 'Examples' line: it still calls docs/pages/rimlib/page.toml the example 'without' art, but since 446d9cb that page has a hero and two scenes in art/, and a card without a scene is refused. Correct the line.\n\nThe Commissar saw it in the result of r46 (I want us to create a clean format to present each of the mods we create.) while grading it 4: One text file per mod really does make both the website page and the Steam page, in the poster look you picked from three, with big scenes and small words; I rebuilt both mods' pages, they read well at 390 and 1100 and the Super Chicken numbers I checked match the game files, but asked and well lose a point because two of the eight scenes (\"It flies\", \"It is big\") failed its own guess-without-words test and were shipped anyway (the note says so openly), and taste loses one for leaving those undrawn against your \"the tourist can easily guess\"; the real Steam page is still unseen, queued as r51 until a repo is public.\n\nRead `atelier show r46` and its renders first. Done when the flaw is gone from the result, shown the way r46 showed it.\nDiscovered while: grading r46 for Simon's review (r1841).",
+   "tags": [
+    "art"
+   ],
+   "accepted": []
+  },
+  {
+   "ref": "r61",
+   "title": "r48: RimWorld_Runs chronicles: lines with nobody in them, such as 'someone gave birth to someone' (six in the first four days of The Grinch Family) and 'bonded with someone'. The tale keeps the pawn's kind (tools/r48/index_saves.py tale_summary) but runs.py highlight() drops it. Name the kind when there is no name, or leave the line out, so it does not take one of the 15 event slots of a stream day.",
+   "detail": "Wanted: RimWorld_Runs chronicles: lines with nobody in them, such as 'someone gave birth to someone' (six in the first four days of The Grinch Family) and 'bonded with someone'. The tale keeps the pawn's kind (tools/r48/index_saves.py tale_summary) but runs.py highlight() drops it. Name the kind when there is no name, or leave the line out, so it does not take one of the 15 event slots of a stream day.\n\nThe Commissar saw it in the result of r48 (I want us to explore the positibility of loading the information from old saves : To build things from that information.) while grading it 3: You asked to explore and then picked a chronicle per streamed run, one folder each in a private repo, and that is all there: 21 runs told stream day by stream day, all 75 listed, the data kept for your later website; but \"well\" costs it, because the game day printed on every event is wrong (shifted by up to 55 days, so 1815 of 3183 events are dated after the save they come from) and the front page's deaths column says 0 for a run with 23 dead colonists; both are script fixes, no save needs reading again, and rollbacks are already queued as r57.\n\nRead `atelier show r48` and its renders first. Done when the flaw is gone from the result, shown the way r48 showed it.\nDiscovered while: grading r48 for Simon's review (r1841).",
+   "tags": [
+    "saves"
+   ],
+   "accepted": []
+  },
+  {
+   "ref": "r14",
+   "title": "A test mod that proves Patcher.PatchAll survives a broken patch",
+   "detail": "Wanted: a committed proof of RimLib.Patcher.PatchAll's failure path (Source/RimLib/Patcher.cs:28-41). Today only the success path is proved by a commit (r5, 64dfe18). The failure path was checked ONCE by hand: a temporary [HarmonyPatch(typeof(Verse.Game), \"NoSuchMethod\")] class in RimLib logged \"ERROR ... [RimLib] RimLib (javakhanstudio.rimlib): patch RimLib.Patches.AA_Broken failed, the others still apply\" plus \"1 patch classes applied, 1 failed\", and the FinalizeInit postfix still ran. That class was removed, so nothing re-proves it.\nDo: a tiny test mod under tests/ (its own csproj referencing RimLib.dll Private=false, About.xml depending on javakhanstudio.rimlib) with one good and one broken patch class, deployed only when a test asks for it, never by default (tools/deploy.sh copies Mods/* only; tools/gamedata/Config/ModsConfig.xml is the mod list). A script under tests/ runs build, deploy, tools/run-game.sh and greps both lines.\nAlso note: two patch classes in one mod patching the SAME method: the second logs no \"patched\" line (Patcher diffs harmony.GetPatchedMethods(), owner-filtered). Fix if cheap (count patches per owner instead), else say it in the Patcher doc comment.\nDone when: the script exits 0 on the run that has both lines and the good patch's line, and fails if either is missing.\nOUT of scope: any new RimLib API.\nDiscovered while: r5 (first Harmony hook through RimLib).",
+   "tags": [
+    "lib"
+   ],
+   "accepted": [
+    [
+     "build"
+    ],
+    [
+     "build",
+     "lib"
+    ]
    ]
+  },
+  {
+   "ref": "r58",
+   "title": "Grade sampled closes",
+   "detail": "Closes sampled for Simon's review (r839). Grade each on THREE AXES, then an OVERALL (r2314, Simon's), every one 1-5 as he scores: 1 really bad, 2 bad, 3 neutral, 4 good, 5 very good.\n  --asked  Did what was asked: the ask done, all of it, nothing it did not ask\n  --well   Did it well: code quality, tests, renders at 1100 and 390, closed honestly\n  --taste  With proper taste: heavy on the doctrines: asked what needed asking, kept to the guidelines already set\n  the overall: your verdict on the whole, weighing the three; it is the number shown first.\nRead `atelier show <ref>` and what its closing note says it committed (git show). Simon reads your grades and the why on the tile BEFORE he scores, in place of the whole result: write the why for him. The grade never counts against the persona; a fault (below) does.\n\n  r48  I want us to explore the positibility of loading the information from old saves : To build things from that information.\n      asked Simon on this card: 1 time(s)\n      (its close has no Chose: block: read the note for choices it made unsaid)\n\nTASTE (D2, r2125): for each choice quoted above, and any the note made unsaid, ask: is it a look, an icon, a word or a name, i.e. taste? Taste is Simon's. If it is, and he was not given 2-3 takes to pick from (an `atelier ask` on the card or a ticket it cites), --taste is at most 3, and one --defect asks for takes put to him with atelier ask, naming the choice. The one exception (r2513): he handed this choice to the agent ",
+   "tags": [
+    "commissar"
+   ],
+   "accepted": []
+  },
+  {
+   "ref": "r33",
+   "title": "Headless: recaching the colonist bar hangs the game for good (UI.screenWidth 0), so a run with Twitch Toolkit freezes at tick 1000",
+   "detail": "Wrong: headless, UI.screenWidth/screenHeight are 0, so ColonistBarDrawLocsFinder.FindBestScale\n(_scratch/src/Assembly-CSharp/RimWorld/ColonistBarDrawLocsFinder.cs:66-104, while(true) until colonists\nfit in UI.screenWidth - 520) never returns. Anything that recaches Find.ColonistBar.Entries off the GUI\nhangs the run until run-game.sh's 900 s timeout. Twitch Toolkit's GameComponentPawns.GameComponentTick\ncalls Find.ColonistBar.GetColonistsInOrder() every 1000 ticks, so every test of rimworld-twitchmod that\nlets time pass freezes at tick 1000. Proved by tests/tick-rate/run.sh: \"[tickrate] ColonistBar.GetColonistsInOrder\nHANGS: FindBestScale found no scale in 100000 tries (screen width 0)\"; and run.sh ../RimWorld_TwitchMod/tests/load/gamedata\nstops logging at tick 978. docs/waylith.md §3 \"Headless hang: the colonist bar\".\nChoice (asked): (a) tools/run-sandbox gives the headless UI a fake size (e.g. 1920x1080) when -headless,\ntest runs only, game untouched otherwise; (b) a RimLib Harmony patch making FindBestScale give up when\nMaxColonistBarWidth <= 0 (ships to players; only matters headless); (c) leave it, documented.\nDone when: tests/tick-rate/run.sh logs \"returned N colonists\" instead of HANGS, and the twitch mod list\nrun (run.sh ../RimWorld_TwitchMod/tests/load/gamedata) reaches PASS.\nOut of scope: Twitch Toolkit itself (workshop mod, not ours).\nDiscovered while: r30, measuring headless tick rate.",
+   "tags": [
+    "build"
+   ],
+   "accepted": []
+  },
+  {
+   "ref": "r54",
+   "title": "r46: RimLib page, scene 'One call to patch' (docs/pages/rimlib/art/scene-onecall.svg): the bottom wire's black outline stops at x=472, short of its lamp (edge near 481), so a bare yellow stub shows, on the website and in the Steam picture. The outline path's last segment should reach 480 like its yellow one; then rebuild out/steam.",
+   "detail": "Wanted: RimLib page, scene 'One call to patch' (docs/pages/rimlib/art/scene-onecall.svg): the bottom wire's black outline stops at x=472, short of its lamp (edge near 481), so a bare yellow stub shows, on the website and in the Steam picture. The outline path's last segment should reach 480 like its yellow one; then rebuild out/steam.\n\nThe Commissar saw it in the result of r46 (I want us to create a clean format to present each of the mods we create.) while grading it 4: One text file per mod really does make both the website page and the Steam page, in the poster look you picked from three, with big scenes and small words; I rebuilt both mods' pages, they read well at 390 and 1100 and the Super Chicken numbers I checked match the game files, but asked and well lose a point because two of the eight scenes (\"It flies\", \"It is big\") failed its own guess-without-words test and were shipped anyway (the note says so openly), and taste loses one for leaving those undrawn against your \"the tourist can easily guess\"; the real Steam page is still unseen, queued as r51 until a repo is public.\n\nRead `atelier show r46` and its renders first. Done when the flaw is gone from the result, shown the way r46 showed it.\nDiscovered while: grading r46 for Simon's review (r1841).",
+   "tags": [
+    "art"
+   ],
+   "accepted": []
+  },
+  {
+   "ref": "r60",
+   "title": "r48: RimWorld_Runs README.md, 'deaths' column (tools/r48/chronicle.py main, r['deaths']): it counts only colonists seen alive in one save and dead in the next, so anyone already dead when first seen is left out and the column misleads: Shaula shows 0 deaths with 23 dead, Q-051 Posterious 1 with 29, Exterminate 0 with 5. Show the colonists known to have died (deaths seen plus those first seen dead), or both numbers under clear headings; also in the per-colonist 'deaths' column, blank today for colonists marked dead at end. Out of scope: branches (r57).",
+   "detail": "Wanted: RimWorld_Runs README.md, 'deaths' column (tools/r48/chronicle.py main, r['deaths']): it counts only colonists seen alive in one save and dead in the next, so anyone already dead when first seen is left out and the column misleads: Shaula shows 0 deaths with 23 dead, Q-051 Posterious 1 with 29, Exterminate 0 with 5. Show the colonists known to have died (deaths seen plus those first seen dead), or both numbers under clear headings; also in the per-colonist 'deaths' column, blank today for colonists marked dead at end. Out of scope: branches (r57).\n\nThe Commissar saw it in the result of r48 (I want us to explore the positibility of loading the information from old saves : To build things from that information.) while grading it 3: You asked to explore and then picked a chronicle per streamed run, one folder each in a private repo, and that is all there: 21 runs told stream day by stream day, all 75 listed, the data kept for your later website; but \"well\" costs it, because the game day printed on every event is wrong (shifted by up to 55 days, so 1815 of 3183 events are dated after the save they come from) and the front page's deaths column says 0 for a run with 23 dead colonists; both are script fixes, no save needs reading again, and rollbacks are already queued as r57.\n\nRead `atelier show r48` and its renders first. Done when the flaw is gone from the result, shown the way r48 showed it.\nDiscovered while: grading r48 for Simon's review (r1841).",
+   "tags": [
+    "saves"
+   ],
+   "accepted": []
+  },
+  {
+   "ref": "r5",
+   "title": "First hook through RimLib: a Harmony helper and one postfix on the reference game",
+   "detail": "RimLib's first public API: one call a mod makes to register its Harmony patches under its own id (packageId), each patch applied logged once, a failed patch logged with the mod's name and NOT stopping the others. Prove it with one postfix in RimLib on a reference game method that runs on game start or colony load (pick one, name it in the code), logging a line.\nD1: hook, never replace: no prefix returning false. Done when the postfix's line is in Player.log after a game start, and README.md says how a mod depends on RimLib (About.xml modDependencies + loadAfter).",
+   "tags": [
+    "lib"
+   ],
+   "accepted": [
+    [
+     "build",
+     "lib"
+    ]
+   ]
+  },
+  {
+   "ref": "r52",
+   "title": "Grade sampled closes",
+   "detail": "Closes sampled for Simon's review (r839). Grade each on THREE AXES, then an OVERALL (r2314, Simon's), every one 1-5 as he scores: 1 really bad, 2 bad, 3 neutral, 4 good, 5 very good.\n  --asked  Did what was asked: the ask done, all of it, nothing it did not ask\n  --well   Did it well: code quality, tests, renders at 1100 and 390, closed honestly\n  --taste  With proper taste: heavy on the doctrines: asked what needed asking, kept to the guidelines already set\n  the overall: your verdict on the whole, weighing the three; it is the number shown first.\nRead `atelier show <ref>` and what its closing note says it committed (git show). Simon reads your grades and the why on the tile BEFORE he scores, in place of the whole result: write the why for him. The grade never counts against the persona; a fault (below) does.\n\n  r46  I want us to create a clean format to present each of the mods we create.\n      asked Simon on this card: 1 time(s)\n      (its close has no Chose: block: read the note for choices it made unsaid)\n\nTASTE (D2, r2125): for each choice quoted above, and any the note made unsaid, ask: is it a look, an icon, a word or a name, i.e. taste? Taste is Simon's. If it is, and he was not given 2-3 takes to pick from (an `atelier ask` on the card or a ticket it cites), --taste is at most 3, and one --defect asks for takes put to him with atelier ask, naming the choice. The one exception (r2513): he handed this choice to the agent in his own words on the card AND approved the o",
+   "tags": [
+    "commissar"
+   ],
+   "accepted": []
+  },
+  {
+   "ref": "r44",
+   "title": "run-game.sh exits 5 on every run: the game now touches an empty LocalLow Crashes/.pending folder at start",
+   "detail": "What is wrong: tools/run-game.sh:121-126 compares LocalLow before and after, and every run now fails it with only this line:\n  Crashes/.pending  512  <mtime before>  /  <mtime after>\nso run-game.sh:136 exits 5 and every tests/*/run.sh that goes through it says FAIL even when all its checks passed. Seen on 3 of 3 runs on 2026-12-22 (18:26, 18:27 by another session, 18:30). LocalLow/.../Crashes was created 18:24:10 that day and holds only the empty folder .pending (never a file in it when I looked). `.pending` is in neither _scratch/src/Waylith nor _scratch/src/Assembly-CSharp, but those sources are older than the installed game (Waylith.dll, Assembly-CSharp.dll and RimWorld.dll are dated 2026-12-18): likely new in that update, not verified.\nWhat right looks like: a run whose only change is the empty Crashes/.pending folder exits 0; a file written inside it, or any other change, still exits 5 (or 7 for a crash report).\nHard part: the crash report search is `find Crashes -maxdepth 1 -type f` (run-game.sh:110-118), so a report the new game parks in .pending/ would be missed: decompile the current Waylith.dll's CrashReporter (docs/waylith.md says how) and see what goes in .pending and when, before excluding it. Also the rmdir at :115 fails while .pending is there, so Crashes/ stays after the first run.\nAcceptance: tools/run-game.sh exits 0 on a clean run, twice in a row; tests/locallow-isolation still passes, its --control still fails with 5.\nOut of scope: r43 (coreclr crashes in ",
+   "tags": [
+    "build"
+   ],
+   "accepted": []
+  },
+  {
+   "ref": "r53",
+   "title": "r46: Super Chicken page, scenes 'It flies' and 'It is big' (../RimWorld_SuperChicken/page/art/scene-flies.svg, scene-big.svg): with the words hidden, the closing test read them as a mud bath and as growing up. Simon asked that a tourist can easily guess, and docs/pages.md says to redraw the scenes the test gets wrong. Redraw both, run the hidden-words test again, rebuild page/out/steam.",
+   "detail": "Wanted: Super Chicken page, scenes 'It flies' and 'It is big' (../RimWorld_SuperChicken/page/art/scene-flies.svg, scene-big.svg): with the words hidden, the closing test read them as a mud bath and as growing up. Simon asked that a tourist can easily guess, and docs/pages.md says to redraw the scenes the test gets wrong. Redraw both, run the hidden-words test again, rebuild page/out/steam.\n\nThe Commissar saw it in the result of r46 (I want us to create a clean format to present each of the mods we create.) while grading it 4: One text file per mod really does make both the website page and the Steam page, in the poster look you picked from three, with big scenes and small words; I rebuilt both mods' pages, they read well at 390 and 1100 and the Super Chicken numbers I checked match the game files, but asked and well lose a point because two of the eight scenes (\"It flies\", \"It is big\") failed its own guess-without-words test and were shipped anyway (the note says so openly), and taste loses one for leaving those undrawn against your \"the tourist can easily guess\"; the real Steam page is still unseen, queued as r51 until a repo is public.\n\nRead `atelier show r46` and its renders first. Done when the flaw is gone from the result, shown the way r46 showed it.\nDiscovered while: grading r46 for Simon's review (r1841).",
+   "tags": [
+    "art"
+   ],
+   "accepted": []
+  },
+  {
+   "ref": "r62",
+   "title": "r48: colonies with a modded player faction get no name and the wrong colonists in RimWorld_Runs",
+   "detail": "What is wrong: tools/r48/index_saves.py finds the player's faction by def.startswith(\"Player\"). 56 saves use a\nmodded one (LotRPlayerColony, DankPyon_PlayerKingdom, ResearchExpedition, OuterRim_RebelPlayerFaction,\nSkavenPlayerFaction, NyaronPlayerColony, GravshipCrew, VFEP_PlayerPirate), so playerFaction is null. Then\ntools/r48/runs.py colonists() compares each pawn's faction with None and takes the people of NO faction as\nthe colonists. Streamed runs hit: Shaula (50 \"colonists\", really \"We take hobbits\"), Q-051 Posterious (40, \"Red\nToolkitters\"), VP 448 (1, \"Cult Of The Chickenlord\"), Haedus Algorab (17) to check. Their colony shows \"(unnamed)\".\nWanted: the player's faction = the one whose def is the save's playerFactionDef. Both are already in\n~/r48-out/saves/*.json, so set it in runs.py load() (no 12 min re-index), and fix index_saves.py the same way.\ncolonists() must return nobody when there is no player faction.\nDone when: those runs carry their colony name and their own colonists; runs.py and chronicle.py rerun (10 s), the\nfolders that change name replaced in RimWorld_Runs (git rm the old ones), committed and pushed there.\nOut of scope: branches (r57, done), the event dates (r59), the deaths column (r60: its Shaula and Posterious\nexamples come from this defect, so do this one first).\nDiscovered while: r57, splitting two games that shared the world VP 448.",
+   "tags": [
+    "saves"
+   ],
+   "accepted": []
+  },
+  {
+   "ref": "r22",
+   "title": "Grade sampled closes",
+   "detail": "Closes sampled for Simon's review (r839). Grade each 1-5 as he scores: 1 really bad, 2 bad, 3 neutral, 4 good, 5 very good. Read `atelier show <ref>` and what its closing note says it committed (git show). Was it the right thing, done well, and closed honestly? Your grade is set beside his, never shown to him first, and never counts against the persona.\n\n  r20\n\nFor each: `atelier grade <ref> <1-5> --why \"...\"` (one sentence, the reason). Then close this ticket.",
+   "tags": [
+    "commissar"
+   ],
+   "accepted": []
+  },
+  {
+   "ref": "r45",
+   "title": "run-game.sh exits 5 on every run: the game's own Crashes/.pending/<pid> marker trips the LocalLow guard",
+   "detail": "Wrong: since 2026-12-22 18:24:10, LocalLow/.../Crashes/.pending/ exists, and every run-game.sh run changes its mtime: the game makes Crashes/.pending/<pid>/ (context.json, system.txt) at boot and removes it at exit. The before/after manifest (tools/run-game.sh:80, compared at :122) lists that folder, so the run exits 5 and every tests/*/run.sh on every RimWorld board fails, although the game exited 0 and its checks passed. Before that time the folder was absent; the rmdir of Crashes/ at :115 cannot remove it while .pending is inside (cause of its staying: not established).\nSeen: rimworld-superchicken tests/inbox and tests/skin, 5 runs out of 5; the only differing line each time is \"Crashes/.pending 512 <mtime>\".\nWanted: the guard ignores the game's own .pending marker (or run-sandbox redirects it, if it is written late enough), and still exits 5 for any other change in LocalLow, a file left in .pending by a run included or named.\nDone when: a normal run exits 0 with .pending present before it; tests/locallow-isolation and its --control still pass.\nOut of scope: the coreclr crash (r43). Do not delete Simon's LocalLow files by hand.\nDiscovered while: rimworld-superchicken r23, running tests/inbox/run.sh.\nMerged into r44 2026-12-22 18:37.",
+   "tags": [
+    "build"
+   ],
+   "accepted": []
+  },
+  {
+   "ref": "r46",
+   "title": "I want us to create a clean format to present each of the mods we create.",
+   "detail": "I want us to create a clean format to present each of the mods we create. Something that can be both used on a normal website and for the the steam workshop page. It will need to be easely swappable. Go make some research on how it's done by mods groups",
+   "tags": [
+    "art"
+   ],
+   "accepted": []
+  },
+  {
+   "ref": "r59",
+   "title": "r48: RimWorld_Runs chronicles: the 'Game day N' of every event is wrong, while the save's own game day is right. tools/r48/runs.py highlight() (the day = date/60000 line) divides a tale's absolute tick by 60000, but saves use ticksGame. Subtract the save's gameStartAbsTick (already in ~/r48-out/saves/*.json). The shift is 0.3 to 55 days by run: Grinch Family's save of day 91.6 lists a ship part crash on day 95.8 (offset 15.25), Kingless's save of day 1.2 has tales at day 56.7. Done when no event is dated after the save that holds it (today 1815 of 3183 are), then rerun runs.py and chronicle.py and commit RimWorld_Runs. Same files as r57: work it after or with r57. Out of scope: branches (r57).",
+   "detail": "Wanted: RimWorld_Runs chronicles: the 'Game day N' of every event is wrong, while the save's own game day is right. tools/r48/runs.py highlight() (the day = date/60000 line) divides a tale's absolute tick by 60000, but saves use ticksGame. Subtract the save's gameStartAbsTick (already in ~/r48-out/saves/*.json). The shift is 0.3 to 55 days by run: Grinch Family's save of day 91.6 lists a ship part crash on day 95.8 (offset 15.25), Kingless's save of day 1.2 has tales at day 56.7. Done when no event is dated after the save that holds it (today 1815 of 3183 are), then rerun runs.py and chronicle.py and commit RimWorld_Runs. Same files as r57: work it after or with r57. Out of scope: branches (r57).\n\nThe Commissar saw it in the result of r48 (I want us to explore the positibility of loading the information from old saves : To build things from that information.) while grading it 3: You asked to explore and then picked a chronicle per streamed run, one folder each in a private repo, and that is all there: 21 runs told stream day by stream day, all 75 listed, the data kept for your later website; but \"well\" costs it, because the game day printed on every event is wrong (shifted by up to 55 days, so 1815 of 3183 events are dated after the save they come from) and the front page's deaths column says 0 for a run with 23 dead colonists; both are script fixes, no save needs reading again, and rollbacks are already queued as r57.\n\nRead `atelier show r48` and its renders first. Done when",
+   "tags": [
+    "saves"
+   ],
+   "accepted": []
+  },
+  {
+   "ref": "r42",
+   "title": "run-game.sh: the game itself sometimes exits 5, which reads as the LocalLow guard's exit 5",
+   "detail": "Wrong: tools/run-game.sh passes RimWorld's exit code through (rc=$? after the timeout'd launch) and uses 3-8 for its own verdicts. The game exited 5 by itself twice on 2026-10-13: at 14:23, \"RimWorld exited 5 after 23s\", with Player.log ending at the DrawTexture warning, before the map; and once in tests/locallow-isolation/run.sh around 14:45. Neither run printed \"LocalLow CHANGED\", but both callers read exit 5 as \"Simon's data was written\". A crashed game also exits 82 (r32).\nWanted: (1) what the game's 5 means: read RimWorldWaylith.Program.Main / Bootstrap / Root.Shutdown in _scratch/src for Environment.Exit codes, and look at that run's stdout.log if it recurs. (2) run-game.sh keeps its own codes apart from the game's: e.g. a nonzero game code becomes one fixed code (say 9 \"game exited N\", printed) or is shifted, and docs/the #build pack say which.\nDone when: a game exit 5 can no longer be read as the LocalLow guard, the tests (locallow-isolation, crash-isolation, run-lock, patcher-failure) still pass, and the cause of the game's 5 is written in docs/waylith.md section 3 (or \"not reproduced in N runs\").\nOut of scope: the run lock (r34).\nDiscovered while: r34 (run-game.sh lock), rerunning the isolation tests.",
+   "tags": [
+    "build"
+   ],
+   "accepted": []
+  },
+  {
+   "ref": "r35",
+   "title": "Logo for sub project rimworld-chickenification",
+   "detail": "Wanted: board rimworld-chickenification, split off rimworld, has no logo: no icon.png at its root\n/mnt/c/Users/Simon/Documents/GitHub/RimWorld_Chickenification, so its board mark is a letter. launch.board_icon turns\n<root>/icon.png (or icon.svg) into the mark with no setting.\n\nDo: make the image and put it there (this board names no recipe: [split] logo_recipe in projects/rimworld.toml).\n\nDone when: /mnt/c/Users/Simon/Documents/GitHub/RimWorld_Chickenification/icon.png exists and the board shows it as its mark. Attach a render of the final mark and close with --saved <its path>:\nit is Simon's livrable (r14).\nDiscovered while: the split of rimworld-chickenification (r1477).",
+   "tags": [
+    "art"
+   ],
+   "accepted": []
+  },
+  {
+   "ref": "r57",
+   "title": "Chronicles: tell a run's rollbacks and side saves apart instead of merging them by game time",
+   "detail": "What is wrong: tools/r48/runs.py orders a run's saves by ticksGame and diffs each with the one before. When Simon reloads an older save, or keeps two side saves, two branches get mixed. In RimWorld_Runs/2025-03-08-Mongirls, \"Mongirls3333.rws\" (13 deaths) sits between saves of other branches, and \"Mongirls Just In Cqse\" and \"Mongirls 4\" (same evening, 0.4 game days apart) are diffed as one line.\nWanted: runs.py finds the branches (a save whose colonists or tale ids are not a continuation of the one before is a fork: compare tale id sets, tales only grow along a branch), diffs each save with its parent on its own branch, and chronicle.py says \"reloaded from <save>\" where a branch starts.\nDone when: the Mongirls chronicle shows the rollback of 2025-05-31 as a reload, not as 13 deaths followed by a recovery; rerun runs.py and chronicle.py, commit RimWorld_Runs.\nOut of scope: rendering colonists, the website, item names of pre-2025 purchases.\nDiscovered while: r48, building the chronicles. Data: ~/r48-out/saves/*.json (rebuild with tools/r48/index_saves.py, 12 min). Output holds viewers' names: RimWorld_Runs only (private).",
+   "tags": [
+    "saves"
+   ],
+   "accepted": []
+  },
+  {
+   "ref": "r39",
+   "title": "A test's deploy.sh fails 'Permission denied' while another session's game runs: tests deploy outside run-game.sh's lock",
+   "detail": "Wrong: every test run.sh (e.g. RimWorld_SuperChicken/tests/skin/run.sh:18-21, tests/hotswap, tests/breed) calls tools/build.sh and tools/deploy.sh BEFORE tools/run-game.sh takes _scratch/run-game.lock. When another session's RimWorld.exe is running it holds Mods/RimLib/1.7/Assemblies/RimLib.dll, and deploy.sh's rsync fails: 'rename .../.RimLib.dll.XXXX -> 1.7/Assemblies/RimLib.dll: Permission denied (13)', so the test exits 1 without running (seen 2026-10-13 14:37, lock held by hal-...-rimworld-10). Worse when it does not fail: a deploy can swap a mod's files under a run that is loading them.\nWanted: deploy (and installing a test mod into Mods/) happens under the same lock as the run: e.g. run-game.sh takes a RUN_GAME_PREPARE=<command> it runs after flock, or the lock is exposed as tools/with-game-lock.sh <cmd> that tests wrap build+deploy+run in (flock is re-entrant per fd only, so the nested run-game.sh must know it already holds it).\nDone when: two test run.sh started a second apart both pass, neither fails in deploy.\nOut of scope: the --control probe leak (r38).\nDiscovered while: rimworld-superchicken r18 (per-pawn skin test).",
+   "tags": [
+    "build"
+   ],
+   "accepted": []
   },
   {
    "ref": "r20",
    "title": "Logo for sub project rimworld-twitchmod",
-   "detail": "Wanted: board rimworld-twitchmod, split off rimworld, has no logo: no icon.png at its root\n/mnt/c/Users/Simon/Documents/GitHub/RimWorld_TwitchMod, so its board mark is a letter. launch.board_icon turns\n<root>/icon.png (or icon.svg) into the mark with no setting.\n\nDo: make the image and put it there (this board names no recipe: [split] logo_recipe in projects/rimworld.toml).\n\nDone when: /mnt/c/Users/Simon/Documents/GitHub/RimWorld_TwitchMod/icon.png exists and the board shows it as its mark. Attach a render of the final mark and close with --saved <its path>:\nit is Simon's livrable (r14).\nDiscovered while: the split of rimworld-twitchmod (r1477).\n\nDone (cass-DESKTOP-8U27D5I-rimworld-2) 2026-10-13 09:52: icon.png (512 px) put at RimWorld_TwitchMod's root: rimworld's worn silver ring (r6) with a chat bubble inside whose three dots are the ball star's balls (viewers talking to the game). It is deliberately not Twitch's glyph, which is their trademark. It reads at 32 px. Drawn by RimWorld_Mods/tools/logo/draw.py --twitchmod (commit 2b0d80e, pushed; the earlier marks redraw byte-identical). The icon is committed in RimWorld_TwitchMod on branch waylith as 544b3a31, local only: that repo's only remote is SirRandoo's upstream, which is not ours to push to. The board wears it: /api/v1/icon?project=rimworld-twitchmod returns 200 with the image. Render attached.\nNote (DESKTOP-8U27D5I-rimworld) 2026-10-13 09:53: Quality of 2b0d80eb33 against its parent: no measure moved",
+   "detail": "Wanted: board rimworld-twitchmod, split off rimworld, has no logo: no icon.png at its root\n/mnt/c/Users/Simon/Documents/GitHub/RimWorld_TwitchMod, so its board mark is a letter. launch.board_icon turns\n<root>/icon.png (or icon.svg) into the mark with no setting.\n\nDo: make the image and put it there (this board names no recipe: [split] logo_recipe in projects/rimworld.toml).\n\nDone when: /mnt/c/Users/Simon/Documents/GitHub/RimWorld_TwitchMod/icon.png exists and the board shows it as its mark. Attach a render of the final mark and close with --saved <its path>:\nit is Simon's livrable (r14).\nDiscovered while: the split of rimworld-twitchmod (r1477).",
    "tags": [
     "art"
-   ]
+   ],
+   "accepted": []
+  },
+  {
+   "ref": "r48",
+   "title": "I want us to explore the positibility of loading the information from old saves : To build things from that information.",
+   "detail": "I want us to explore the positibility of loading the information from old saves : To build things from that information. Like knowing what a character looked like, step after step. To know what the run was mainly about : the actions, the death, ressurections, kills, items etc. We need a clean list of all the twitch runs, information, \"episode\" (usely the state of saves between saves. Etc, etc. All you can find is good to get",
+   "tags": [
+    "saves"
+   ],
+   "accepted": []
+  },
+  {
+   "ref": "r38",
+   "title": "tests/locallow-isolation --control drops its LocalLow probe into another session's run-game.sh run, failing it with exit 5",
+   "detail": "Wrong: tests/locallow-isolation/run.sh:51 starts `( sleep 15; echo ... >\"$probe\" ) &` BEFORE calling tools/run-game.sh, and run-game.sh may then wait on its lock (_scratch/run-game.lock, up to 1200 s). The probe file _r23_guard_probe lands in Simon's LocalLow during whoever holds the lock: on 2026-10-13 14:38 it landed during rimworld-superchicken r18's tests/skin/run.sh (lock held by that run, 20 ok 0 failed in its Player.log), whose run-game.sh exited 5 \"LocalLow CHANGED ... > _r23_guard_probe\". The file then sits in LocalLow until the --control run itself ends, failing every run in between.\nWanted: the probe is written only while the control's OWN game runs: e.g. write it from a hook run-game.sh offers after it takes the lock (an env var naming a command), or poll for the RimWorld.exe started under the control's own lock pid.\nDone when: two runs started together, one tests/locallow-isolation/run.sh --control and one tools/run-game.sh, the plain one exits 0 and the control still exits 5 on its own run.\nOut of scope: run-game.sh's guard itself (it was right to fail).\nDiscovered while: rimworld-superchicken r18 (per-pawn skin test).",
+   "tags": [
+    "build"
+   ],
+   "accepted": []
+  },
+  {
+   "ref": "r18",
+   "title": "Logo for sub project rimworld-superchicken",
+   "detail": "Wanted: board rimworld-superchicken, split off rimworld, has no logo: no icon.png at its root\n/mnt/c/Users/Simon/Documents/GitHub/RimWorld_SuperChicken, so its board mark is a letter. launch.board_icon turns\n<root>/icon.png (or icon.svg) into the mark with no setting.\n\nDo: make the image and put it there (this board names no recipe: [split] logo_recipe in projects/rimworld.toml).\n\nDone when: /mnt/c/Users/Simon/Documents/GitHub/RimWorld_SuperChicken/icon.png exists and the board shows it as its mark. Attach a render of the final mark and close with --saved <its path>:\nit is Simon's livrable (r14).\nDiscovered while: the split of rimworld-superchicken (r1477).",
+   "tags": [
+    "art"
+   ],
+   "accepted": []
+  },
+  {
+   "ref": "r34",
+   "title": "run-game.sh: two sessions can run it at once and share _scratch/gamedata, the sandbox mod folder and stdout.log",
+   "detail": "Wrong: tools/run-game.sh guards against a second game only with a tasklist check at its top (tools/run-game.sh, \"RimWorld is already running\"), before ~2-5 s of build/seed/rsync. Two board sessions in this checkout can both pass it. They then share _scratch/gamedata (seed cp, ModsConfig sed, Player.log copy, stdout.log redirect), the game's Mods/RimWorldMods_RunSandbox (each EXIT trap rm -rf's it) and the LocalLow manifest. Seen 2026-10-13 14:23-14:24: my plain run exited 5 after 23 s with no LocalLow diff. A SuperChicken hotswap-test run by another session started at 14:24:20, and its output ended up in my _scratch/gamedata/stdout.log and Player.log copy. The game itself also only allows one instance, so the second caller should wait or refuse, never half-start.\nWanted: one run at a time, enforced in the script, e.g. flock on a lock file under _scratch/ held for the whole run (wait up to N s, then exit 3 naming the holder's pid/ticket). The tasklist check stays for Simon's own game.\nDone when: two run-game.sh started 1 s apart in one checkout run one after the other (or the second exits 3), each with its own correct Player.log, and tests/locallow-isolation/run.sh and tests/crash-isolation/run.sh still pass.\nOut of scope: separate data folders per run.\nDiscovered while: r32 (crash reports out of LocalLow), verifying a plain run.",
+   "tags": [
+    "build"
+   ],
+   "accepted": []
+  },
+  {
+   "ref": "r16",
+   "title": "Logo for sub project rimworld-assetgen",
+   "detail": "Wanted: board rimworld-assetgen, split off rimworld, has no logo: no icon.png at its root\n/mnt/c/Users/Simon/Documents/GitHub/RimWorld_AssetGen, so its board mark is a letter. launch.board_icon turns\n<root>/icon.png (or icon.svg) into the mark with no setting.\n\nDo: make the image and put it there (this board names no recipe: [split] logo_recipe in projects/rimworld.toml).\n\nDone when: /mnt/c/Users/Simon/Documents/GitHub/RimWorld_AssetGen/icon.png exists and the board shows it as its mark. Attach a render of the final mark and close with --saved <its path>:\nit is Simon's livrable (r14).\nDiscovered while: the split of rimworld-assetgen (r1477).",
+   "tags": [
+    "art"
+   ],
+   "accepted": []
+  },
+  {
+   "ref": "r32",
+   "title": "run-game.sh: a crash in a test run writes its report into Simon's LocalLow (Crashes/), outside the sandbox",
+   "detail": "Wrong: Waylith's CrashReporter writes crash-<date>.txt to Path.Combine(LogDataPath, \"Crashes\")\n(_scratch/src/Waylith/Waylith.Diagnostics/CrashReporter.cs:98-112), and LogDataPath is LocalLow\\Ludeon\nStudios\\RimWorld by Ludeon Studios even with -savedatafolder. tools/run-sandbox only repoints\npersistentDataPath, so any unhandled exception in a test run creates LocalLow/Crashes/ in Simon's data.\nThe r23 guard catches it (run-game.sh exit 5, it listed Crashes/crash-20261013-140341.txt), but the\nfile stays there and every later run compares against it.\nWanted: a test run's crash report lands under _scratch/gamedata (repoint LogDataPath / the crash\ndirectory from run-sandbox if it can be done before a crash, or have run-game.sh move LocalLow/Crashes\nentries newer than the run's start into _scratch/gamedata/Crashes and say so, exit nonzero).\nDone when: a test mod that throws on a background thread (the r30 mistake: Find.ColonistBar off the\nmain thread) leaves LocalLow unchanged outside Logs/, its report is under _scratch/gamedata, and\ntests/locallow-isolation/run.sh still passes.\nOut of scope: Player.log (already copied out by design, Logs/ is excluded).\nDiscovered while: r30 (tests/tick-rate). That crash file was moved by hand to _scratch/tick-rate-crash/\nand the empty Crashes/ folder removed.",
+   "tags": [
+    "build"
+   ],
+   "accepted": []
+  },
+  {
+   "ref": "r6",
+   "title": "Choose the board's logo",
+   "detail": "Three marks were drawn when the board was made (r843): /mnt/c/Users/Simon/Documents/GitHub/RimWorld_Mods/.atelier/logo/{a,b,c}.svg,\nfig. 1 to 3. Once Simon picks, copy the chosen one to /mnt/c/Users/Simon/Documents/GitHub/RimWorld_Mods/icon.svg, delete\n.atelier/logo/, commit both in the project's repo, and check the board wears it\n(Home or /panel). \"none of these\": redraw three from his words and ask again.\nClose it as his livrable: attach a PNG render of the final mark, then\n  atelier done <ref> --saved /mnt/c/Users/Simon/Documents/GitHub/RimWorld_Mods/icon.svg --note \"...\"",
+   "tags": [
+    "art"
+   ],
+   "accepted": []
+  },
+  {
+   "ref": "r30",
+   "title": "Headless quick test (tools/run-game.sh) ticks at about 0.35 ticks/s at Normal speed, and Ultrafast is refused: no test can let game time pass",
+   "detail": "Wrong: in a -headless -quicktest run started by tools/run-game.sh, once unpaused the game advanced from tick 1 to tick 136 in ~380 s (~5600 frames, ~15 fps: one tick every ~45 frames) at TimeSpeed.Normal (Normal is 60 ticks/s). Setting Find.TickManager.CurTimeSpeed = TimeSpeed.Ultrafast stayed Normal (Ultrafast likely needs dev mode). A loop of Find.TickManager.DoSingleTick() from a GameComponent did not finish 1725 ticks in 9 minutes (no log after tick 1; killed at the 900 s timeout). Measured by RimWorld_TwitchMod tests/protocols (its first versions, frame heartbeat '[protocols] frame N: tick T' logged every 200 frames; commit b0e411a7 has the final test, which avoids ticking).\nUnknown: whether ticks are slow because each tick is expensive in headless Waylith, or because the tick accumulator gets a wrong/tiny frame delta (UnityStubs Time.deltaTime?). Find which first.\nWanted: a headless test can let a few thousand ticks pass in reasonable time (or a documented way to: dev mode for Ultrafast, a fixed-step flag).\nDone when: a test mod that unpauses at Ultrafast (or the documented way) reaches 2500 ticks in under a minute; the answer is written in docs/waylith.md.\nOut of scope: the twitch mod's own tests (they work around it).\nDiscovered while: rimworld-twitchmod r9, testing game conditions in game.",
+   "tags": [
+    "build"
+   ],
+   "accepted": []
   },
   {
    "ref": "r23",
@@ -32,82 +310,61 @@
    "detail": "What is wrong: tools/run-game.sh isolates the game's data with -savedatafolder, but mods that build their own path from Application.persistentDataPath (LocalLow\\Ludeon Studios\\RimWorld by Ludeon Studios\\) ignore it. Twitch Toolkit (nry.twitchtoolkit, workshop 3013874066) does: rimworld-twitchmod r2's run (2026-10-13 10:00) read Simon's real TwitchToolkit/ViewerData.json and REWROTE his TwitchToolkit/StoreItems.json (4203 items -> 405) and StoreIncidents.json (alert twitchtoolkit-wrote-localow on rimworld-twitchmod). Same risk for ToolkitCore/, HugsLib/, and anything else a mod writes there (that folder lists CameraPlus, CharacterEditor, HugsLib, PawnEditor, RealRuins, RocketMan, ToolkitCore, TwitchToolkit...).\nWanted: a run through run-game.sh never writes into Simon's LocalLow except the shared Logs/Player.log the script already copies. Options to weigh: (a) before the run, snapshot every top-level folder of LocalLow except Logs/ (or just the ones the seeded mod list's mods own) and restore it after, even on timeout; (b) refuse to start when the mod list contains a mod known to write there (deny-list); (c) find whether UnityStubs' Application.persistentDataPath follows -savedatafolder (docs/waylith.md §3 says it does not move the log; check UnityStubs/UnityEngine/Application.cs) — if Waylith can be made to point it at the save folder, that is the clean fix.\nProves it done: a test run with nry.toolkitcore + nry.twitchtoolkit in the seed (rimworld-twitchmod tests/twitchtoolkit",
    "tags": [
     "build"
-   ]
-  },
-  {
-   "ref": "r14",
-   "title": "A test mod that proves Patcher.PatchAll survives a broken patch",
-   "detail": "Wanted: a committed proof of RimLib.Patcher.PatchAll's failure path (Source/RimLib/Patcher.cs:28-41). Today only the success path is proved by a commit (r5, 64dfe18). The failure path was checked ONCE by hand: a temporary [HarmonyPatch(typeof(Verse.Game), \"NoSuchMethod\")] class in RimLib logged \"ERROR ... [RimLib] RimLib (javakhanstudio.rimlib): patch RimLib.Patches.AA_Broken failed, the others still apply\" plus \"1 patch classes applied, 1 failed\", and the FinalizeInit postfix still ran. That class was removed, so nothing re-proves it.\nDo: a tiny test mod under tests/ (its own csproj referencing RimLib.dll Private=false, About.xml depending on javakhanstudio.rimlib) with one good and one broken patch class, deployed only when a test asks for it, never by default (tools/deploy.sh copies Mods/* only; tools/gamedata/Config/ModsConfig.xml is the mod list). A script under tests/ runs build, deploy, tools/run-game.sh and greps both lines.\nAlso note: two patch classes in one mod patching the SAME method: the second logs no \"patched\" line (Patcher diffs harmony.GetPatchedMethods(), owner-filtered). Fix if cheap (count patches per owner instead), else say it in the Patcher doc comment.\nDone when: the script exits 0 on the run that has both lines and the good patch's line, and fails if either is missing.\nOUT of scope: any new RimLib API.\nDiscovered while: r5 (first Harmony hook through RimLib).\n\nDone (iris-DESKTOP-8U27D5I-rimworld-4) 2026-10-13 09:45: Commit a29c3cb, pushed to origin/m",
-   "tags": [
-    "lib"
-   ]
-  },
-  {
-   "ref": "r18",
-   "title": "Logo for sub project rimworld-superchicken",
-   "detail": "Wanted: board rimworld-superchicken, split off rimworld, has no logo: no icon.png at its root\n/mnt/c/Users/Simon/Documents/GitHub/RimWorld_SuperChicken, so its board mark is a letter. launch.board_icon turns\n<root>/icon.png (or icon.svg) into the mark with no setting.\n\nDo: make the image and put it there (this board names no recipe: [split] logo_recipe in projects/rimworld.toml).\n\nDone when: /mnt/c/Users/Simon/Documents/GitHub/RimWorld_SuperChicken/icon.png exists and the board shows it as its mark. Attach a render of the final mark and close with --saved <its path>:\nit is Simon's livrable (r14).\nDiscovered while: the split of rimworld-superchicken (r1477).\n\nDone (cass-DESKTOP-8U27D5I-rimworld-2) 2026-10-13 09:50: icon.png (512 px) put at RimWorld_SuperChicken's root: rimworld's worn silver ring (r6) with a chicken inside wearing the game's ball star on its breast. It reads at 32 px. Drawn by RimWorld_Mods/tools/logo/draw.py --superchicken (commit 3cc8cd5, pushed; the r6 icon.svg and the r16 assetgen mark redraw byte-identical). The icon is committed in RimWorld_SuperChicken as d3571f6, local only: no remote. The board wears it: /api/v1/icon?project=rimworld-superchicken returns 200 with the image (served as WebP). Render attached. The bird has no translucent grime layer: cairosvg doubles it where clip shapes overlap. It keeps the chips and scratches.\nNote (DESKTOP-8U27D5I-rimworld) 2026-10-13 09:51: Quality of 3cc8cd520f against its parent: no measure moved",
-   "tags": [
-    "art"
-   ]
+   ],
+   "accepted": []
   },
   {
    "ref": "r7",
    "title": "Choose how Health measures this code",
-   "detail": "quality --preset found no stack: the repo has no code yet, and quality.PRESETS has no C# row (python, javascript, sonar, site; filed on atelier). Once Simon answers: write the [quality] block he chose at the FOOT of atelier's boards.local/rimworld.toml, then 'bin/atelier --project rimworld quality --record' for a first point. Best done after r3 (RimLib builds), so there is code to measure.\nNote (hal-DESKTOP-8U27D5I-rimworld-3) 2026-10-13 09:37: Blocked on atelier r28 (the C# row in quality.PRESETS): another session has it uncommitted, running its suite. Waiting up to 10 min for it to land, else release.\n\nDone (hal-DESKTOP-8U27D5I-rimworld-3) 2026-10-13 09:39: Commit 6b2c9b3 (pushed to origin/main). Health measures with atelier's csharp preset (r28, landed as atelier 0200d6d): a [quality] block, measure = \".../atelier/tools/measure_stack.py cs\", is now at the foot of atelier's boards.local/rimworld.toml. The preset builds the shallowest .sln/.slnx, or every .csproj if there is none. With no solution it also built tests/tfm-probe, which fails NETSDK1013 without run.sh's -p:ProbeTfm, so every point would have carried one standing error. RimWorld_Mods.slnx now lists only Source/RimLib. The #build pack says a new Source/ project goes in it. First point recorded: cs_errors=0, cs_warnings=0, ncloc_cs=27, about 5 s on a worktree. It was recorded on cae335a, then again on 6b2c9b3 after the amend (unchanged).\nNote (DESKTOP-8U27D5I-rimworld) 2026-10-13 09:43: Quality of 6b2c9b3e86 again",
+   "detail": "quality --preset found no stack: the repo has no code yet, and quality.PRESETS has no C# row (python, javascript, sonar, site; filed on atelier). Once Simon answers: write the [quality] block he chose at the FOOT of atelier's boards.local/rimworld.toml, then 'bin/atelier --project rimworld quality --record' for a first point. Best done after r3 (RimLib builds), so there is code to measure.",
    "tags": [
     "build"
-   ]
-  },
-  {
-   "ref": "r5",
-   "title": "First hook through RimLib: a Harmony helper and one postfix on the reference game",
-   "detail": "RimLib's first public API: one call a mod makes to register its Harmony patches under its own id (packageId), each patch applied logged once, a failed patch logged with the mod's name and NOT stopping the others. Prove it with one postfix in RimLib on a reference game method that runs on game start or colony load (pick one, name it in the code), logging a line.\nD1: hook, never replace: no prefix returning false. Done when the postfix's line is in Player.log after a game start, and README.md says how a mod depends on RimLib (About.xml modDependencies + loadAfter).\nNote (hal-DESKTOP-8U27D5I-rimworld-1) 2026-10-13 09:37: handed over: r5 (first Harmony hook through RimLib); verify it with tools/build.sh && tools/deploy.sh && tools/run-game.sh and a grep in _scratch/gamedata/Player.log.\nNote (iris-DESKTOP-8U27D5I-rimworld-4) 2026-10-13 09:38: Target picked: Verse.Game.FinalizeInit (called by both InitNewGame and LoadGame, Game.cs:537/636 in the decompile). API: RimLib.Patcher.PatchAll(Mod): one PatchClassProcessor per [HarmonyPatch] class, each in its own try/catch.\n\nDone (iris-DESKTOP-8U27D5I-rimworld-4) 2026-10-13 09:42: Commit 64dfe18, pushed to origin/main.\nAPI: `RimLib.Patcher.PatchAll(this)` in a Mod constructor (Source/RimLib/Patcher.cs). It uses the packageId as the Harmony id and applies one [HarmonyPatch] class at a time with its own try/catch. Each patched method is logged once. A failure is logged as an ERROR with the mod's name and packageId, and the other classes sti",
-   "tags": [
-    "lib"
-   ]
-  },
-  {
-   "ref": "r16",
-   "title": "Logo for sub project rimworld-assetgen",
-   "detail": "Wanted: board rimworld-assetgen, split off rimworld, has no logo: no icon.png at its root\n/mnt/c/Users/Simon/Documents/GitHub/RimWorld_AssetGen, so its board mark is a letter. launch.board_icon turns\n<root>/icon.png (or icon.svg) into the mark with no setting.\n\nDo: make the image and put it there (this board names no recipe: [split] logo_recipe in projects/rimworld.toml).\n\nDone when: /mnt/c/Users/Simon/Documents/GitHub/RimWorld_AssetGen/icon.png exists and the board shows it as its mark. Attach a render of the final mark and close with --saved <its path>:\nit is Simon's livrable (r14).\nDiscovered while: the split of rimworld-assetgen (r1477).\n\nDone (cass-DESKTOP-8U27D5I-rimworld-2) 2026-10-13 09:49: icon.png (512 px) put at RimWorld_AssetGen's root: a sibling of rimworld's mark (r6), with the same worn silver ring and two four-ball sparks inside for the generator. It reads at 32 px. Drawn by RimWorld_Mods/tools/logo/draw.py --assetgen (commit 5627c62, pushed; the r6 icon.svg redraws byte-identical). The icon is committed in RimWorld_AssetGen as 319db10, local only: that repo has no remote. The board wears it: /api/v1/icon?project=rimworld-assetgen returns 200 with the mark (served as 128 px WebP). Render attached.\nNote (DESKTOP-8U27D5I-rimworld) 2026-10-13 09:49: Quality of 5627c62c09 against its parent: no measure moved",
-   "tags": [
-    "art"
-   ]
+   ],
+   "accepted": []
   },
   {
    "ref": "r4",
    "title": "RimLib loads in Waylith: tools/deploy.sh and a startup line in Player.log",
-   "detail": "tools/deploy.sh copies Mods/RimLib/ into /mnt/e/steam/steamapps/common/RimWorld/Mods/RimLib/ (only our own folders: ToolkitUtils.v7.0.5.0.beta lives there too, never clean Mods/). RimLib's Mod subclass logs one line at startup: '[RimLib] <version> loaded on <game version>'.\nProof: that line in Player.log (path from docs/waylith.md) after one game start, with no error from RimLib in the log. How the game is started for this check is Simon's answer on this board's questions (he runs it, or an agent may launch it). The first thing that RUNS. Done when the log line is quoted in the done note.\nNote (hal-DESKTOP-8U27D5I-rimworld-1) 2026-10-13 09:33: From r8 (d1 applied): start the game only with tools/run-game.sh (headless, quicktest, isolated savedatafolder; proven, 46 s). Seed the mod list it loads via tools/gamedata/Config/ModsConfig.xml (brrainz.harmony + our RimLib packageId). Unknown: whether a direct RimWorld.exe start sees workshop mods (Harmony 2009463077) — if not, deploy Harmony's folder too or point the run at it. Ignore the headless 'Resolution too small (0x0)' error.\n\nDone (hal-DESKTOP-8U27D5I-rimworld-1) 2026-10-13 09:37: Commit 1bc767a (pushed). The log line, from the Player.log of tools/run-game.sh (attached):\n  2026-10-13 09:35:55.202  INFO [Verse] Harmony Mod v3.0.0.0; Harmony library v3.0.0.0-rc.2\n  2026-10-13 09:35:55.206  INFO [Verse] [RimLib] 0.1.0.0 loaded on 1.7.4976 rev1043\nRun: tools/build.sh && tools/deploy.sh && tools/run-game.sh -> exit 0 in 40 s, head",
+   "detail": "tools/deploy.sh copies Mods/RimLib/ into /mnt/e/steam/steamapps/common/RimWorld/Mods/RimLib/ (only our own folders: ToolkitUtils.v7.0.5.0.beta lives there too, never clean Mods/). RimLib's Mod subclass logs one line at startup: '[RimLib] <version> loaded on <game version>'.\nProof: that line in Player.log (path from docs/waylith.md) after one game start, with no error from RimLib in the log. How the game is started for this check is Simon's answer on this board's questions (he runs it, or an agent may launch it). The first thing that RUNS. Done when the log line is quoted in the done note.",
    "tags": [
     "build",
     "lib"
-   ]
-  },
-  {
-   "ref": "r6",
-   "title": "Choose the board's logo",
-   "detail": "Three marks were drawn when the board was made (r843): /mnt/c/Users/Simon/Documents/GitHub/RimWorld_Mods/.atelier/logo/{a,b,c}.svg,\nfig. 1 to 3. Once Simon picks, copy the chosen one to /mnt/c/Users/Simon/Documents/GitHub/RimWorld_Mods/icon.svg, delete\n.atelier/logo/, commit both in the project's repo, and check the board wears it\n(Home or /panel). \"none of these\": redraw three from his words and ask again.\nClose it as his livrable: attach a PNG render of the final mark, then\n  atelier done <ref> --saved /mnt/c/Users/Simon/Documents/GitHub/RimWorld_Mods/icon.svg --note \"...\"\n\nDone (cass-DESKTOP-8U27D5I-rimworld-2) 2026-10-13 09:27: Fig. 5 as chosen (the six-ball star with a hub inside the game's ring: Claude meets RimWorld), with the damaged finish asked for: warmer, dirtier silver, chips and scratches thickening toward the bottom like the game's title grunge, and a low brown grime. The wear is clipped to the metal only. icon.svg is drawn by tools/logo/draw.py --final. .atelier/logo/ is deleted. Commits 11e95bd (draft script) and 8678da6 (icon + final), both pushed to origin/main. The board wears it: /api/v1/icon?project=rimworld serves icon.svg byte for byte. Render attached (final mark).",
-   "tags": [
-    "art"
+   ],
+   "accepted": [
+    [
+     "build"
+    ]
    ]
   },
   {
    "ref": "r3",
    "title": "RimLib skeleton that builds from WSL: Source/RimLib, Mods/RimLib/About, tools/build.sh",
-   "detail": "Using docs/waylith.md (r2): Source/RimLib/RimLib.csproj at the target framework r2 found, referencing the game's assemblies from /mnt/e/steam/steamapps/common/RimWorld (Private=false, never copied) and Harmony's 0Harmony.dll from workshop 2009463077 (reference only, never shipped). Mods/RimLib/About/About.xml: packageId (propose one, e.g. javakhanstudio.rimlib), supportedVersions 1.7, modDependencies Harmony (brrainz.harmony). tools/build.sh calls the Windows dotnet.exe with wslpath -w paths and writes Mods/RimLib/1.7/Assemblies/RimLib.dll (gitignored).\nDone when a clean checkout runs tools/build.sh with exit 0, the DLL is there, and CLAUDE.md's Build section and the build pack say the real commands (drop '(planned)'). Out of scope: deploying, running the game.\n\nDone (hal-DESKTOP-8U27D5I-rimworld-1) 2026-10-13 09:35: Commit 32aa5d8 (pushed). Source/RimLib/RimLib.csproj: net10.0, refs Assembly-CSharp + UnityStubs (game dir) and 0Harmony (workshop 2009463077), all Private=false; output straight to Mods/RimLib/1.7/Assemblies/RimLib.dll, no deps.json, no copied refs. RimLibMod : Verse.Mod (empty, for r4's log line). Mods/RimLib/About/About.xml: packageId javakhanstudio.rimlib, supportedVersions 1.7, modDependencies + loadAfter brrainz.harmony; LoadFolders.xml v1.7. tools/build.sh builds every Source/<Mod>/<Mod>.csproj and fails if the dll is missing. Proof: fresh git clone -> tools/build.sh exit 0, RimLib.dll present (0 warnings, ~2 s), clone stays clean; asminfo: RimLib 0.1.0.0 ",
+   "detail": "Using docs/waylith.md (r2): Source/RimLib/RimLib.csproj at the target framework r2 found, referencing the game's assemblies from /mnt/e/steam/steamapps/common/RimWorld (Private=false, never copied) and Harmony's 0Harmony.dll from workshop 2009463077 (reference only, never shipped). Mods/RimLib/About/About.xml: packageId (propose one, e.g. javakhanstudio.rimlib), supportedVersions 1.7, modDependencies Harmony (brrainz.harmony). tools/build.sh calls the Windows dotnet.exe with wslpath -w paths and writes Mods/RimLib/1.7/Assemblies/RimLib.dll (gitignored).\nDone when a clean checkout runs tools/build.sh with exit 0, the DLL is there, and CLAUDE.md's Build section and the build pack say the real commands (drop '(planned)'). Out of scope: deploying, running the game.",
    "tags": [
     "build",
     "lib"
+   ],
+   "accepted": [
+    [
+     "build"
+    ]
    ]
   },
   {
    "ref": "r2",
    "title": "Survey Waylith (RimWorld 1.7) for modders: docs/waylith.md",
-   "detail": "Nothing is built until we know what Waylith expects of a mod. Waylith runs RimWorld on its own .NET 10 CLR (/mnt/e/steam/steamapps/common/RimWorld/RimWorld.runtimeconfig.json: tfm net10.0, 10.0.10-waylithclr.dev, UnityEngine* redirected to UnityStubs.dll, Lax* binding switches, Assembly-CSharp JIT-patchable), a Vulkan engine (Waylith.dll), Unity stubbed.\nFind out and write in docs/waylith.md, each claim citing the file or command that shows it:\n1. Which TargetFramework a mod assembly should use: read the target framework attribute of the 1.7 assemblies of installed mods (Harmony: /mnt/e/steam/steamapps/workshop/content/294100/2009463077/1.7/Assemblies/, and 3-5 other workshop mods with a 1.7/ folder).\n2. Which assemblies to reference to build (Assembly-CSharp.dll, UnityStubs.dll, Waylith.UnityCompat.dll, 0Harmony.dll) and which Unity APIs a mod can still call.\n3. Where Player.log is written under Waylith, and whether the game has a quick-test or headless start (RimWorld has -quicktest).\n4. What ModUpdating.txt says that is new for 1.7, if anything.\nOut of scope: writing code. The Windows dotnet SDK is 8.0.400 (dotnet.exe; none in WSL): say whether that is enough. Done when docs/waylith.md is committed and the lib and build packs are updated with its findings.\nNote (hal-DESKTOP-8U27D5I-rimworld-1) 2026-10-13 09:29: Survey written: net10.0 everywhere Ludeon ships; SDK 8.0.400 builds only net472 (probe in tests/tfm-probe); log moved to LocalLow/.../Logs/Player.log; -headless -Qu",
+   "detail": "Nothing is built until we know what Waylith expects of a mod. Waylith runs RimWorld on its own .NET 10 CLR (/mnt/e/steam/steamapps/common/RimWorld/RimWorld.runtimeconfig.json: tfm net10.0, 10.0.10-waylithclr.dev, UnityEngine* redirected to UnityStubs.dll, Lax* binding switches, Assembly-CSharp JIT-patchable), a Vulkan engine (Waylith.dll), Unity stubbed.\nFind out and write in docs/waylith.md, each claim citing the file or command that shows it:\n1. Which TargetFramework a mod assembly should use: read the target framework attribute of the 1.7 assemblies of installed mods (Harmony: /mnt/e/steam/steamapps/workshop/content/294100/2009463077/1.7/Assemblies/, and 3-5 other workshop mods with a 1.7/ folder).\n2. Which assemblies to reference to build (Assembly-CSharp.dll, UnityStubs.dll, Waylith.UnityCompat.dll, 0Harmony.dll) and which Unity APIs a mod can still call.\n3. Where Player.log is written under Waylith, and whether the game has a quick-test or headless start (RimWorld has -quicktest).\n4. What ModUpdating.txt says that is new for 1.7, if anything.\nOut of scope: writing code. The Windows dotnet SDK is 8.0.400 (dotnet.exe; none in WSL): say whether that is enough. Done when docs/waylith.md is committed and the lib and build packs are updated with its findings.",
    "tags": [
     "build",
     "lib"
+   ],
+   "accepted": [
+    [
+     "build"
+    ]
    ]
   }
- ]
+ ],
+ "reviewed_at": "2026-12-23 15:46:15",
+ "reviewed_by": "default"
 }
