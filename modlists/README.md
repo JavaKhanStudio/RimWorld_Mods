@@ -6,14 +6,15 @@ and has played: swept from Steam once a week, read as one page (r78). Simon aske
 already known: open the page on *Rome and the classical world*, select, copy.
 
 It has its own board, **Mod catalogue** (`rimworld-modlists`, a sub board of rimworld), rooted in
-this folder: its tickets, the weekly sweep and the page on Labs are there.
+this folder: its tickets, the weekly sweep and the page on Labs are there. Every command and path
+below is from this folder, `modlists/`; `../` is the RimWorld_Mods repo.
 
 ```bash
-modlists/sweep.py             # this week's sweep, then the page (~170 Steam calls, ~10 min; free on a rerun this week)
-modlists/sweep.py --offline   # rebuild from this week's cache only
+./sweep.py             # this week's sweep, then the page (~170 Steam calls, ~10 min; free on a rerun this week)
+./sweep.py --offline   # rebuild from this week's cache only
 ```
 
-Open `modlists/site/index.html` in a browser (from Windows:
+Open `site/index.html` in a browser (from Windows:
 `C:\Users\Simon\Documents\GitHub\RimWorld_Mods\modlists\site\index.html`). Its data is
 `site/catalogue.js` and `site/collections.js` beside it, loaded by `<script>` tags: no server needed.
 
@@ -32,7 +33,7 @@ Open `modlists/site/index.html` in a browser (from Windows:
 
 - **1.7** means the mod declares it: its `About.xml` when it is installed, else its Steam
   tag. It is not a test. A list works only once the game has loaded it
-  (`tools/run-game.sh`).
+  (`../tools/run-game.sh`).
 - A theme is **guessed** when a word caught it (the card says which word, in the title or
   the description), **curated** when `themes.toml`'s `core` names it.
 - **in N saves**: how many of Simon's 345 saves (r48's index) load the mod. Only mod ids
@@ -60,8 +61,9 @@ decide.
 
 ## The weekly sweep
 
-One run of `modlists/sweep.py`, then read what changed (the themes' counts it prints, and
-`git diff modlists/site/catalogue.js`, one mod a line): a theme that came back empty
+One run of `./sweep.py`, then read what changed (the themes' counts it prints, and
+`git diff site/`, one mod a line in `site/catalogue.js`): a theme that came back empty
 needs better words, a mod caught wrongly goes in its theme's `skip`, a new popular mod
-that defines a theme goes in its `core`. Run `modlists/tests/test_themes.py` after a
-`themes.toml` change. Commit `site/catalogue.js` and any `themes.toml` change.
+that defines a theme goes in its `core`. Run `tests/test_themes.py` after a
+`themes.toml` change. Commit `site/catalogue.js`, `site/collections.js` and any
+`themes.toml` change, by name.
