@@ -39,6 +39,6 @@ script keeps (`docs/waylith.md` §3).
   needs a reason in the code.
 - Attribute every borrowed line, asset and mod; keep the original licence.
 - Our code is AGPL-3.0 (`LICENSE`), our assets CC BY-SA 4.0. Each mod is its own repo beside
-  this one, with its own sub board.
+  this one, with its own board.
 
 ## Traps
