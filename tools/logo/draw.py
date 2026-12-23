@@ -6,7 +6,8 @@ Usage: python draw.py <outdir>          (writes a.svg b.svg c.svg)
        python draw.py --assetgen <file> (rimworld-assetgen's mark, r16)
        python draw.py --superchicken <file> (rimworld-superchicken's mark, r18)
        python draw.py --twitchmod <file> (rimworld-twitchmod's mark, r20)
-       python draw.py --chickenification <file> (rimworld-chickenification's mark, r35)"""
+       python draw.py --chickenification <file> (rimworld-chickenification's mark, r35)
+       python draw.py --thedoc <file> (rimworld-thedoc's mark, r70)"""
 import math, sys, os
 
 HEAD = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
@@ -209,6 +210,30 @@ def mark_chickenification():
     head += '  <circle cx="32.6" cy="30.3" r="1" fill="#d8d4cc"/>\n'
     return svg.replace("</svg>", head + "</svg>")
 
+def mark_thedoc():
+    """r70, rimworld-thedoc (a viewer asks for a surgery): the twitchmod chat bubble,
+    a scalpel over a stitched cut where its dots were. The trade, not the man: his look
+    was not decided yet. No medical cross: that emblem is protected."""
+    bubble = ("M21 21 H43 a3.5 3.5 0 0 1 3.5 3.5 V35.5 a3.5 3.5 0 0 1 -3.5 3.5 H30.5 "
+              "L23.5 46 L24.5 39 H21 a3.5 3.5 0 0 1 -3.5 -3.5 V24.5 a3.5 3.5 0 0 1 3.5 -3.5 Z")
+    body = outlined(f'    <path d="{bubble}" fill="FILL" SW/>\n').replace("url(#s)", "url(#chat)")
+    chat = ('    <linearGradient id="chat" gradientUnits="userSpaceOnUse" x1="0" y1="18" x2="0" y2="50">\n'
+            '      <stop offset="0" stop-color="#f4f4f4"/><stop offset="1" stop-color="#8c8c8c"/>\n'
+            '    </linearGradient>\n')
+    metal = f'      <path d="{bubble}"/>\n'
+    svg = worn(HEAD.replace("  </defs>", chat + "  </defs>") + body + "</svg>\n", metal, seed=41)
+    ink = 'stroke="#000" stroke-width="1" stroke-linejoin="round"'
+    # Drawn level round 0,0, blade to the left, then tilted into the bubble.
+    tool = ('  <g transform="translate(32.2 27.2) rotate(-16)">\n'
+            f'    <path d="M-1.6 -1.9 H10.6 a1.9 1.9 0 0 1 0 3.8 H-1.6 Z" fill="#2a2a2a" {ink}/>\n'
+            f'    <path d="M-1.6 -1.9 H-5.4 C-8.6 -1.7 -11 0.2 -12.4 2.9 H-3.2 L-1.6 1.9 Z" fill="#f1eee8" {ink}/>\n'
+            '    <path d="M2.6 0 H9.6" stroke="#8a857d" stroke-width="0.9" stroke-linecap="round"/>\n'
+            '  </g>\n')
+    cut = '  <path d="M26 35.7 H43.4" stroke="#000" stroke-width="1.3" stroke-linecap="round"/>\n'
+    cut += ('  <path d="' + " ".join(f"M{x} 33.7 V37.7" for x in (29, 32.8, 36.6, 40.4))
+            + '" stroke="#000" stroke-width="1.5" stroke-linecap="round"/>\n')
+    return svg.replace("</svg>", cut + tool + "</svg>")
+
 def mark_final():
     """r6, Simon's choice: fig. 5 (mark B), worn like the game's title."""
     clip, worn = damage()
@@ -240,6 +265,10 @@ if __name__ == "__main__":
     if sys.argv[1] == "--chickenification":
         with open(sys.argv[2], "w", newline="\n") as fh:
             fh.write(mark_chickenification())
+        sys.exit()
+    if sys.argv[1] == "--thedoc":
+        with open(sys.argv[2], "w", newline="\n") as fh:
+            fh.write(mark_thedoc())
         sys.exit()
     if sys.argv[1] == "--twitchmod":
         with open(sys.argv[2], "w", newline="\n") as fh:

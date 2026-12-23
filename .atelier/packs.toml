@@ -100,7 +100,7 @@ scene (an SVG in art/) that shows its feature without the words; the words are s
 Every asset not made here names its author and licence in the mod's About/About.xml
 description and in its README: we always attribute. Ours are CC BY-SA 4.0.
 The family's board marks: tools/logo/draw.py, one flag per board (--superchicken,
---twitchmod, --assetgen, --chickenification).
+--twitchmod, --assetgen, --chickenification, --thedoc).
 The AI asset generator is its own sub board, rimworld-assetgen (../RimWorld_AssetGen):
 its tickets go there, not here.
 """
