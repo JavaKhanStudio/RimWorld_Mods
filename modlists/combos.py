@@ -25,7 +25,7 @@ TITLE = 70           # characters of a title kept for a mod the catalogue does n
 
 
 def words_of(theme):
-    return theme.get("collections") or theme.get("search", [])[:2]
+    return theme["collections"] if "collections" in theme else theme.get("search", [])[:2]
 
 
 def cached(name, ids, call, offline):

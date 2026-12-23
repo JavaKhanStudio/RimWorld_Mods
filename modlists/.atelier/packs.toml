@@ -31,7 +31,7 @@ save says so. A list is called working only once the game has loaded it.
 The game starts only by ../tools/run-game.sh (#build); its mod list is seeded from ../tools/gamedata/.
 THE CODE (r78), README.md here: themes.toml (strong words, weak
 words that need a second one, Steam search words, curated core ids, a scenario idea; a new
-theme is a table), sweep.py (the weekly sweep, cache ~/.cache/rimworld-modlists/<week>/,
+theme is a table; kind = "use" is a list by what a mod does, r9: about, min_subs, long core; interface light = adds to a vanilla screen, heavy = replaces one, never the cost to run), sweep.py (the weekly sweep, cache ~/.cache/rimworld-modlists/<week>/,
 --offline rebuilds free), page.py writes site/catalogue.js, the ONLY copy of the data, one mod
 a line (page.load() reads it), site/index.html is the static page. Never invent a workshop id
 for `core`: read its About.xml or the catalogue first (r78 guessed two, both wrong).

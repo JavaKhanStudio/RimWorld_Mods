@@ -20,12 +20,12 @@ Open `site/index.html` in a browser (from Windows:
 
 | File | What it is |
 |---|---|
-| `themes.toml` | the themes: the words that tag a mod (strong, and weak ones that need a second word), the Steam search words, the curated core mods, a scenario idea. **Adding a theme is adding a table here.** |
+| `themes.toml` | the themes: the words that tag a mod (strong, and weak ones that need a second word), the Steam search words, the curated core mods, a scenario idea. **Adding a theme is adding a table here.** `kind = "use"` makes it a list of what a mod *does* (interface light or heavy, quality of life, storage), with an `about` line instead of a scenario |
 | `sweep.py` | Steam's 300 most subscribed, 90 trending, one search page per theme word → GetPublishedFileDetails → `site/catalogue.js` |
 | `combos.py` | which mods go together: Steam collections per theme, and what Simon's saves load together; called by `sweep.py` |
 | `page.py` | writes `site/catalogue.js`, one mod a line, and `site/collections.js`; `page.load()` and `page.load_combos()` read them back for a session |
-| `site/catalogue.js` | the sweep's answer, committed, the only copy: the page and any session read it. It must stay under the push check's 1 MB (827 KB on the first sweep): a field at its default is left out, excerpts are 150 characters, a translation pack is kept only when installed |
-| `site/collections.js` | the combinations, committed (455 KB on the first sweep, same 1 MB limit): 8 collections a theme at most, each with its mod ids; a mod the catalogue does not hold is a title and a 1.7 flag |
+| `site/catalogue.js` | the sweep's answer, committed, the only copy: the page and any session read it. It must stay under the push check's 1 MB (854 KB with 29 lists): a field at its default is left out, excerpts are 110 characters, a theme guessed from the title is only its word, a translation pack is kept only when installed |
+| `site/collections.js` | the combinations, committed (636 KB with 29 lists, same 1 MB limit): 8 collections a theme at most, each with its mod ids; a mod the catalogue does not hold is a title and a 1.7 flag |
 | `site/index.html` | the page, static: one section per theme, filters, click a card to select it, copy the selection as workshop ids, a list, packageIds or a link |
 | `tests/test_themes.py`, `tests/test_combos.py` | the tagging rules on real titles, the combination rules; offline |
 
@@ -35,7 +35,12 @@ Open `site/index.html` in a browser (from Windows:
   tag. It is not a test. A list works only once the game has loaded it
   (`../tools/run-game.sh`).
 - A theme is **guessed** when a word caught it (the card says which word, in the title or
-  the description), **curated** when `themes.toml`'s `core` names it.
+  the description), **picked by hand** when `themes.toml`'s `core` names it.
+- **Interface, light or heavy** is how much of the screen changes: light adds to a vanilla
+  screen, heavy replaces one or brings a big new one. It never says what a mod costs to run:
+  nothing in the catalogue measures that.
+- A list by use has broad words: its guesses need 20 000 subscribers (`min_subs`), and its mods
+  picked by hand come first.
 - **in N saves**: how many of Simon's 345 saves (r48's index) load the mod. Only mod ids
   are read from a save.
 - **Collections**: a theme is read from the collection's title only, and one under 5

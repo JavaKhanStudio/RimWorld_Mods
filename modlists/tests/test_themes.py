@@ -28,12 +28,27 @@ check("pirates", "Save Our Ship 2", "a ship to fly to orbit; pirates attack it",
 check("pirates", "Boats (Continued)", "", False, True, "boats stay")
 check("pirates", "Ship Cannons", "naval guns for your sailing boat", True, True, "two sea words, searched")
 
+check("ui_light", "Color Coded Mood Bar", "", False, True, "a colour on the vanilla bar")
+check("ui_heavy", "Nice Research Tab", "", False, True, "a whole tab redone")
+check("ui_light", "Fluid Ideoligions", "", False, False, "ui is a whole word")
+check("qol", "Automatic Hydroponics", "", False, True, "automation")
+check("storage", "Haul to Stack", "", False, True, "stacks")
+
 tr = [("Vanilla Factions Expanded - Classical [Fr]", True), ("Gravship Storage - 简&繁中文汉化包", True),
       ("Rus Vanilla Factions Expanded - Classical", True), ("Vanilla Factions Expanded - Classical", False),
-      ("Chinese Furniture", False)]
+      ("Chinese Furniture", False), ("RimHUD_zh", True), ("RimHUD rus", True),
+      ("Virus Lab", False)]
 for title, want in tr:
     if bool(sweep.TRANSLATION.search(title)) != want:
         fails.append(f"translation: {title!r} wanted {want}")
 
-print("\n".join(fails) or "ok: 18 cases")
+# An id is in a list or refused by it, never both; light and heavy never share a mod.
+for k, t in T.items():
+    both = set(t.get("core", [])) & set(t.get("skip", []))
+    if both or len(set(t.get("core", []))) != len(t.get("core", [])):
+        fails.append(f"{k}: core repeats an id or skips one it names: {both}")
+if set(T["ui_light"]["core"]) & set(T["ui_heavy"]["core"]):
+    fails.append("ui_light and ui_heavy name the same mod")
+
+print("\n".join(fails) or "ok: 26 cases")
 sys.exit(1 if fails else 0)

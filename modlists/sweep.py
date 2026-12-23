@@ -34,7 +34,7 @@ BROWSE = "https://steamcommunity.com/workshop/browse/?"
 DETAILS = "https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFileDetails/v1/"
 PAUSE = 2.0          # seconds between two Steam calls
 KEEP_DAYS = 21       # cache files older than this are removed
-EXCERPT = 150      # characters: the data file must stay under the push check's 1 MB
+EXCERPT = 110      # characters: the data file must stay under the push check's 1 MB
 
 
 class Offline(Exception):
@@ -186,7 +186,7 @@ def theme_of(strong, weak, title, desc, searched):
 
 
 # A translation or a language pack of another mod: hidden by default on the page.
-TRANSLATION = re.compile(r"^rus\b|\[(?:fr|de|ru|es|cn|zh|kr|ko|jp|pt|pl|br|tr|it|ua)\]|language pack|translation|traduction|übersetzung|перевод|русск|汉化|中文|简体|繁體|繁中|"
+TRANSLATION = re.compile(r"^rus\b|\brus$|русификатор|[ _]zh(?:-pack)?$|\[(?:fr|de|ru|es|cn|zh|kr|ko|jp|pt|pl|br|tr|it|ua)\]|language pack|translation|traduction|übersetzung|перевод|русск|汉化|中文|简体|繁體|繁中|"
                          r"日本語|한국어|\b(?:zh|cn|tw|ru|ko|ja|jp|de|fr|es|pt-br|ptbr)\s*(?:pack|patch)?\s*$|"
                          r"\b(?:russian|chinese|korean|japanese|german|french|spanish|portuguese|polish|turkish|"
                          r"ukrainian|italian)\s+(?:language|translation|localization|pack)", re.I)
@@ -269,7 +269,7 @@ def main():
                 continue
             got = theme_of(*rx[key], title + " | " + " ".join(t for t in tags if not re.fullmatch(r"\d\.\d+", t)), BB.sub(" ", desc),
                            f"search:{key}" in found[wid])
-            if got:
+            if got and (m["subs"] >= t.get("min_subs", 0) or m["installed"]):
                 m["themes"][key] = {"how": "guessed", "word": got[0], "where": got[1]}
         # On the page only what a section shows: a theme, the top, the trend, or installed.
         # A translation of someone else's mod is never a pick: kept only when installed.
@@ -281,7 +281,8 @@ def main():
            "counts": {"mods": len(mods), "top": len(top_rank), "installed": len(inst),
                       "installed_17": sum(1 for x in inst.values() if "1.7" in x["versions"]),
                       "saves": len(glob.glob(f"{SAVES}/*.json"))},
-           "themes": {k: {"title": t["title"], "idea": t.get("idea", ""), "search": t.get("search", []),
+           "themes": {k: {"title": t["title"], "idea": t.get("idea", ""), "kind": t.get("kind", "setting"),
+                          "about": t.get("about", ""), "search": t.get("search", []),
                           "core": t.get("core", [])} for k, t in themes.items()},
            "mods": sorted(mods, key=lambda x: -x["subs"])}
     sys.path.insert(0, HERE)

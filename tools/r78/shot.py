@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """r78: screenshot the catalogue page headless, to hand back what it looks like.
-  tools/r78/shot.py <out.png> [theme] [--select id,id] [--click] [--pick]
+  tools/r78/shot.py <out.png> [theme] [--select id,id] [--click] [--pick] [--phone] [--full]
 """
 import os, sys
 from playwright.sync_api import sync_playwright
@@ -11,7 +11,7 @@ sel = sys.argv[sys.argv.index("--select") + 1] if "--select" in sys.argv else ""
 url = "file://" + os.path.abspath(page_path) + "#theme=" + theme + ("&sel=" + sel if sel else "")
 with sync_playwright() as p:
     b = p.chromium.launch()
-    pg = b.new_page(viewport={"width": 1500, "height": 1100})
+    pg = b.new_page(viewport={"width": 390, "height": 844} if "--phone" in sys.argv else {"width": 1500, "height": 1100})
     errors = []
     pg.on("pageerror", lambda e: errors.append(str(e)))
     pg.goto(url)
@@ -28,6 +28,6 @@ with sync_playwright() as p:
         btn.click()
         print("collection of", want, "->", on, "-> again:", off)
         assert on.startswith(f"{want} selected") and off.startswith("0 selected")
-    pg.screenshot(path=out, full_page=False)
+    pg.screenshot(path=out, full_page="--full" in sys.argv)
     print("cards:", pg.locator(".card").count(), "errors:", errors or "none")
     b.close()

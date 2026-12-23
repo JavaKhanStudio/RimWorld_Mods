@@ -18,7 +18,14 @@
   nav button { background:var(--panel); color:var(--ink); border:1px solid var(--line); border-radius:999px; padding:.25rem .7rem; cursor:pointer; font-size:.85rem; }
   nav button.on { border-color:var(--sel); color:var(--sel); }
   nav button small { color:var(--dim); margin-left:.25rem; }
-  nav .sep { width:1px; background:var(--line); margin:0 .2rem; }
+  nav .rowof { display:flex; flex-wrap:wrap; gap:.35rem; flex-basis:100%; min-width:0; align-items:center; }
+  nav .group { color:var(--dim); font-size:.8rem; margin-right:.2rem; white-space:nowrap; }
+  @media (max-width:720px) {   /* 29 lists wrapped fill a phone: each row slides sideways instead */
+    nav .rowof, body #tray .row { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; }
+    nav button, #tray button, #count { flex:none; white-space:nowrap; }
+    nav button { padding:.45rem .8rem; }
+  }
+  .about { margin:.2rem 0 .4rem; max-width:60rem; }
   .tools { display:flex; flex-wrap:wrap; gap:1rem; align-items:center; padding:.5rem 1.2rem; color:var(--dim); font-size:.85rem; }
   .tools input[type=search] { background:var(--panel); color:var(--ink); border:1px solid var(--line); border-radius:4px; padding:.3rem .5rem; width:16rem; }
   .tools select { background:var(--panel); color:var(--ink); border:1px solid var(--line); }
@@ -86,7 +93,7 @@
 <footer>
   Waylith is RimWorld 1.7: “1.7” means the mod says so (its About.xml when it is installed, else its Steam tag).
   It is not a test: a list works only once the game has loaded it (tools/run-game.sh).
-  A theme marked <i>guessed</i> was read from a word; <i>curated</i> was picked by a person.
+  A theme marked <i>guessed</i> was read from a word; <i>picked by hand</i> is named in themes.toml.
   Data: Steam's public workshop pages and API, Simon's installed About.xml files and the mod ids of his saves.
 </footer>
 <div id="tray">
@@ -110,6 +117,8 @@ const CAT = window.CATALOGUE;
 CAT.mods = CAT.mods.map(m => {
   const full = Object.assign(JSON.parse(JSON.stringify(CAT.defaults)), m);
   if (full.preview && !full.preview.startsWith("http")) full.preview = CAT.img + full.preview;
+  // a theme guessed from the title is only its word in the file
+  for (const [k, v] of Object.entries(full.themes)) if (typeof v === "string") full.themes[k] = {how: "guessed", word: v, where: "title"};
   return full;
 });
 const byId = new Map(CAT.mods.map(m => [m.id, m]));
@@ -196,7 +205,7 @@ function card(m, theme) {
   if (m.updated) b("upd. " + m.updated);
   const why = [];
   const t = theme && m.themes[theme];
-  if (t) why.push(t.how === "curated" ? "curated for this theme" : `guessed: “${t.word}” in its ${t.where}`);
+  if (t) why.push(t.how === "curated" ? "picked by hand" : `guessed: “${t.word}” in its ${t.where}`);
   const others = Object.keys(m.themes).filter(k => k !== theme).map(k => CAT.themes[k].title);
   if (others.length) why.push("also: " + others.join(", "));
   const dlc = m.needs.filter(n => n.dlc).map(n => n.name), mods = m.needs.filter(n => !n.dlc);
@@ -248,7 +257,7 @@ function combo(ids, head, meta) {
 }
 function combos(theme) {
   const out = [], ids = COMBOS.themes[theme] || [], runs = COMBOS.played[theme] || [];
-  out.push(el("h3", {text: "Collections"}));
+  if (ids.length || CAT.themes[theme].kind !== "use") out.push(el("h3", {text: "Collections"}));
   if (ids.length) {
     const g = el("div", {cls: "combos"});
     for (const i of ids) {
@@ -257,7 +266,7 @@ function combos(theme) {
         [fmt(c.fav) + " ♥", "upd. " + c.updated, ...(c.gone ? [c.gone + " gone from Steam"] : [])]));
     }
     out.push(el("p", {cls: "empty", text: "Mods other players put together, most favourited first (Steam gives no subscriber count for a collection)."}), g);
-  } else out.push(el("p", {cls: "empty", text: "No collection with this theme in its title and at least 5 favourites."}));
+  } else if (out.length) out.push(el("p", {cls: "empty", text: "No collection with this theme in its title and at least 5 favourites."}));
   if (runs.length) {
     const g = el("div", {cls: "combos"});
     for (const r of runs) {
@@ -294,6 +303,8 @@ function grid(list, theme) {
 function render() {
   const main = $("#main"); main.replaceChildren();
   document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.view === view));
+  const on = $("nav button.on"), row = on && on.parentElement;    // on a phone the row slides to the open list
+  if (row) row.scrollLeft = Math.max(0, on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2);
   if (view === "top") {
     main.append(el("h2", {text: "The most subscribed"}),
       el("p", {cls: "empty", text: "Steam's " + CAT.counts.top + " most subscribed RimWorld mods, by total subscribers."}),
@@ -312,18 +323,23 @@ function render() {
     const rest = all.filter(m => m.themes[view].how !== "curated");
     main.append(el("h2", {text: t.title}));
     if (t.idea) main.append(el("div", {cls: "idea"}, el("b", {text: "Scenario idea (a guess, not played): "}), document.createTextNode(t.idea)));
-    if (core.length) main.append(el("h3", {text: "The core"}), grid(core, view));
-    main.append(...combos(view));
+    const use = t.kind === "use";
+    if (t.about) main.append(el("p", {cls: "about", text: t.about}));
+    // A list by use has a long hand-picked part: its mods not on 1.7 go in the fold below.
+    const picked = use ? core.filter(m => m.v17) : core;
+    if (picked.length) main.append(el("h3", {text: use ? "Picked by hand, on 1.7" : "The core"}), grid(picked, view));
+    if (!use) main.append(...combos(view));
     const named = rest.filter(m => m.themes[view].where !== "description");
     const told = rest.filter(m => m.themes[view].where === "description");
-    main.append(el("h3", {text: "On 1.7"}), grid(named.filter(m => m.v17), view));
-    const old = named.filter(m => !m.v17);
+    main.append(el("h3", {text: use ? "Found by a word, on 1.7" : "On 1.7"}), grid(named.filter(m => m.v17), view));
+    const old = (use ? core : []).concat(named).filter(m => !m.v17);
     if (old.length) {
       const d = el("details", {}, el("summary", {text: `Not on 1.7 (${old.length}): would need a test or a port`}), grid(old, view));
       main.append(d);
     }
     if (told.length) main.append(el("details", {},
       el("summary", {text: `Only its description says so (${told.length}): a weaker guess, check the page`}), grid(told, view)));
+    if (use) main.append(...combos(view));
     const more = el("p", {cls: "more"}, document.createTextNode("Look for more on Steam: "));
     for (const w of t.search) {
       const u = "https://steamcommunity.com/workshop/browse/?appid=294100&section=readytouseitems&browsesort=textsearch&requiredtags[]=1.7&searchtext=" + encodeURIComponent(w);
@@ -336,7 +352,7 @@ function render() {
 }
 
 function nav() {
-  const n = $("#nav");
+  let n = el("div", {cls: "rowof"}); $("#nav").append(n);
   const btn = (key, label, count) => {
     const b = el("button", {"data-view": key}, document.createTextNode(label), el("small", {text: count}));
     b.onclick = () => { view = key; history.replaceState(null, "", "#theme=" + key); render(); };
@@ -345,8 +361,12 @@ function nav() {
   btn("top", "Most subscribed", CAT.mods.filter(m => m.top).length);
   btn("trend", "Trending", CAT.mods.filter(m => m.trend).length);
   btn("mine", "What you play", CAT.mods.filter(m => m.installed).length);
-  n.append(el("span", {cls: "sep"}));
-  for (const [k, t] of Object.entries(CAT.themes)) btn(k, t.title, CAT.mods.filter(m => m.themes[k] && !m.translation).length);
+  const group = (label, use) => {
+    n = el("div", {cls: "rowof"}, el("span", {cls: "group", text: label})); $("#nav").append(n);
+    for (const [k, t] of Object.entries(CAT.themes)) if ((t.kind === "use") === use) btn(k, t.title, CAT.mods.filter(m => m.themes[k] && !m.translation).length);
+  };
+  group("What it does", true);
+  group("Setting", false);
 }
 
 $("#made").textContent = `Swept ${CAT.made} (week ${CAT.week}): ${CAT.counts.mods} mods, ` +

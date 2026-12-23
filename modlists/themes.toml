@@ -13,9 +13,12 @@
 #             Steam matches INSIDE words: "roman" returns Romance mods, "rome" returns
 #             chrome. The words above are what decides; a search only brings candidates.
 #   collections  the words searched among Steam's COLLECTIONS (combos.py), one page each; the
-#             first two of `search` when left out. The title decides, as for a mod.
+#             first two of `search` when left out, none when []. The title decides, as for a mod.
 #   core      workshop ids a human picked as the heart of the theme (curated, not guessed)
 #   skip      workshop ids the words catch wrongly
+#   min_subs  a guessed mod with fewer subscribers is left out (core and installed ones stay)
+#   kind      "use" for a list of what a mod does (interface, storage), else a setting
+#   about     one line under the title of a "use" list
 #   idea      a scenario to start from: written by us, a GUESS until a run is played
 #
 # Adding a theme is adding a table here; the next sweep fills it.
@@ -132,3 +135,546 @@ title = "Mechs and robots"
 words = ['mechs?', 'mechanoids?', 'robots?', 'androids?', 'mecha', 'gundam', 'synths?', 'cyborgs?']
 search = ["mech", "android", "robot"]
 idea = "A mechanitor alone with an army of machines (Biotech), androids as the only colonists."
+
+
+# ---- Lists by what a mod DOES (r9). kind = "use": a second row on the page, `about` instead of a
+# scenario idea. Their words are broad, so a guess needs min_subs subscribers to be shown.
+# Interface, light or heavy = how much of the screen changes (never what it costs to run: nothing
+# measures that). Light adds to a vanilla screen, heavy replaces one or brings a big new one.
+
+[themes.ui_light]
+kind = "use"
+title = "Interface: light touches"
+about = "Each one adds a little to the screens you already know: a colour, an icon, a number, a search box. Pick as many as you like."
+words = ['mood bar', 'colou?r coded', 'tooltips?', 'minimap', 'indicators?', 'ui', 'user interface', 'icons?']
+search = ["ui", "tooltip", "color coded", "overlay"]
+collections = ["ui", "interface"]
+min_subs = 20000
+core = [
+  "1516158345",   # Interaction Bubbles
+  "2006605356",   # CM Color Coded Mood Bar [1.1+]
+  "1501832876",   # Color Coded Mood Bar
+  "867467808",   # Camera+
+  "3232415388",   # SimpleCameraSetting
+  "1677616980",   # Bionic icons
+  "1616643195",   # Recipe icons
+  "1195427067",   # Architect Icons
+  "2917311689",   # Vanilla Races Expanded - Custom Icons
+  "2031734067",   # Compact Hediffs
+  "3513846773",   # Quality Colors (Continued)
+  "2420141361",   # Quality Colors
+  "1751884355",   # Trait Rarity Colors
+  "2016331497",   # Damage Indicators [1.7]
+  "2258431182",   # What's That Mod
+  "2692669482",   # Relevant Stats In Description
+  "974066449",   # WeaponStats
+  "947972722",   # Heat Map
+  "1332119637",   # Range Finder
+  "2800857642",   # Map Preview
+  "1690978457",   # Show Draftees Weapon
+  "3078081326",   # Pawn quick info
+  "2895300634",   # Ctrl F
+  "3832924427",   # Xenotype Descriptions
+  "2059389912",   # Auto links
+  "3461137081",   # Visible Wealth
+  "2864015430",   # Float Sub-Menus
+  "3491552121",   # Who shot my leg off?
+  "1662119905",   # Dubs Mint Minimap
+  "3853282348",   # Z Search Menu Interaction
+  "3796610291",   # [DR] Build Outline（占地描边）
+  "1539028008",   # Where is my weapon?[1.0-1.4]
+  "3840582908",   # Whereabouts
+  "1713367505",   # RimSaves
+  "2904906618",   # Recipe icons (Continued)
+  "3231090162",   # What's Missing?
+  "2683622537",   # Trade UI Revised
+  "3548641009",   # Better Gene Processor UI
+  "3756809055",   # Free UI Scaling
+  "2978831421",   # UI Retexture
+  "3816961380",   # Storage HUD
+  "3566639513",   # Clean Research Sort
+  "3108740804",   # Research Tab Colors
+  "2873494547",   # Trait and Backstory Icons
+  "2552838384",   # Heat Map (Continued)
+  "1537871656",   # Blueprint Totals Tooltip
+]
+skip = [
+  "2552609458",   # Vanilla Ideology Expanded - Icons and Symbols
+  "3672467556",   # VE Ideology Addon — Autogenerate Lore-friendly Icons Only
+  "3083595998",   # Tribal Ideology Icons
+  "3678947737",   # Howl's Deep Dark Fantasy Icons
+  "3661802609",   # [UI-Overhaul] PrettyUI
+  "2588873455",   # UI Not Included: Customizable UI Overhaul
+  "3649094165",   # Declutter UI
+  "2749945924",   # Vanilla UI Expanded
+  "3745137736",   # Modern Psycasts UI
+  "3832843406",   # [LFS] UI Rethemed - Core
+  "3830774158",   # [LFS] UI Rethemed - History
+  "3829391880",   # [LFS] UI Rethemed - Quests
+  "3827650605",   # [LFS] UI Rethemed - Notifications
+  "3826865706",   # [LFS] UI Rethemed - Main Bar
+  "3828731834",   # [LFS] UI Rethemed - Wildlife
+  "3831602102",   # [LFS] UI Rethemed - Animals
+  "3830054994",   # [LFS] UI Rethemed - Architect
+  "3840876824",   # [LFS] UI Rethemed - Relationships
+  "3835296643",   # [LFS] UI Rethemed - Work
+  "3825029855",   # [LFS] UI Rethemed - Inspector Tabs
+  "3847790828",   # [LFS] UI Rethemed - Colonist Portrait
+]
+
+[themes.ui_heavy]
+kind = "use"
+title = "Interface: heavy rework"
+about = "Each one replaces a whole screen or adds a big one. Two that rework the same screen can clash: take one per screen."
+words = ['(?:work|animals?|medical|health|bills?|gear|relations?|research|pawn|schedule|assign|wildlife|mechs?|prisoners?|quests?|trade) (?:tab|menu)', 'research (?:tree|pal)', 'researchpal', 'hud', 'rimhud', 'rpg style']
+search = ["tab", "hud", "research tree", "inventory"]
+collections = []
+min_subs = 20000
+core = [
+  "1508850027",   # RimHUD
+  "1446523594",   # Dubs Mint Menus
+  "2478833213",   # RPG Style Inventory Revamped
+  "1561221991",   # RPG Style Inventory
+  "3328729902",   # Nice Health Tab
+  "715565817",   # Medical Tab
+  "3520130671",   # Nice Bill Tab
+  "935982361",   # Better Workbench Management
+  "2893365816",   # Categorized Bill Menus
+  "1414302321",   # Numbers
+  "725219116",   # Work Tab
+  "712141500",   # Animal Tab
+  "3030499331",   # Research Tree (Continued)
+  "946390822",   # ResearchPal
+  "2351393394",   # ResearchPal - Forked
+  "2345493945",   # [LTO] Colony Groups
+  "709317151",   # Relations Tab
+  "2937991425",   # Portraits of the Rim
+  "1507748539",   # Mod Manager
+  "3661802609",   # [UI-Overhaul] PrettyUI
+  "2588873455",   # UI Not Included: Customizable UI Overhaul
+  "3649094165",   # Declutter UI
+  "2749945924",   # Vanilla UI Expanded
+  "3745137736",   # Modern Psycasts UI
+  "3740700588",   # Modern Social Tab
+  "3528086894",   # Power Tab 2 - Fixed Fork (1.6/1.7)
+  "3773496046",   # Nice Research Tab
+  "3609897594",   # Nice Inventory Tab
+  "3745434121",   # Yet Another Research Tree (YART)
+  "3832843406",   # [LFS] UI Rethemed - Core
+  "3830774158",   # [LFS] UI Rethemed - History
+  "3829391880",   # [LFS] UI Rethemed - Quests
+  "3827650605",   # [LFS] UI Rethemed - Notifications
+  "3826865706",   # [LFS] UI Rethemed - Main Bar
+  "3828731834",   # [LFS] UI Rethemed - Wildlife
+  "3831602102",   # [LFS] UI Rethemed - Animals
+  "3830054994",   # [LFS] UI Rethemed - Architect
+  "3840876824",   # [LFS] UI Rethemed - Relationships
+  "3835296643",   # [LFS] UI Rethemed - Work
+  "3825029855",   # [LFS] UI Rethemed - Inspector Tabs
+  "3847790828",   # [LFS] UI Rethemed - Colonist Portrait
+]
+skip = [
+  "2868392160",   # Research Reinvented
+  "3566639513",   # Clean Research Sort
+  "3108740804",   # Research Tab Colors
+  "3816961380",   # Storage HUD
+]
+
+[themes.qol]
+kind = "use"
+title = "Quality of life"
+about = "Less clicking and less babysitting: the game stays the same, your pawns waste less of your time."
+words = ['qol', 'quality of life', 'auto', 'automatic(?:ally)?', 'smart(?:er)?']
+search = ["quality of life", "qol", "auto", "smart"]
+collections = ["qol", "quality of life"]
+min_subs = 20000
+core = [
+  "1279012058",   # Pick Up And Haul
+  "761421485",   # Allow Tool
+  "1561769193",   # Common Sense
+  "2202185773",   # Smarter Construction
+  "1372003680",   # Replace Stuff
+  "3526354009",   # Replace Stuff - Continued
+  "730936602",   # Achtung!
+  "2599942235",   # DragSelect
+  "1504723424",   # Smart Speed
+  "872762753",   # MinifyEverything
+  "754637870",   # QualityBuilder
+  "708455313",   # Blueprints
+  "1235181370",   # Designator Shapes
+  "881100382",   # More Planning
+  "2551225702",   # More Planning [1.5]
+  "1356838246",   # Share The Load [Obsolete 1.5]
+  "2034960453",   # While You're Up (with add-on for PUAH)
+  "1505423207",   # Door Mat
+  "1508341791",   # [FSF] Filth Vanishes With Rain And Time
+  "2009825774",   # No Job Authors
+  "1885186534",   # Auto-Cut Blight
+  "870089952",   # CleaningArea
+  "1204502413",   # Harvest Organs Post Mortem Continued
+  "2113372560",   # TradeHelper
+  "1180719658",   # [KV] Trading Spot
+  "2874517333",   # [GMT] Trading Spot
+  "1969732297",   # Trade Ships Drop Spot
+  "2878346405",   # [KV] Call Trade Ships [1.4]
+  "1541460369",   # Better Pawn Control
+  "715565262",   # Colony Manager
+  "1309994319",   # Smart Medicine
+  "1365242717",   # Pharmacist
+  "2558042766",   # Realistic Rooms Rewritten
+  "848972794",   # Realistic Rooms
+  "2006356192",   # Removes Tainted Clothes
+  "3220129183",   # Smart Farming Continued
+  "3847556088",   # Dye Policy
+  "715759739",   # Follow Me
+  "1470065926",   # [SYR] Set Up Camp
+  "1691076769",   # Don't Block Door
+  "2552092060",   # Research Whatever
+  "3796056278",   # Search and Rescue
+  "3526273433",   # Pick Up And Haul - Continued
+  "3526251680",   # Smart Medicine - Continued
+  "3520167264",   # Auto-Cut Blight - 1.6
+  "3546270076",   # Drafted Auto-Combat
+]
+skip = [
+  "2636621800",   # Smart Turret Covering
+  "3482045633",   # Smart Pistol
+  "3757952859",   # Vanilla Factions Expanded - Classical - No Auto Research
+  "3649094165",   # Declutter UI
+  "2059389912",   # Auto links
+  "3664953620",   # Dev QOL
+]
+
+[themes.perf]
+kind = "use"
+title = "Performance"
+about = "Makes a big colony run faster, or shows which mod slows it. Two that speed up the same thing can clash: read their pages."
+words = ['performance', 'optimi[sz]\w*', 'fps', 'lag', 'tps']
+search = ["performance", "optimization", "fps"]
+collections = ["performance", "optimization"]
+min_subs = 20000
+core = [
+  "2664723367",   # Performance Optimizer
+  "2479389928",   # RocketMan - Performance Mod
+  "3712928623",   # Missile Girl - Performance Mod
+  "2038874626",   # Dubs Performance Analyzer
+  "2542931556",   # Optimization: Meats - C# Edition
+  "2591816333",   # Optimization: Leathers - C# Edition
+  "2603765747",   # Clean Pathfinding 2
+  "3069064848",   # MemCheck
+  "2023407836",   # Stabilize - v1.5 max
+  "3357374652",   # Performance Fish
+]
+skip = [
+  "3676343434",   # Performance Esmolas
+]
+
+[themes.looks]
+kind = "use"
+title = "Looks and animation"
+about = "The same game, drawn better: textures, faces, hair, movement, light."
+words = ['retextured?', 'textures?', 'animations?', 'hair\w*', 'shaders?', 'visuals?', 'graphics?']
+search = ["retexture", "animation", "hair", "shader"]
+collections = ["retexture", "visual"]
+min_subs = 20000
+core = [
+  "2016436324",   # Vanilla Textures Expanded
+  "2493234474",   # Vanilla Textures Expanded - Variations
+  "1635901197",   # [NL] Facial Animation - WIP
+  "2581693737",   # [NL] Facial Animation - Experimentals
+  "2816938779",   # Vanilla Textures Expanded - [NL] Facial Animation
+  "3118315633",   # Reel's Facial Animation Textures
+  "2877292196",   # Yayo's Animation (Continued)
+  "2575938407",   # Yayo's Animation (1.3)
+  "2865361569",   # Clean Textures
+  "1678847247",   # Graphics Settings
+  "3228047321",   # Blood Animations
+  "2944488802",   # Melee Animation
+  "2475965842",   # Show Me Your Hands
+  "2917732219",   # Muzzle Flash
+  "2034896549",   # Gunplay
+  "2011794898",   # Beautiful Outdoors
+  "1888705256",   # Vanilla Hair Expanded
+  "1886150617",   # Won hair_women 
+  "1879950403",   # Won hair_men
+  "2020779666",   # AFU女士发型_Women's hairstyles
+  "2072106893",   # AFU男士发型_Men's hairstyles
+  "2849477421",   # Erin's Hairstyles 2
+  "2195744587",   # Absolute Legends: Hair
+  "725949967",   # Rimsenal - Hair pack
+  "2879080074",   # [CAT] Show Hair With Hats or Hide All Hats
+  "1180826364",   # [KV] Show Hair With Hats or Hide All Hats
+  "2314407956",   # World Map Beautification Project
+  "2820615654",   # [NL] Realistic Body
+  "3543386604",   # Simple Cape and Hood Retexture
+  "1558635181",   # GloomyFurniture
+  "3835938747",   # More Shader Visuals
+  "3830470974",   # Atmosphere Overhaul
+  "3839580086",   # PAWN DEPTH ORDER
+  "2962208832",   # Projectile Bullet Retexture
+  "3826564397",   # Simple HD Face Replace 2
+  "2775017012",   # Vanilla Backgrounds Expanded
+  "3808212645",   # Fonzawa Backgrounds
+]
+skip = [
+  "2988200143",   # Kiiro Race
+]
+
+[themes.combat]
+kind = "use"
+title = "Combat and weapons"
+about = "How a fight is fought, and what it is fought with."
+words = ['combat', 'weapons?', 'guns?', 'armou?rs?', 'turrets?', 'tactical', 'fortifications?', 'artillery']
+search = ["combat", "weapons", "turret", "armor"]
+collections = ["combat", "weapons"]
+min_subs = 20000
+core = [
+  "2890901044",   # Combat Extended
+  "927155256",   # Simple sidearms
+  "1204108550",   # RunAndGun
+  "761219125",   # Defensive Positions
+  "3232242247",   # Search and Destroy (Continued)
+  "1467764609",   # Search and Destroy
+  "2034896549",   # Gunplay
+  "1729446857",   # Mortar Accuracy
+  "2014789938",   # Pawn Target Fix
+  "722085442",   # Enhanced Development-Embrasures
+  "2031929206",   # Melee Weapons: Speed and Damage
+  "1814383360",   # Vanilla Weapons Expanded
+  "1814988282",   # Vanilla Armour Expanded
+  "1989352844",   # Vanilla Weapons Expanded - Laser
+  "1906780517",   # Vanilla Weapons Expanded - Quickdraw
+  "2329126791",   # Vanilla Weapons Expanded - Heavy Weapons
+  "2454918354",   # Vanilla Weapons Expanded - Non-Lethal
+  "2194472657",   # Vanilla Weapons Expanded - Grenades
+  "2375692535",   # Vanilla Weapons Expanded - Coilguns
+  "2419690698",   # Vanilla Weapons Expanded - Makeshift
+  "2826922787",   # Vanilla Persona Weapons Expanded
+  "1845154007",   # Vanilla Furniture Expanded - Security
+  "2561619583",   # Fortifications - Industrial
+  "2887532326",   # Fortification Industrial - Citadel
+  "736139206",   # Rimsenal - Security Pack
+  "725947920",   # Rimsenal: Murder diversified
+  "3121742525",   # The Dead Man's Switch
+  "3352894993",   # Exosuit Framework
+  "3833016652",   # SQUISHY Ranged
+  "3839642536",   # SQUISHY Melee
+  "3828999937",   # Trenches
+  "3497834944",   # ModularWeapons 2
+  "3395769930",   # Weapon Upgrade
+  "2854006492",   # Yayo's Combat 3 (Continued)
+  "3565025938",   # Combat Extended Guns
+]
+skip = [
+  "2543371889",   # Enable Oversized Weapons
+  "1690978457",   # Show Draftees Weapon
+  "1539028008",   # Where is my weapon?[1.0-1.4]
+]
+
+[themes.storage]
+kind = "use"
+title = "Storage and hauling"
+about = "Fewer stockpiles, fewer trips."
+words = ['storage', 'shel(?:f|ves)', 'stacks?', 'stockpiles?', 'warehouse', 'hauling', 'fridges?', 'racks?']
+search = ["storage", "shelf", "stack", "hauling"]
+collections = ["storage"]
+min_subs = 20000
+core = [
+  "3033901359",   # Adaptive Storage Framework
+  "3416243474",   # [sbz] Neat Storage
+  "3486264784",   # [sbz] Fridge
+  "3237638097",   # Reel's Expanded Storage
+  "1617282896",   # LWM's Deep Storage
+  "1180721235",   # [KV] RimFridge
+  "2898411376",   # RimFridge: Now with Shelves!
+  "1447140290",   # OgreStack
+  "826366050",   # Stack XXL
+  "798158924",   # Increased Stack
+  "1279012058",   # Pick Up And Haul
+  "1356838246",   # Share The Load [Obsolete 1.5]
+  "3400037215",   # Adaptive Primitive Storage
+  "3537905298",   # [sbz] Gravship Storage
+  "3837808326",   # Supply Shelf
+  "3532608331",   # LWM's Deep Storage
+]
+skip = [
+  "2669779266",   # Letter stack cleaner
+  "2843483188",   # Food Poisoning Stack Fix (Continued)
+]
+
+[themes.base]
+kind = "use"
+title = "Base and furniture"
+about = "Rooms, power, water, and what stands in them."
+words = ['furniture', 'doors?', 'walls?', 'floors?', 'lights?', 'lamps?', 'decor\w*', 'windows?', 'bridges?', 'plumbing', 'power']
+search = ["furniture", "door", "wall", "lamp"]
+collections = ["furniture", "building"]
+min_subs = 20000
+core = [
+  "1718190143",   # Vanilla Furniture Expanded
+  "1880253632",   # Vanilla Furniture Expanded - Production
+  "1718191613",   # Vanilla Furniture Expanded - Medical Module
+  "2062943477",   # Vanilla Furniture Expanded - Power
+  "1968134023",   # Vanilla Furniture Expanded - Art
+  "2608762624",   # Vanilla Furniture Expanded - Architect
+  "2028381079",   # Vanilla Furniture Expanded - Spacer Module
+  "2102143149",   # Vanilla Furniture Expanded - Props and Decor
+  "1957158779",   # Vanilla Furniture Expanded - Farming
+  "836308268",   # Dubs Bad Hygiene
+  "833899765",   # Dubs Skylights
+  "1579516669",   # Dub's Paint Shop
+  "1127530465",   # Dubs Rimatomics
+  "1321849735",   # Rimefeller
+  "728314182",   # RT Fuse
+  "2013476665",   # Utility Columns
+  "1316188771",   # Doors Expanded [Deprecated]
+  "1503448404",   # In-wall coolers and vents
+  "3202046258",   # Vanilla Temperature Expanded
+  "2920385763",   # Vanilla Nutrient Paste Expanded
+  "2877699803",   # Vanilla Helixien Gas Expanded
+  "2792917473",   # Vanilla Chemfuel Expanded
+  "2007576583",   # Quarry [Adopted]
+  "725747149",   # Tilled Soil
+  "2012484790",   # [Legacy] Simply More Bridges (Continued)
+  "1612316880",   # More Sculpture
+  "2992224079",   # Hospital
+  "3835595282",   # Windows (Continued) Continued
+  "3832293718",   # [DG]More Door Variants
+  "3856057600",   # Directional Lights - Lamps
+  "3532342422",   # Doors Expanded Continued
+]
+skip = [
+  "2745853975",   # Bill Doors' Instant Noodles
+  "2897160312",   # Bill Doors' Framework
+  "3654511371",   # The Dead Man's Switch - Power Armor Expanded
+  "1505423207",   # Door Mat
+  "1691076769",   # Don't Block Door
+  "2960126462",   # Floors Are (Absolutely) Worthless
+]
+
+[themes.people]
+kind = "use"
+title = "Colonists: traits, skills, social life"
+about = "Who your colonists are, what they learn, and how they get along."
+words = ['traits?', 'skills?', 'social', 'backstor(?:y|ies)', 'relationships?', 'personalit(?:y|ies)', 'conversations?']
+search = ["traits", "skills", "social", "backstories"]
+collections = ["traits", "social"]
+min_subs = 20000
+core = [
+  "735106432",   # EdB Prepare Carefully
+  "1874644848",   # Character Editor
+  "3219801790",   # Pawn Editor
+  "2296404655",   # Vanilla Traits Expanded
+  "3400246558",   # Vanilla Skills Expanded
+  "2439736083",   # Vanilla Social Interactions Expanded
+  "2861806869",   # Vanilla Backstories Expanded
+  "1701592470",   # Level Up!
+  "731111514",   # Mad Skills
+  "2894401734",   # EndlessGrowth
+  "717575199",   # Misc. Training
+  "753498552",   # Hospitality
+  "2502518544",   # SpeakUp
+  "1899474310",   # Prison Labor
+  "794038005",   # PrisonerRansom
+  "2583377522",   # No Random Relations
+  "1722398508",   # Dubs Break Mod
+  "2022581505",   # Prisoner Arena (Continued)
+  "3807896757",   # DinnerTogether
+  "3856125306",   # Family Dining
+  "2946828912",   # Lower Prisoner Expectation
+]
+skip = [
+  "3840876824",   # [LFS] UI Rethemed - Relationships
+  "2854221326",   # Cybranian - Social Interface
+  "3740700588",   # Modern Social Tab
+  "1751884355",   # Trait Rarity Colors
+  "2873494547",   # Trait and Backstory Icons
+]
+
+[themes.world]
+kind = "use"
+title = "World, maps and events"
+about = "What the planet looks like and what happens on it."
+words = ['biomes?', 'maps?', 'landforms?', 'events?', 'quests?', 'storytellers?', 'incidents?', 'caravans?', 'ruins?']
+search = ["biome", "map", "event", "quest"]
+collections = ["biome", "quests"]
+min_subs = 20000
+core = [
+  "2773943594",   # Geological Landforms
+  "2111424996",   # Map Designer
+  "2814391846",   # Biome Transitions
+  "2800857642",   # Map Preview
+  "1841354677",   # Alpha Biomes
+  "2260097569",   # ReGrowth 2
+  "2038000893",   # Biomes! Core
+  "1931453053",   # More Vanilla Biomes
+  "2969748433",   # Biomes! Caverns
+  "3666855302",   # Winter Taiga Biome 2
+  "1938420742",   # Vanilla Events Expanded
+  "1814100216",   # Go Explore!
+  "1552146295",   # Real Ruins
+  "1775170117",   # RimCities
+  "2379076640",   # More Faction Interaction (Continued)
+  "1454024362",   # More Faction Interaction
+  "2688941031",   # Vanilla Outposts Expanded
+  "2873841790",   # Vanilla Outposts Expanded: Additional Outposts
+  "3209927822",   # Vanilla Base Generation Expanded
+  "2785616901",   # Vanilla Trading Expanded
+  "2558957509",   # Caravan Adventures
+  "2099101052",   # Better Map Sizes
+  "761315214",   # Map Reroll
+  "3411401573",   # Vanilla Quests Expanded - The Generator
+  "3461526070",   # Vanilla Quests Expanded - Cryptoforge
+  "2149702069",   # Vanilla Storytellers Expanded - Perry Persistent
+  "3215569151",   # Vanilla Storytellers Expanded - Winston Waves
+  "2149702528",   # Vanilla Storytellers Expanded - Empress Evil
+  "2249879548",   # Vanilla Storytellers Expanded - Igor Invader
+  "3626725895",   # Faction Territories and Vassalage
+  "2582875043",   # Choose Biome Commonality
+  "3840582600",   # Location Matters
+  "2915575236",   # Map Reroll (1.4/1.5)
+  "3599967849",   # World Map Enhanced (Continued)
+]
+skip = [
+  "947972722",   # Heat Map
+  "2552838384",   # Heat Map (Continued)
+  "3426502333",   # Vehicle Map Framework
+  "3438366909",   # Technical map Vehicles
+  "3829391880",   # [LFS] UI Rethemed - Quests
+  "3842174841",   # Map Vehicles – Ocean Expansion
+]
+
+[themes.libs]
+kind = "use"
+title = "Frameworks other mods need"
+about = "No use on their own: a mod asks for one, and it loads before that mod."
+words = ['frameworks?', 'library', 'lib', 'extensions']
+search = ["framework", "library"]
+collections = []
+min_subs = 20000
+core = [
+  "2009463077",   # Harmony
+  "818773962",   # HugsLib
+  "2023507013",   # Vanilla Expanded Framework
+  "839005762",   # Humanoid Alien Races
+  "932008009",   # JecsTools [Deprecated]
+  "2574315206",   # XML Extensions
+  "1660622094",   # Tabula Rasa
+  "2059725183",   # FSharp.Core
+  "2934420800",   # Prepatcher
+  "3014915404",   # Vehicle Framework
+  "3498575851",   # Fortified Features Framework
+  "3210544395",   # [SYR] Processor Framework (Deprecated)
+  "3112549163",   # EBSG Framework
+  "2925432336",   # Big and Small - Framework
+  "3352894993",   # Exosuit Framework
+  "3033901359",   # Adaptive Storage Framework
+  "2057001924",   # MoHAR framework
+  "2903359518",   # Athena Framework
+  "3284097810",   # ABF: Artificial Beings Framework
+  "2920558019",   # Universum
+  "1665403571",   # Elite Bionics Framework
+  "1216999901",   # Giddy-up! Core
+  "3426502333",   # Vehicle Map Framework
+  "2038000893",   # Biomes! Core
+]

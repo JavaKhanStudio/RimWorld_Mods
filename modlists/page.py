@@ -64,6 +64,8 @@ def compact(m):
     m = {k: v for k, v in m.items() if k not in DEFAULTS or v != DEFAULTS[k]}
     if m.get("preview", "").startswith(IMG):
         m["preview"] = m["preview"][len(IMG):]
+    if "themes" in m:           # a guess read in the title is the usual case: only the word is kept
+        m["themes"] = {k: v["word"] if v.get("where") == "title" else v for k, v in m["themes"].items()}
     return m
 
 
@@ -75,6 +77,8 @@ def load(path=OUT):
         m = cat["mods"][i] = {**json.loads(json.dumps(cat["defaults"])), **m}
         if m["preview"] and not m["preview"].startswith("http"):
             m["preview"] = cat["img"] + m["preview"]
+        m["themes"] = {k: {"how": "guessed", "word": v, "where": "title"} if isinstance(v, str) else v
+                       for k, v in m["themes"].items()}
     return cat
 
 
