@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""The combination rules of modlists/combos.py (r86). Offline.
-  python3 modlists/tests/test_combos.py
+"""The combination rules of combos.py (r86). Offline.
+  python3 tests/test_combos.py
 """
 import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))

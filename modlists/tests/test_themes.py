@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""The theme rules of modlists/sweep.py, on titles the workshop really has (r78). Offline.
-  python3 modlists/tests/test_themes.py
+"""The theme rules of sweep.py, on titles the workshop really has (r78). Offline.
+  python3 tests/test_themes.py
 """
 import os, sys, tomllib
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))

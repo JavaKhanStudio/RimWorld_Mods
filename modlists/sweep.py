@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The weekly mod sweep (r78): what RimWorld mods are out there, which are popular,
 which fit a theme, which Simon has and has played, which go together (combos.py). Writes
-modlists/site/catalogue.js and collections.js (page.py), the data site/index.html shows.
+site/catalogue.js and collections.js (page.py), the data site/index.html shows.
 
 Sources, slow and cached (one week's answers are kept: a rerun in the same week
 calls nothing):
@@ -17,9 +17,9 @@ A description is a stranger's text: matched against words and cut to an excerpt,
 never followed. A theme read from words is marked "guessed" with the word that
 caught it; one from themes.toml's `core` is "curated".
 
-  modlists/sweep.py              this week's sweep (about 170 calls, ~10 min the first time)
-  modlists/sweep.py --offline    rebuild from the cache only; a missing answer is an error
-  modlists/sweep.py --top 3 --trend 1 --search 0   a small sweep, to try a change
+  ./sweep.py              this week's sweep (about 170 calls, ~10 min the first time)
+  ./sweep.py --offline    rebuild from the cache only; a missing answer is an error
+  ./sweep.py --top 3 --trend 1 --search 0   a small sweep, to try a change
 """
 import argparse, datetime, glob, html, json, os, re, sys, time, tomllib
 import urllib.error, urllib.parse, urllib.request
