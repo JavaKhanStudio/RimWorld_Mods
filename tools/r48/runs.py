@@ -127,6 +127,8 @@ def step(prev, cur):
     for pid, p in cur.items():
         if pid not in prev:
             ep["joined"].append(pname(p))
+            if p["dead"]:  # joined and died between two saves (r60)
+                ep["died"].append(pname(p))
             continue
         old = prev[pid]
         if p["dead"] and not old["dead"]:
@@ -152,9 +154,8 @@ def note_person(everyone, s, pid, p, was):
     rec = p.get("records") or []
     e["kills"] = int(rec[0]) if rec else 0  # slot 0 is RecordDef Kills (Core loads first)
     e["killsHumanlike"] = int(rec[1]) if len(rec) > 1 else 0
-    if was:
-        e["deaths"] += p["dead"] and not was["dead"]
-        e["resurrections"] += was["dead"] and not p["dead"]
+    e["deaths"] += p["dead"] and not (was and was["dead"])  # first seen dead is a death too (r60)
+    e["resurrections"] += bool(was and was["dead"] and not p["dead"])
     lk = look_of(p)
     if not e["looks"] or e["looks"][-1][1] != lk:
         e["looks"].append([s["file"], lk])
@@ -215,6 +216,7 @@ def main(src, dest):
             "purchases": [list(p[1:]) for p in purchases],
             "colonistsEver": len(everyone),
             "deaths": sum(e["deaths"] for e in everyone.values()),
+            "colonistsWhoDied": sum(1 for e in everyone.values() if e["deaths"]),
             "deadAtEnd": sum(1 for e in everyone.values() if e.get("dead")),
             "resurrections": sum(e["resurrections"] for e in everyone.values()),
             "tales": kinds.most_common(), "people": everyone, "leftBehind": left_behind, "episodes": episodes,

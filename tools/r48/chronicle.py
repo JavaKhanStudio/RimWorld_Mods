@@ -108,8 +108,8 @@ def chronicle(r, logs):
          f"Scenario {r['scenario']}, storyteller {r['storyteller']}, RimWorld {', '.join(r['versions'])}. "
          f"World {r['world']['name']} (seed {r['world']['seed']}).", "",
          f"Saved {r['mtimes'][0][:10]} to {r['mtimes'][1][:10]}: {r['files']} saves, {r['days']} game days, "
-         f"{r['realHours']} hours played. {r['colonistsEver']} colonists, {r['deaths']} deaths seen between saves, "
-         f"{r['deadAtEnd']} dead at the last save, {r['resurrections']} back from death. "
+         f"{r['realHours']} hours played. {r['colonistsEver']} colonists, {r['colonistsWhoDied']} of them died ({r['deaths']} deaths), "
+         f"{r['deadAtEnd']} were dead when last seen, {r['resurrections']} came back from death. "
          f"{r['storePurchasesSeen']} store purchases seen."
          + (f" Reloaded {r['reloads']} time(s): the colonists and deaths counted here are those of the line that reached the last game day."
             if r["reloads"] else ""), ""]
@@ -134,7 +134,7 @@ def chronicle(r, logs):
             if len(logs[d]) > 40:
                 L.append(f"  - and {len(logs[d]) - 40} more")
         L.append("")
-    L += ["## Colonists", "", "| name | gender | first save | last save | dead at end | deaths | back | kills | looks | traits |",
+    L += ["## Colonists", "", "| name | gender | first save | last save | dead when last seen | deaths | back | kills | looks | traits |",
           "|---|---|---|---|---|---|---|---|---|---|"]
     for e in sorted(r["people"].values(), key=lambda e: -e.get("kills", 0)):
         L.append(f"| {e['name']} | {e.get('gender') or ''} | {e['first']} | {e['last']} | {'yes' if e.get('dead') else ''} | "
@@ -143,7 +143,8 @@ def chronicle(r, logs):
         L += ["", f"Only on a line left behind by a reload: {lst([e['name'] for e in r['leftBehind'].values()], 40)}."]
     L += ["", "## What the game remembered (tales)", "", ", ".join(f"{d} {n}" for d, n in r["tales"][:40]), "",
           "## Limits", "",
-          "- A death between two saves that left no body shows as 'left or lost'.",
+          "- A death between two saves that left no body shows as 'left or lost', and is not counted as a death. "
+          "A colonist who died and came back between two saves is not seen dying.",
           "- 'Reloaded from' names the nearest save that is left; the reload may have been of an autosave made after it. "
           "A reload shows only if saves of both lines are left.",
           "- The store keeps its last 50 purchases per save, and says 'item', not which; the day logs, where they exist, name it.",
@@ -156,7 +157,7 @@ def main(runs_json, tk, dest):
     logs = day_logs(tk)
     index = ["# RimWorld runs", "", "Read from Simon's saves by RimWorld_Mods tools/r48 (r48). "
              "Private: colonists carry viewers' Twitch names.", "", "## Streamed runs", "",
-             "| saved | colony | game days | hours | colonists | deaths | purchases |", "|---|---|---|---|---|---|---|"]
+             "| saved | colony | game days | hours | colonists | who died | dead when last seen | purchases |", "|---|---|---|---|---|---|---|---|"]
     for r in R:
         if not r["storePurchasesSeen"]:
             continue
@@ -165,7 +166,7 @@ def main(runs_json, tk, dest):
         open(os.path.join(dest, folder, "README.md"), "w").write(chronicle(r, logs))
         json.dump(r, open(os.path.join(dest, folder, "run.json"), "w"), ensure_ascii=False, indent=1)
         index.append(f"| {r['mtimes'][0][:10]} | [{r['colony'] or '(unnamed)'}]({folder}/README.md) | {r['days']} | "
-                     f"{r['realHours']} | {r['colonistsEver']} | {r['deaths']} | {r['storePurchasesSeen']} |")
+                     f"{r['realHours']} | {r['colonistsEver']} | {r['colonistsWhoDied']} | {r['deadAtEnd']} | {r['storePurchasesSeen']} |")
     index += ["", "## Other runs (no stream purchase)", "", "| saved | colony | world | scenario | saves | game days | hours |",
               "|---|---|---|---|---|---|---|"]
     for r in R:

@@ -12,12 +12,12 @@ L = [f"# Simon's RimWorld runs, read from {sum(r['files'] for r in R)} saves", "
      f"{len(R)} runs (one world each). {len(streamed)} show Twitch store purchases: those were streamed. "
      f"{sum(1 for r in R if r['twitchMods'] and not r['storePurchasesSeen'])} more had the Twitch mods loaded and no purchase.", "",
      "## Streamed runs", "",
-     "| saved | colony | version | saves | game days | hours played | colonists | deaths seen | dead at end | back from death | purchases | most bought |",
+     "| saved | colony | version | saves | game days | hours played | colonists | who died | dead when last seen | back from death | purchases | most bought |",
      "|---|---|---|---|---|---|---|---|---|---|---|---|"]
 for r in streamed:
     top = ", ".join(f"{d} x{n}" for d, n in r["bought"][:3])
     L.append(f"| {r['mtimes'][0][:10]} to {r['mtimes'][1][:10]} | {r['colony'] or '(unnamed)'} | {', '.join(r['versions'])} | {r['files']} | "
-             f"{r['days']} | {r['realHours']} | {r['colonistsEver']} | {r['deaths']} | {r['deadAtEnd']} | {r['resurrections']} | "
+             f"{r['days']} | {r['realHours']} | {r['colonistsEver']} | {r['colonistsWhoDied']} | {r['deadAtEnd']} | {r['resurrections']} | "
              f"{r['storePurchasesSeen']} | {top} |")
 L += ["", "## Every other run", "", "| saved | colony | scenario | version | saves | game days | hours |", "|---|---|---|---|---|---|---|"]
 for r in R:
