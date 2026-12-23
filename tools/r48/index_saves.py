@@ -183,7 +183,9 @@ def index(path):
             r["counts"]["battles"] = r["counts"].get("battles", 0) + 1
         if len(tp) == 5 and tp[2] == "questManager":
             r["counts"]["quests"] = r["counts"].get("quests", 0) + 1
-    pf = [f for f in r["factions"] if f["def"] and f["def"].startswith("Player")]
+    # The scenario names the player's faction def; a modded one need not start with "Player" (r62).
+    pf = [f for f in r["factions"] if f["def"] and f["def"] == r.get("playerFactionDef")] \
+        or [f for f in r["factions"] if f["def"] and f["def"].startswith("Player")]
     r["playerFaction"] = pf[0] if pf else None
     r["seconds"] = round(time.time() - t0, 1)
     return r

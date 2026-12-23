@@ -60,7 +60,9 @@ def highlight(t, start):
 
 def colonists(save):
     pf = save.get("playerFaction")
-    fid = pf and "Faction_" + pf["loadID"]
+    if not pf:
+        return {}  # never compare with None: that is every pawn of no faction
+    fid = "Faction_" + (pf["loadID"] or "0")  # the game leaves id 0 out of the file
     return {p["id"]: p for p in save["pawns"] if p["faction"] == fid and humanlike(p)}
 
 
@@ -73,6 +75,8 @@ def load(path):
     s = json.load(open(path))
     if "error" in s:
         return None
+    # Again here, as an index made before r62 misses a modded player faction.
+    s["playerFaction"] = next((f for f in s["factions"] if f["def"] and f["def"] == s.get("playerFactionDef")), s.get("playerFaction"))
     s["colonists"] = colonists(s)
     del s["pawns"]
     s["ticksGame"] = s.get("ticksGame") or 0
