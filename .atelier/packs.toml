@@ -34,7 +34,7 @@ up is the old 1.6 log. tools/run-game.sh copies the run's to _scratch/gamedata/P
 
 [tags.defs]
 label = "Defs and patches"
-description = "XML content: Defs/, Patches/ (PatchOperations), Languages/, About/About.xml of each mod"
+description = "XML content of RimLib's own mod folder: Defs/, Patches/ (PatchOperations), Languages/. Another mod's XML belongs to that mod's sub board; an About.xml written along with a mod's code or build goes with that code"
 color = "#4f7a3e"
 sort = 20
 context = """
@@ -54,7 +54,7 @@ Text shown to players goes in Languages/English/Keyed/, UTF-8.
 
 [tags.build]
 label = "Build and deploy"
-description = "The toolchain: dotnet.exe builds from WSL, tools/build.sh and tools/deploy.sh, reading Player.log"
+description = "The toolchain and the test runs: building from WSL with dotnet.exe (tools/build.sh), tools/deploy.sh, starting the game headless (tools/run-game.sh, run-sandbox, the game lock) and reading its Player.log, and how Health measures the code"
 color = "#5a6b7d"
 sort = 30
 context = """
@@ -86,7 +86,7 @@ A picture needs a window: RUN_GAME_WINDOWED=<ticket>, only with Simon's yes on t
 
 [tags.art]
 label = "Art and assets"
-description = "Textures, sounds and previews of each mod, and the family's board marks (tools/logo/draw.py). Work on the AI asset generator itself belongs to the rimworld-assetgen sub board"
+description = "Textures, sounds, preview pictures and the presentation page of each mod (website and Steam: tools/present, docs/pages.md), and the family's board marks (tools/logo/draw.py). Work on the AI asset generator itself belongs to the rimworld-assetgen sub board"
 color = "#8a4f7a"
 sort = 40
 context = """
