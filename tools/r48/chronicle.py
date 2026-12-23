@@ -1,0 +1,148 @@
+#!/usr/bin/env python3
+"""r48: write a chronicle of each streamed run into the private repo RimWorld_Runs.
+
+    python3 -I tools/r48/chronicle.py <runs.json> <TwitchToolkit dir> <RimWorld_Runs dir>
+
+One folder per streamed run (a run with Twitch store purchases): README.md, the chronicle
+told stream day by stream day, and run.json, everything runs.py knows of it. The repo's
+README.md lists every run. The output holds viewers' Twitch names: it goes only to the
+private repo (Simon's answer on r48), never to RimWorld_Mods.
+
+A stream day is the saves of one evening: a save made before 06:00 counts for the day
+before. Twitch Toolkit's day logs (Logs/<M>_<D>_log.txt) add the named purchases.
+"""
+import json, os, re, sys
+from collections import Counter, defaultdict
+from datetime import datetime, timedelta
+
+LABEL = {  # {a} the tale's first pawn, {b} its second, {w} the thing it names
+    "KilledColonist": "{a} killed the colonist {b}", "Marriage": "{a} married {b}", "GaveBirth": "{a} gave birth to {b}",
+    "Recruited": "{a} recruited {b}", "ExecutedPrisoner": "{a} executed the prisoner {b}",
+    "MentalStateBerserk": "{a} went berserk", "BecameLover": "{a} and {b} became lovers",
+    "GainedMasterSkillWithPassion": "{a} mastered a skill", "CraftedArt": "{a} crafted art ({w})",
+    "BondedWithAnimal": "{a} bonded with {b}", "SocialFight": "{a} fought {b}",
+    "KilledMajorThreat": "{a} killed {b}, a major threat", "ButcheredHumanlikeCorpse": "{a} butchered a human corpse",
+    "AteRawHumanlikeMeat": "{a} ate raw human meat", "Captured": "{a} captured {b}", "TileSettled": "{a} settled a new tile",
+    "CaravanAssaultSuccessful": "{a}'s caravan won an assault", "ShipPartCrash": "a ship part crashed ({a} saw it)",
+    "Infestation": "an infestation ({a} saw it)", "ManhunterPack": "a manhunter pack ({a} saw it)",
+    "Raid": "a raid ({a} saw it)", "KilledColonyAnimal": "{a} killed the colony animal {b}"}
+
+
+def slug(s):
+    return re.sub(r"[^A-Za-z0-9]+", "-", s).strip("-")[:40] or "unnamed"
+
+
+def stream_day(mtime):
+    return (datetime.strptime(mtime, "%Y-%m-%d %H:%M") - timedelta(hours=6)).strftime("%Y-%m-%d")
+
+
+def day_logs(tk):
+    """{date: [purchase lines]} from Twitch Toolkit's day logs."""
+    out = {}
+    logs = os.path.join(tk, "Logs")
+    for f in os.listdir(logs) if os.path.isdir(logs) else []:
+        lines = open(os.path.join(logs, f), encoding="utf-8", errors="replace").read().splitlines()
+        if not lines:
+            continue
+        m = re.search(r"([A-Z][a-z]+ \d+, \d{4})", lines[0])
+        if not m:
+            continue
+        d = datetime.strptime(m.group(1), "%B %d, %Y").strftime("%Y-%m-%d")
+        out[d] = [l[len("Purchase "):] for l in lines if l.startswith("Purchase ")]
+    return out
+
+
+def lst(names, n=12):
+    names = [x for x in names if x]
+    return ", ".join(names[:n]) + (f" and {len(names) - n} more" if len(names) > n else "")
+
+
+def chronicle(r, logs):
+    title = r["colony"] or f"(unnamed colony on {r['world']['name']})"
+    L = [f"# {title}", "",
+         f"Scenario {r['scenario']}, storyteller {r['storyteller']}, RimWorld {', '.join(r['versions'])}. "
+         f"World {r['world']['name']} (seed {r['world']['seed']}).", "",
+         f"Saved {r['mtimes'][0][:10]} to {r['mtimes'][1][:10]}: {r['files']} saves, {r['days']} game days, "
+         f"{r['realHours']} hours played. {r['colonistsEver']} colonists, {r['deaths']} deaths seen between saves, "
+         f"{r['deadAtEnd']} dead at the last save, {r['resurrections']} back from death. "
+         f"{r['storePurchasesSeen']} store purchases seen.", ""]
+    days = defaultdict(list)
+    for e in r["episodes"]:
+        days[stream_day(e["mtime"])].append(e)
+    L += ["## Stream days", ""]
+    for i, (d, eps) in enumerate(sorted(days.items()), 1):
+        L += [f"### Day {i}: {d}", "",
+              f"Game day {eps[0]['day']} to {eps[-1]['day']}, {len(eps)} save(s): {', '.join(e['file'] for e in eps)}. "
+              f"{eps[-1]['colonists']} colonists alive at the end.", ""]
+        joined = [n for e in eps for n in e["joined"]]
+        if i == 1 and joined:
+            L.append(f"- Started with: {lst(joined)}")
+        elif joined:
+            L.append(f"- Joined: {lst(joined)}")
+        for key, label in (("died", "Died"), ("resurrected", "Back from death"), ("gone", "Left or lost (no body in the save)")):
+            names = [n for e in eps for n in e[key]]
+            if names:
+                L.append(f"- {label}: {lst(names)}")
+        kills = Counter()
+        for e in eps:
+            kills.update(e.get("kills", {}))
+        if kills:
+            L.append(f"- Kills: {sum(kills.values())}, most by {', '.join(f'{n} {k}' for n, k in kills.most_common(3))}")
+        looks = sorted({n for e in eps for n in e["lookChanged"]})
+        if looks:
+            L.append(f"- New look or gear: {lst(looks, 8)}")
+        hl = [h for e in eps for h in e.get("highlights", [])]
+        for h in hl[:15]:
+            text = LABEL.get(h["def"], "{a}: " + h["def"]).format(a=h["a"] or "someone", b=h["b"] or "someone", w=h["what"] or "?")
+            L.append(f"- Game day {h['day']}: {text.replace(', someone,', '').replace(' someone, a major threat', ' a major threat')}")
+        if len(hl) > 15:
+            L.append(f"- and {len(hl) - 15} more events (run.json)")
+        bought = Counter(b for e in eps for b in e.get("bought", []))
+        if bought:
+            L.append(f"- Store: {sum(bought.values())} purchases seen: {', '.join(f'{b} x{n}' for b, n in bought.most_common(6))}")
+        if d in logs:
+            L.append(f"- Twitch Toolkit's log of the day names {len(logs[d])} purchases:")
+            L += [f"  - {p}" for p in logs[d][:40]]
+            if len(logs[d]) > 40:
+                L.append(f"  - and {len(logs[d]) - 40} more")
+        L.append("")
+    L += ["## Colonists", "", "| name | gender | first save | last save | dead at end | deaths | back | kills | looks | traits |",
+          "|---|---|---|---|---|---|---|---|---|---|"]
+    for e in sorted(r["people"].values(), key=lambda e: -e.get("kills", 0)):
+        L.append(f"| {e['name']} | {e.get('gender') or ''} | {e['first']} | {e['last']} | {'yes' if e.get('dead') else ''} | "
+                 f"{e['deaths'] or ''} | {e['resurrections'] or ''} | {e.get('kills', 0)} | {len(e['looks'])} | {', '.join(e.get('traits', []))} |")
+    L += ["", "## What the game remembered (tales)", "", ", ".join(f"{d} {n}" for d, n in r["tales"][:40]), "",
+          "## Limits", "",
+          "- A death between two saves that left no body shows as 'left or lost'.",
+          "- Rollbacks and side saves are merged by game time.",
+          "- The store keeps its last 50 purchases per save, and says 'item', not which; the day logs, where they exist, name it.",
+          "- Looks are game item names; run.json has each colonist's look at each save where it changed.", ""]
+    return "\n".join(L)
+
+
+def main(runs_json, tk, dest):
+    R = json.load(open(runs_json))
+    logs = day_logs(tk)
+    index = ["# RimWorld runs", "", "Read from Simon's saves by RimWorld_Mods tools/r48 (r48). "
+             "Private: colonists carry viewers' Twitch names.", "", "## Streamed runs", "",
+             "| saved | colony | game days | hours | colonists | deaths | purchases |", "|---|---|---|---|---|---|---|"]
+    for r in R:
+        if not r["storePurchasesSeen"]:
+            continue
+        folder = f"{r['mtimes'][0][:10]}-{slug(r['colony'] or r['world']['name'])}"
+        os.makedirs(os.path.join(dest, folder), exist_ok=True)
+        open(os.path.join(dest, folder, "README.md"), "w").write(chronicle(r, logs))
+        json.dump(r, open(os.path.join(dest, folder, "run.json"), "w"), ensure_ascii=False, indent=1)
+        index.append(f"| {r['mtimes'][0][:10]} | [{r['colony'] or '(unnamed)'}]({folder}/README.md) | {r['days']} | "
+                     f"{r['realHours']} | {r['colonistsEver']} | {r['deaths']} | {r['storePurchasesSeen']} |")
+    index += ["", "## Other runs (no stream purchase)", "", "| saved | colony | world | scenario | saves | game days | hours |",
+              "|---|---|---|---|---|---|---|"]
+    for r in R:
+        if not r["storePurchasesSeen"]:
+            index.append(f"| {r['mtimes'][0][:10]} | {r['colony'] or '(unnamed)'} | {r['world']['name']} | {r['scenario']} | "
+                         f"{r['files']} | {r['days']} | {r['realHours']} |")
+    open(os.path.join(dest, "README.md"), "w").write("\n".join(index) + "\n")
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:4])

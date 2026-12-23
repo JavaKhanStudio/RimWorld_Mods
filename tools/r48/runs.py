@@ -21,8 +21,10 @@ def pname(p):
 
 
 def humanlike(p):
+    # Modded robots and mechanoids carry a story, skills, even a head and hair: never a backstory.
+    # Babies have no backstory yet: their body type says it.
     lk = p.get("look") or {}
-    return bool(lk.get("childhood") or lk.get("adulthood") or lk.get("hairDef"))
+    return bool(lk.get("childhood") or lk.get("adulthood") or lk.get("bodyType") in ("Baby", "Child"))
 
 
 def look_of(p):
@@ -34,6 +36,19 @@ def look_of(p):
             "missing/added": sorted({h["def"] for h in p.get("hediffs", []) if h["def"] and (
                 "Missing" in h["def"] or "Bionic" in h["def"] or "Prosthetic" in h["def"] or "Archotech" in h["def"]
                 or "Scar" in h["def"] or "Implant" in h["def"])})}
+
+
+HIGHLIGHTS = {"KilledColonist", "Marriage", "GaveBirth", "Recruited", "ExecutedPrisoner", "MentalStateBerserk",
+              "BecameLover", "GainedMasterSkillWithPassion", "CraftedArt", "BondedWithAnimal", "SocialFight",
+              "KilledMajorThreat", "ButcheredHumanlikeCorpse", "AteRawHumanlikeMeat", "Captured", "TileSettled",
+              "CaravanAssaultSuccessful", "ShipPartCrash", "Infestation", "ManhunterPack", "Raid", "KilledColonyAnimal"}
+
+
+def highlight(t):
+    who = lambda k: (lambda n: n and (n.get("nick") or n.get("single") or n.get("first")))((t.get(k) or {}).get("name"))
+    return {"def": t["def"], "day": round(int(t.get("date") or 0) / 60000, 1),
+            "a": who("pawnData") or who("firstPawnData"), "b": who("secondPawnData"),
+            "what": t.get("defData/def") or t.get("thingData/thingDef") or t.get("thingData/title")}
 
 
 def colonists(save):
@@ -59,13 +74,17 @@ def main(src, dest):
         tw = any("twitchtoolkit" in (m or "").lower() for s in ss for m in s.get("mods", []))
         store = [c for s in ss for c in s.get("twitch", []) if c["cls"].endswith("Store_Component")]
         bought = Counter()
-        seen_logs = set()
+        seen_logs, purchases = set(), []
         for c in store:
+            ticks = dict(c.get("tickHistory") or [])
+            karma = dict(c.get("karmaHistory") or [])
             for k, v in c.get("incidentHistory") or []:
                 if k not in seen_logs:
                     seen_logs.add(k); bought[v] += 1
+                    purchases.append([int(ticks.get(k) or 0), v, karma.get(k)])
+        purchases.sort()
         tales, seen_t = [], set()
-        episodes, prev = [], {}
+        episodes, prev, prev_tick = [], {}, -1
         everyone = {}
         for s in ss:
             cur = colonists(s)
@@ -79,7 +98,10 @@ def main(src, dest):
                   "day": round((s.get("ticksGame") or 0) / 60000, 1), "realPlayTime": s.get("realPlayTime"),
                   "colonists": len([p for p in cur.values() if not p["dead"]]),
                   "joined": [], "died": [], "resurrected": [], "gone": [], "lookChanged": {},
-                  "newTales": Counter(t["def"] for t in new_tales).most_common()}
+                  "newTales": Counter(t["def"] for t in new_tales).most_common(), "kills": {},
+                  "highlights": [highlight(t) for t in new_tales if t["def"] in HIGHLIGHTS],
+                  "bought": [p[1] for p in purchases if prev_tick < p[0] <= (s.get("ticksGame") or 0)]}
+            prev_tick = s.get("ticksGame") or 0
             for pid, p in cur.items():
                 everyone.setdefault(pid, {"name": pname(p), "first": s["file"], "looks": [], "deaths": 0,
                                           "resurrections": 0})
@@ -99,6 +121,9 @@ def main(src, dest):
                         ep["died"].append(pname(p)); e["deaths"] += 1
                     if not p["dead"] and prev[pid]["dead"]:
                         ep["resurrected"].append(pname(p)); e["resurrections"] += 1
+                    old = prev[pid].get("records") or [0]
+                    if rec and rec[0] > old[0]:
+                        ep["kills"][pname(p)] = int(rec[0] - old[0])
                     a, b = look_of(prev[pid]), lk
                     diff = {k: [a.get(k), b.get(k)] for k in set(a) | set(b) if a.get(k) != b.get(k)}
                     if diff:
@@ -115,7 +140,7 @@ def main(src, dest):
             "files": len(ss), "mtimes": [ss[0]["mtime"], max(s["mtime"] for s in ss)],
             "days": round((ss[-1].get("ticksGame") or 0) / 60000, 1),
             "realHours": round(max(float(s.get("realPlayTime") or 0) for s in ss) / 3600, 1),
-            "twitchMods": tw, "storePurchasesSeen": sum(bought.values()), "bought": bought.most_common(15),
+            "twitchMods": tw, "storePurchasesSeen": sum(bought.values()), "bought": bought.most_common(15), "purchases": purchases,
             "colonistsEver": len(everyone),
             "deaths": sum(e["deaths"] for e in everyone.values()),
             "deadAtEnd": sum(1 for e in everyone.values() if e.get("dead")),
