@@ -178,5 +178,8 @@ theme is a table), sweep.py (the weekly sweep, cache ~/.cache/rimworld-modlists/
 a line (page.load() reads it), site/index.html is the static page. Never invent a workshop id
 for `core`: read its About.xml or the catalogue first (r78 guessed two, both wrong).
 tests/test_themes.py after any themes.toml change; tools/r78/shot.py <png> <theme> shows the page.
+Combinations (r86): combos.py -> site/collections.js (page.load_combos()), themed Steam
+collections (GetCollectionDetails/v1, no key) and the theme's mods his saves load together.
+Steam answers 0 subscribers for EVERY collection: show favourites. tests/test_combos.py.
 Run-idea answers start from the theme's section of the catalogue, then search Steam for more.
 """

@@ -12,6 +12,8 @@
 #   search    the words given to Steam's workshop text search, one page (30 mods) each.
 #             Steam matches INSIDE words: "roman" returns Romance mods, "rome" returns
 #             chrome. The words above are what decides; a search only brings candidates.
+#   collections  the words searched among Steam's COLLECTIONS (combos.py), one page each; the
+#             first two of `search` when left out. The title decides, as for a mod.
 #   core      workshop ids a human picked as the heart of the theme (curated, not guessed)
 #   skip      workshop ids the words catch wrongly
 #   idea      a scenario to start from: written by us, a GUESS until a run is played
@@ -24,6 +26,7 @@ words = ['rom(e|an|ans)', 'classical', 'colosseum', 'spqr', 'centurions?', 'byza
          'hoplites?', 'caesar', 'legionar(y|ies)']   # not "spartan": on the workshop it is Halo's
 weak = ['legions?', 'senat(e|or|ors)', 'gladiators?', 'greek']   # not empire: Royalty's Empire
 search = ["classical", "rome", "legion", "senate", "colosseum", "gladiator"]
+collections = ["roman", "rome", "legion"]
 core = ["2787850474"]   # Vanilla Factions Expanded - Classical (About.xml read 2026-12-23)
 idea = "A small legion outpost (VFE Classical's faction as yours), Ideology memes for an imperial cult, a colosseum ritual for prisoners; a medieval research cap keeps guns out."
 

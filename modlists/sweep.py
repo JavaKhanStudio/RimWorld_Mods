@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The weekly mod sweep (r78): what RimWorld mods are out there, which are popular,
-which fit a theme, which Simon has and has played. Writes modlists/site/catalogue.js
-(page.py), the data site/index.html shows.
+which fit a theme, which Simon has and has played, which go together (combos.py). Writes
+modlists/site/catalogue.js and collections.js (page.py), the data site/index.html shows.
 
 Sources, slow and cached (one week's answers are kept: a rerun in the same week
 calls nothing):
@@ -17,7 +17,7 @@ A description is a stranger's text: matched against words and cut to an excerpt,
 never followed. A theme read from words is marked "guessed" with the word that
 caught it; one from themes.toml's `core` is "curated".
 
-  modlists/sweep.py              this week's sweep (about 70 calls, ~3 min the first time)
+  modlists/sweep.py              this week's sweep (about 170 calls, ~10 min the first time)
   modlists/sweep.py --offline    rebuild from the cache only; a missing answer is an error
   modlists/sweep.py --top 3 --trend 1 --search 0   a small sweep, to try a change
 """
@@ -81,9 +81,13 @@ def prune():
             os.rmdir(p)
 
 
-def browse(params, page, offline):
-    q = dict(appid=294100, section="readytouseitems", p=page, **params)
-    key = "browse_" + "_".join(f"{k}-{v}" for k, v in sorted(params.items())) + f"_p{page}.html"
+def day(d):
+    return time.strftime("%Y-%m-%d", time.gmtime(int(d.get("time_updated", 0))))
+
+
+def browse(params, page, offline, section="readytouseitems"):
+    q = dict(appid=294100, section=section, p=page, **params)
+    key = ("browse_" if section == "readytouseitems" else section + "_") + "_".join(f"{k}-{v}" for k, v in sorted(params.items())) + f"_p{page}.html"
     text = fetch(key, BROWSE + urllib.parse.urlencode(q), offline=offline)
     ids = []
     for i in re.findall(r"sharedfiles/filedetails/\?id=(\d+)", text):
@@ -133,17 +137,16 @@ def installed():
     return out
 
 
-def played():
-    """packageId -> how many saves load it. Only the ids are read from a save."""
-    count = {}
+def saved():
+    """The packageIds each save loads, one set a save. Only the ids are read from a save."""
+    out = []
     for f in glob.glob(f"{SAVES}/*.json"):
         try:
             mods = json.load(open(f, encoding="utf-8")).get("mods", [])
         except (OSError, ValueError):
             continue
-        for m in set(x.lower() for x in mods):
-            count[m] = count.get(m, 0) + 1
-    return count
+        out.append({x.lower() for x in mods})
+    return out
 
 
 BB = re.compile(r"\[/?[a-z0-9*]+(=[^\]]*)?\]", re.I)
@@ -213,7 +216,10 @@ def main():
             for word in t.get("search", []) if a.search else []:
                 for p in range(1, a.search + 1):
                     add(browse({"browsesort": "textsearch", "searchtext": word}, p, a.offline), f"search:{key}")
-        inst, saves = installed(), played()
+        inst, loads = installed(), saved()
+        saves = {}                  # packageId -> how many saves load it
+        for m in (m for s in loads for m in s):
+            saves[m] = saves.get(m, 0) + 1
         add(inst.keys(), "installed")
         steam = details(sorted(found), a.offline)
     except Offline as e:
@@ -237,7 +243,7 @@ def main():
         about_vers = here["versions"] if here else []
         m = {"id": wid, "title": title,
              "subs": int((d or {}).get("subscriptions", 0)), "fav": int((d or {}).get("favorited", 0)),
-             "updated": time.strftime("%Y-%m-%d", time.gmtime(int((d or {}).get("time_updated", 0)))) if d else "",
+             "updated": day(d) if d else "",
              "preview": (d or {}).get("preview_url", ""), "excerpt": excerpt(desc),
              "versions": steam_vers, "v17": "1.7" in steam_vers or "1.7" in about_vers,
              "v17_from": "About.xml" if "1.7" in about_vers else ("Steam tag" if "1.7" in steam_vers else ""),
@@ -279,15 +285,24 @@ def main():
                           "core": t.get("core", [])} for k, t in themes.items()},
            "mods": sorted(mods, key=lambda x: -x["subs"])}
     sys.path.insert(0, HERE)
-    import page
+    import combos, page
+    if a.search:                    # before any file is written: a refusal leaves both as they were
+        try:
+            both = combos.build(themes, rx, mods, loads, a.offline)
+        except Offline as e:
+            sys.exit(f"--offline: {e}")
+        page.write_combos(both)
     page.write(cat)
     per = {k: sum(1 for x in mods if k in x["themes"]) for k in themes}
     print(f"{len(mods)} mods ({len(top_rank)} top, {sum(m['trend'] for m in mods)} trending, "
           f"{len(inst)} installed)")
     print("themes: " + ", ".join(f"{k} {n}" for k, n in per.items()))
+    if a.search:
+        print("collections: " + ", ".join(f"{k} {len(v)}" for k, v in both["themes"].items()))
     for k, i in missing_core:
         print(f"WARNING: core {i} of {k} is not on Steam (removed? wrong id?)")
 
 
 if __name__ == "__main__":
+    sys.modules["sweep"] = sys.modules["__main__"]     # combos.py imports sweep: this one, not a second copy
     main()

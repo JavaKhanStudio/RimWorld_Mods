@@ -11,6 +11,8 @@ import json, os
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "site", "catalogue.js")
 HEAD = "window.CATALOGUE = "
+COMBOS = os.path.join(HERE, "site", "collections.js")
+COMBOS_HEAD = "window.COMBOS = "
 IMG = "https://images.steamusercontent.com/ugc/"
 # A mod's field left out of the file when it holds its default: the file must stay under the
 # push check's 1 MB. index.html and load() put the defaults back.
@@ -33,13 +35,29 @@ def write(cat, out=OUT):
     lines += [dump(compact(m)) + "," for m in cat["mods"]]
     lines[-1] = lines[-1].rstrip(",")
     lines.append("]};")
+    put(out, lines, "shorten EXCERPT in sweep.py or tighten a theme's words")
+
+
+def write_combos(c, out=COMBOS):
+    """site/collections.js (combos.py): one collection a line, then one mod a line for those
+    the catalogue does not hold: [title, 1 when it declares 1.7]."""
+    table = lambda d: [dump(k) + ":" + dump(v) + "," for k, v in sorted(d.items())]
+    head = {k: v for k, v in c.items() if k not in ("collections", "mods")}
+    lines = [COMBOS_HEAD + dump(head, sort=False)[:-1] + ',"collections":{'] + table(c["collections"])
+    lines[-1] = lines[-1].rstrip(",")
+    lines += ['},"mods":{'] + table(c["mods"])
+    lines[-1] = lines[-1].rstrip(",")
+    put(out, lines + ["}};"], "lower PER_THEME or TITLE in combos.py")
+
+
+def put(out, lines, cure):
     tmp = out + ".tmp"
     open(tmp, "w", encoding="utf-8", newline="\n").write("\n".join(lines) + "\n")
     os.replace(tmp, out)
     size = os.path.getsize(out)
     print(f"data -> {os.path.relpath(out)} ({size // 1024} KB), page: site/index.html")
     if size > 950 * 1024:
-        print("WARNING: catalogue.js nears the push check's 1 MB: shorten EXCERPT in sweep.py or tighten a theme's words")
+        print(f"WARNING: {os.path.basename(out)} nears the push check's 1 MB: {cure}")
 
 
 def compact(m):
@@ -58,3 +76,8 @@ def load(path=OUT):
         if m["preview"] and not m["preview"].startswith("http"):
             m["preview"] = cat["img"] + m["preview"]
     return cat
+
+
+def load_combos(path=COMBOS):
+    text = open(path, encoding="utf-8").read()
+    return json.loads(text[len(COMBOS_HEAD):].rstrip().rstrip(";"))

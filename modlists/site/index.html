@@ -42,6 +42,17 @@
   .b { display:inline-block; font-size:.7rem; padding:0 .35rem; border-radius:3px; margin:.15rem .2rem 0 0; border:1px solid var(--line); color:var(--dim); }
   .b.ok { color:var(--ok); border-color:var(--ok); } .b.no { color:var(--no); border-color:var(--no); }
   .b.mine { color:var(--mine); border-color:var(--mine); }
+  .combos { display:grid; grid-template-columns:repeat(auto-fill, minmax(21rem, 1fr)); gap:.6rem; }
+  .combo { background:var(--panel); border:1px solid var(--line); border-left:3px solid var(--mine); border-radius:6px; padding:.5rem .7rem; min-width:0; }
+  .combo .t { display:block; font-weight:600; color:var(--ink); text-decoration:none; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .combo span.t { white-space:normal; font-size:.85rem; }
+  .combo a.t:hover { text-decoration:underline; }
+  .combo .row { display:flex; gap:.4rem; margin-top:.4rem; }
+  .combo button { background:var(--bg); color:var(--ink); border:1px solid var(--line); border-radius:4px; padding:.2rem .55rem; cursor:pointer; font-size:.8rem; }
+  .combo button.on { border-color:var(--sel); color:var(--sel); }
+  .combo details > summary { margin:.35rem 0 0; font-size:.78rem; }
+  .combo p { margin:.3rem 0 0; font-size:.78rem; max-height:12rem; overflow:auto; }
+  .combo p a { color:var(--ink); margin-right:.5rem; } .combo p a.old { color:var(--no); }
   .empty { color:var(--dim); font-style:italic; }
   details > summary { cursor:pointer; color:var(--dim); margin:.8rem 0 .4rem; }
   #tray { position:fixed; left:0; right:0; bottom:0; background:#121110; border-top:1px solid var(--sel); padding:.5rem 1.2rem; z-index:3; }
@@ -91,6 +102,7 @@
   <div id="chosen"></div>
 </div>
 <script src="catalogue.js"></script>
+<script src="collections.js"></script>
 <script>
 "use strict";
 const CAT = window.CATALOGUE;
@@ -101,6 +113,11 @@ CAT.mods = CAT.mods.map(m => {
   return full;
 });
 const byId = new Map(CAT.mods.map(m => [m.id, m]));
+// Combinations (combos.py). A collection's mod the catalogue does not hold is known by its
+// title and its 1.7 tag only: enough to select it, never shown as a card.
+const COMBOS = window.COMBOS || {themes: {}, played: {}, collections: {}, mods: {}};
+for (const [id, [title, v17]] of Object.entries(COMBOS.mods)) if (!byId.has(id))
+  byId.set(id, Object.assign(JSON.parse(JSON.stringify(CAT.defaults)), {id, title, v17: !!v17, subs: 0}));
 const $ = s => document.querySelector(s);
 const el = (tag, attrs, ...kids) => {
   const e = document.createElement(tag);
@@ -133,6 +150,11 @@ function save() {
     x.onclick = () => toggle(m.id);
     box.append(el("span", {}, document.createTextNode(m.title), x));
   }
+  document.querySelectorAll("button[data-pick]").forEach(b => {
+    const ids = b.dataset.pick.split(","), all = ids.every(i => sel.has(i));
+    b.textContent = (all ? "Unselect " : "Select ") + b.dataset.label;
+    b.classList.toggle("on", all);
+  });
   document.querySelectorAll(".card").forEach(c => {
     c.classList.toggle("chosen", sel.has(c.dataset.id));
     c.querySelector("input").checked = sel.has(c.dataset.id);
@@ -193,6 +215,60 @@ function card(m, theme) {
   return c;
 }
 
+// ---- combinations: what was seen together, in a Steam collection or in his saves
+function pickButton(ids, label) {
+  const b = el("button", {"data-pick": ids.join(","), "data-label": label});
+  b.onclick = () => {
+    const all = ids.every(i => sel.has(i));
+    for (const i of ids) all ? sel.delete(i) : sel.add(i);
+    save();
+  };
+  return b;
+}
+function combo(ids, head, meta) {
+  const mods = ids.map(i => byId.get(i)).filter(Boolean), on17 = mods.filter(m => m.v17);
+  const inst = mods.filter(m => m.installed).length, share = mods.length ? on17.length / mods.length : 0;
+  const row = el("div", {cls: "row"}, pickButton(mods.map(m => m.id), "all " + mods.length));
+  if (on17.length && on17.length < mods.length) row.append(pickButton(on17.map(m => m.id), "the " + on17.length + " on 1.7"));
+  const list = el("details", {}, el("summary", {text: "see the mods"}));
+  list.addEventListener("toggle", () => {      // built on demand: a collection can hold 500
+    if (list.open && list.children.length === 1) {
+      const p = el("p");
+      for (const m of mods) p.append(el("a", {href: steamUrl(m.id), target: "_blank", rel: "noopener",
+        cls: m.v17 ? "" : "old", text: m.title, title: m.v17 ? "1.7" : "not on 1.7"}), " ");
+      list.append(p);
+    }
+  });
+  return el("div", {cls: "combo"}, head,
+    el("div", {},
+      el("span", {cls: "b " + (share >= .5 ? "ok" : "no"), text: on17.length + " of " + mods.length + " on 1.7"}),
+      inst ? el("span", {cls: "b mine", text: inst + " installed"}) : null,
+      ...meta.map(text => el("span", {cls: "b", text}))),
+    row, list);
+}
+function combos(theme) {
+  const out = [], ids = COMBOS.themes[theme] || [], runs = COMBOS.played[theme] || [];
+  out.push(el("h3", {text: "Collections"}));
+  if (ids.length) {
+    const g = el("div", {cls: "combos"});
+    for (const i of ids) {
+      const c = COMBOS.collections[i];
+      g.append(combo(c.mods, el("a", {cls: "t", href: steamUrl(i), target: "_blank", rel: "noopener", text: c.title, title: c.title}),
+        [fmt(c.fav) + " ♥", "upd. " + c.updated, ...(c.gone ? [c.gone + " gone from Steam"] : [])]));
+    }
+    out.push(el("p", {cls: "empty", text: "Mods other players put together, most favourited first (Steam gives no subscriber count for a collection)."}), g);
+  } else out.push(el("p", {cls: "empty", text: "No collection with this theme in its title and at least 5 favourites."}));
+  if (runs.length) {
+    const g = el("div", {cls: "combos"});
+    for (const r of runs) {
+      const names = r.mods.map(i => byId.get(i)).filter(Boolean).map(m => m.title).join(" + ");
+      g.append(combo(r.mods, el("span", {cls: "t", text: names, title: names}), ["in " + r.saves + " save" + (r.saves > 1 ? "s" : "")]));
+    }
+    out.push(el("h3", {text: "Played together"}), el("p", {cls: "empty", text: "This theme's mods that your saves load together."}), g);
+  }
+  return out;
+}
+
 // ---- filters
 function pass(m) {
   if ($("#only17").checked && !m.v17) return false;
@@ -237,6 +313,7 @@ function render() {
     main.append(el("h2", {text: t.title}));
     if (t.idea) main.append(el("div", {cls: "idea"}, el("b", {text: "Scenario idea (a guess, not played): "}), document.createTextNode(t.idea)));
     if (core.length) main.append(el("h3", {text: "The core"}), grid(core, view));
+    main.append(...combos(view));
     const named = rest.filter(m => m.themes[view].where !== "description");
     const told = rest.filter(m => m.themes[view].where === "description");
     main.append(el("h3", {text: "On 1.7"}), grid(named.filter(m => m.v17), view));

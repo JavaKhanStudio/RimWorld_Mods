@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """r78: screenshot the catalogue page headless, to hand back what it looks like.
-  tools/r78/shot.py <out.png> [theme] [--select id,id] [--click]
+  tools/r78/shot.py <out.png> [theme] [--select id,id] [--click] [--pick]
 """
 import os, sys
 from playwright.sync_api import sync_playwright
@@ -20,6 +20,14 @@ with sync_playwright() as p:
         before = pg.locator("#count").text_content()
         pg.locator(".card").nth(1).click()
         print("tray:", before, "->", pg.locator("#count").text_content())
+    if "--pick" in sys.argv:           # r86: a collection's button selects all its mods, then unselects
+        btn = pg.locator(".combo button").first
+        want = len(btn.get_attribute("data-pick").split(","))
+        btn.click(); on = pg.locator("#count").text_content()
+        btn.click(); off = pg.locator("#count").text_content()
+        btn.click()
+        print("collection of", want, "->", on, "-> again:", off)
+        assert on.startswith(f"{want} selected") and off.startswith("0 selected")
     pg.screenshot(path=out, full_page=False)
     print("cards:", pg.locator(".card").count(), "errors:", errors or "none")
     b.close()
