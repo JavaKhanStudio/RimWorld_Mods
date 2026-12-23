@@ -5,6 +5,9 @@ and has played: swept from Steam once a week, read as one page (r78). Simon aske
 « veille techno » of mods, so "give me a run in a roman setting" starts from what is
 already known: open the page on *Rome and the classical world*, select, copy.
 
+It has its own board, **Mod catalogue** (`rimworld-modlists`, a sub board of rimworld), rooted in
+this folder: its tickets, the weekly sweep and the page on Labs are there.
+
 ```bash
 modlists/sweep.py             # this week's sweep, then the page (~170 Steam calls, ~10 min; free on a rerun this week)
 modlists/sweep.py --offline   # rebuild from this week's cache only
