@@ -1,0 +1,26 @@
+/* What the three takes share: the page's bones, before any colour. Lists in a side column on a
+   desk, sliding rows on a phone; one line of facts instead of a box around each. */
+html { scrollbar-color:var(--line) var(--bg); }
+input[type=checkbox] { appearance:none; width:1.05rem; height:1.05rem; margin:0; border:1.5px solid var(--dim); border-radius:var(--r-s); background:transparent; display:inline-grid; place-content:center; cursor:pointer; vertical-align:-.2rem; }
+input[type=checkbox]:checked { background:var(--sel); border-color:var(--sel); }
+input[type=checkbox]:checked::after { content:""; width:.3rem; height:.58rem; border:solid var(--on-sel); border-width:0 2px 2px 0; transform:translateY(-1px) rotate(45deg); }
+button, select, input { font:inherit; } button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline:2px solid var(--sel); outline-offset:2px; }
+.tools select, .tools input[type=search] { border-radius:var(--r); padding:.42rem .65rem; }
+.tools label { cursor:pointer; }
+.empty { font-style:normal; font-size:.85rem; }
+h3 { text-transform:none; letter-spacing:0; font-size:1rem; color:var(--ink); margin:1.6rem 0 .6rem; }
+#tray button { border-radius:var(--r); padding:.42rem .8rem; }
+.b { border:0; padding:0; font-size:.76rem; margin:0 .55rem 0 0; background:none; }
+.card { transition:border-color .12s, background .12s; }
+@media (min-width:721px) {
+  body { display:grid; grid-template-columns:16.5rem minmax(0,1fr); grid-template-areas:"head head" "nav tools" "nav main" "nav foot"; grid-template-rows:auto auto 1fr auto; padding-bottom:4.5rem; }
+  header { grid-area:head; } .tools { grid-area:tools; padding:.9rem 1.6rem .2rem; } main { grid-area:main; padding:0 1.6rem; } footer { grid-area:foot; padding:1.5rem 1.6rem; }
+  nav { grid-area:nav; display:block; position:sticky; top:0; align-self:start; height:calc(100vh - 3.6rem); overflow-y:auto; scrollbar-width:thin; border-bottom:0; border-right:1px solid var(--line); padding:.8rem .7rem 2rem; }
+  nav .rowof { flex-direction:column; align-items:stretch; gap:1px; margin-bottom:1rem; }
+  nav .group { font-size:.78rem; font-weight:600; padding:.1rem .65rem .3rem; }
+  nav button { display:flex; justify-content:space-between; align-items:baseline; gap:.5rem; text-align:left; border:0; background:none; border-radius:var(--r); padding:.34rem .65rem; font-size:.88rem; }
+  nav button:hover { background:var(--panel); } nav button.on { background:var(--panel); }
+  nav button small { font-variant-numeric:tabular-nums; }
+}
+@media (max-width:720px) { .tools { gap:.7rem 1rem; } .tools input[type=search] { width:100%; } }
+.card .t { padding-right:.7rem; }

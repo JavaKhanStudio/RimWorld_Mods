@@ -1,0 +1,18 @@
+/* COVERS: a shop window. The mod's own picture is the card; the rest is quiet. */
+:root { --bg:#14171a; --panel:#1f2429; --line:#2e353c; --ink:#edf0f2; --dim:#98a3ad; --ok:#7cc48f; --no:#e2976a; --mine:#7db7e8; --sel:#f0b84a; --on-sel:#1b1406; --r:7px; --r-s:4px; }
+body { font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif; }
+header { padding:1.1rem 1.6rem; } header h1 { font-size:1.35rem; font-weight:650; letter-spacing:-.01em; }
+h2 { font-size:1.7rem; font-weight:680; letter-spacing:-.02em; margin:1.1rem 0 .3rem; }
+.about { color:var(--dim); font-size:1rem; }
+.grid { grid-template-columns:repeat(auto-fill,minmax(15.5rem,1fr)); gap:1.1rem; }
+.card { flex-direction:column; gap:0; padding:0; border:0; border-radius:10px; overflow:hidden; }
+.card:hover { background:#272d33; }
+.card.chosen { box-shadow:0 0 0 2px var(--sel); }
+.card img { width:100%; height:auto; aspect-ratio:16/9; border-radius:0; }
+.body { padding:.7rem .85rem .85rem; } .card .t { font-size:1rem; line-height:1.25; margin-bottom:.25rem; }
+.card .ex { font-size:.84rem; margin-top:.4rem; } .card .why { font-size:.76rem; margin-top:.4rem; }
+.card input { right:.6rem; top:.6rem; width:1.5rem; height:1.5rem; background:rgba(12,14,16,.72); border-color:#fff; }
+.idea { border-left:0; border-radius:10px; padding:.8rem 1rem; }
+.combo { border:0; border-radius:10px; padding:.8rem 1rem; } .combo button { border-radius:6px; padding:.35rem .7rem; }
+#tray { background:#0e1012; border-top-color:var(--line); }
+@media (max-width:720px) { .grid { grid-template-columns:1fr 1fr; gap:.7rem; } .body { padding:.55rem .6rem .7rem; } .card .t { font-size:.9rem; } .card .ex, .card .why { display:none; } }

@@ -1,0 +1,18 @@
+/* IN GAME: RimWorld's own windows. Slate panels, a pale hairline, square corners, tan buttons. */
+:root { --bg:#0f1215; --panel:#15191d; --line:#4b5157; --ink:#ececec; --dim:#a4a8ab; --ok:#8fce7e; --no:#e58a5f; --mine:#8cc2e6; --sel:#e6c877; --on-sel:#1d1608; --r:0px; --r-s:0px; }
+body { font-family:Calibri,Carlito,Arial,sans-serif; font-size:15px; }
+header { padding:.9rem 1.6rem; background:#15191d; border-bottom-color:var(--line); } header h1 { font-size:1.45rem; font-weight:400; }
+h2 { font-size:1.75rem; font-weight:400; margin:1rem 0 .2rem; } h3 { font-size:1.15rem; font-weight:400; border-bottom:1px solid var(--line); padding-bottom:.3rem; }
+.about { color:var(--dim); }
+nav button.on { background:#2c3942; color:var(--ink); box-shadow:inset 0 0 0 1px #75858f; } nav button:hover { background:#20272d; }
+.grid { grid-template-columns:repeat(auto-fill,minmax(21rem,1fr)); gap:0; border:1px solid var(--line); background:var(--panel); padding:4px; }
+.card { background:none; border:0; border-radius:0; padding:.55rem .6rem; gap:.75rem; }
+.card:hover { background:#242b31; } .card.chosen { background:#2c3942; box-shadow:inset 0 0 0 1px #75858f; border:0; }
+.card img { width:84px; height:84px; border-radius:0; border:1px solid var(--line); }
+.card .t { font-size:1.08rem; font-weight:400; } .card .ex { font-size:.86rem; } .card .why { font-size:.8rem; } .b { font-size:.82rem; }
+.card input { right:.6rem; top:.65rem; }
+.idea { border:1px solid var(--line); } .combo { border:1px solid var(--line); border-radius:0; } .combo .t { font-weight:400; font-size:1.05rem; }
+#tray { background:#15191d; border-top-color:var(--line); }
+#tray button, .combo button { background:linear-gradient(#7a5f42,#62492f); border:1px solid #2a1f14; box-shadow:inset 0 1px 0 #9c8061; border-radius:0; color:#f4ede2; padding:.38rem .8rem; }
+#tray button:hover:enabled, .combo button:hover { background:linear-gradient(#8b6e4e,#725638); }
+@media (max-width:720px) { nav button { border-radius:0; } .grid { grid-template-columns:1fr; } }

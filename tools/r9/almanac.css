@@ -1,0 +1,16 @@
+/* ALMANAC: a printed trade catalogue, in daylight. Ruled entries, no boxes, rust ink for what is chosen. */
+:root { --bg:#f1f0ea; --panel:#e6e5dc; --line:#c9c8bc; --ink:#23261f; --dim:#5f6358; --ok:#2f6b3a; --no:#a3461c; --mine:#275d86; --sel:#a23a1d; --on-sel:#fff; --r:3px; --r-s:2px; }
+body { font-family:"Segoe UI",system-ui,sans-serif; }
+header { padding:1.2rem 1.6rem 1rem; border-bottom:3px double var(--ink); } header h1, h2, .card .t, .combo .t { font-family:"Rockwell","Roboto Slab","Bitstream Charter",Georgia,serif; }
+header h1 { font-size:1.7rem; font-weight:700; } h2 { font-size:2rem; font-weight:700; margin:1rem 0 .2rem; }
+.about { color:var(--dim); font-size:1rem; } h3 { border-bottom:1px solid var(--ink); padding-bottom:.3rem; }
+nav button.on { color:var(--sel); font-weight:650; background:none; box-shadow:inset 3px 0 0 var(--sel); border-radius:0; }
+.grid { grid-template-columns:repeat(auto-fill,minmax(20rem,1fr)); gap:0 1.8rem; }
+.card { background:none; border:0; border-bottom:1px solid var(--line); border-radius:0; padding:.9rem 0; gap:.9rem; }
+.card:hover .t a { color:var(--sel); } .card.chosen { background:#eadfd2; box-shadow:0 0 0 .4rem #eadfd2; border-color:var(--sel); }
+.card img { width:92px; height:92px; border-radius:2px; } .card .t { font-size:1.06rem; line-height:1.25; margin-bottom:.15rem; }
+.card .ex { font-size:.86rem; color:var(--ink); } .card .why { font-size:.78rem; } .card input { right:.1rem; top:1rem; }
+.idea { border:0; border-top:1px solid var(--sel); border-bottom:1px solid var(--sel); background:none; padding:.7rem 0; }
+.combo { background:none; border:1px solid var(--line); border-radius:3px; padding:.8rem 1rem; } .combo button { background:none; border-color:var(--ink); }
+#tray { background:#23261f; color:#f1f0ea; border-top:0; } #tray button { background:none; color:#f1f0ea; border-color:#7d8174; } #chosen { color:#c9c8bc; } #chosen span b { color:#f0a27f; } #msg { color:#a9d8a6; }
+@media (max-width:720px) { nav button { background:none; } nav button.on { box-shadow:none; border-color:var(--sel); } .grid { grid-template-columns:1fr; } }
