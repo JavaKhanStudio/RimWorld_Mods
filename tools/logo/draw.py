@@ -9,7 +9,7 @@ Usage: python draw.py <outdir>          (writes a.svg b.svg c.svg)
        python draw.py --chickenification <file> (rimworld-chickenification's mark, r35)
        python draw.py --thedoc <file> (rimworld-thedoc's mark, r70)
        python draw.py --miningworld <file> (rimworld-miningworld's mark, r83)
-       python draw.py --modlists <file> [a|b|c] (rimworld-modlists' mark, r88)"""
+       python draw.py --modlists <file> (rimworld-modlists' mark, r88)"""
 import math, sys, os
 
 HEAD = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
@@ -261,38 +261,21 @@ def mark_miningworld():
     metal = "".join(f'      <path d="{d}"/>\n' for d in shapes)
     return worn(HEAD.replace("  </defs>", defs + "  </defs>") + layers + body + "</svg>\n", metal, seed=43)
 
-def mark_modlists(take="a"):
+def mark_modlists():
     """r88, rimworld-modlists (the catalogue of other people's mods, and the list for a run):
-    the board's worn ring and, inside, a: a list, three balls and their lines;
-    b: a puzzle piece, one mod that must fit the others; c: an open book, the catalogue."""
-    circles, over = [], ""
-    if take == "a":
-        rows = (22.5, 32, 41.5)
-        shapes = [f"M27.5 {y - 2.6} H{x} a2.6 2.6 0 0 1 0 5.2 H27.5 Z"
-                  for y, x in zip(rows, (42, 45.5, 42))]
-        circles = [(x, y, 3.3) for y, x in zip(rows, (21, 18.7, 21))]
-    elif take == "b":
-        # Body 20 to 40 by 25 to 45; a tab above and to the right, a socket left and below.
-        shapes = ["M19 25 H26 C24.6 22 26 18 29.3 18 S34 22 32.6 25 H39.6 V31.7 "
-                  "C42.6 30.3 46.6 31.7 46.6 35 S42.6 39.7 39.6 38.3 V45 H32.6 "
-                  "C34 42 32.6 38.4 29.3 38.4 S24.6 42 26 45 H19 V38.3 "
-                  "C22 39.7 25.6 38.3 25.6 35 S22 30.3 19 31.7 Z"]
-    else:
-        shapes = ["M32 24 C28 20.5 22.5 20 17.3 21.3 V41.8 C22.5 40.5 28 41 32 44.5 Z",
-                  "M32 24 C36 20.5 41.5 20 46.7 21.3 V41.8 C41.5 40.5 36 41 32 44.5 Z"]
-        lines = "".join(f"M21 {y} C23.8 {y - 0.4} 26 {y + 0.2} 28.3 {y + 1.5} "
-                        f"M43 {y} C40.2 {y - 0.4} 38 {y + 0.2} 35.7 {y + 1.5} " for y in (26.5, 31.3, 36.1))
-        over = f'  <path d="{lines}" fill="none" stroke="#2a2a2a" stroke-width="1.9" stroke-linecap="round"/>\n'
-    pieces = "".join(f'    <path d="{d}" fill="FILL" SW/>\n' for d in shapes) + "".join(
-        f'    <circle cx="{x}" cy="{y}" r="{r}" fill="FILL" SW/>\n' for x, y, r in circles)
-    body = outlined(pieces).replace("url(#s)", "url(#list)")
+    the board's worn ring and, inside, a puzzle piece: one mod that must fit the others.
+    Simon kept it over a list and an open book (r88)."""
+    # A tab above and to the right, a socket left and below.
+    piece = ("M19 25 H26 C24.6 22 26 18 29.3 18 S34 22 32.6 25 H39.6 V31.7 "
+             "C42.6 30.3 46.6 31.7 46.6 35 S42.6 39.7 39.6 38.3 V45 H32.6 "
+             "C34 42 32.6 38.4 29.3 38.4 S24.6 42 26 45 H19 V38.3 "
+             "C22 39.7 25.6 38.3 25.6 35 S22 30.3 19 31.7 Z")
+    body = outlined(f'    <path d="{piece}" fill="FILL" SW/>\n').replace("url(#s)", "url(#list)")
     grad = ('    <linearGradient id="list" gradientUnits="userSpaceOnUse" x1="0" y1="16" x2="0" y2="50">\n'
             '      <stop offset="0" stop-color="#f4f4f4"/><stop offset="1" stop-color="#8c8c8c"/>\n'
             '    </linearGradient>\n')
-    metal = "".join(f'      <path d="{d}"/>\n' for d in shapes) + "".join(
-        f'      <circle cx="{x}" cy="{y}" r="{r}"/>\n' for x, y, r in circles)
-    svg = worn(HEAD.replace("  </defs>", grad + "  </defs>") + body + "</svg>\n", metal, seed=47)
-    return svg.replace("</svg>", over + "</svg>")
+    metal = f'      <path d="{piece}"/>\n'
+    return worn(HEAD.replace("  </defs>", grad + "  </defs>") + body + "</svg>\n", metal, seed=47)
 
 def mark_final():
     """r6, Simon's choice: fig. 5 (mark B), worn like the game's title."""
@@ -336,7 +319,7 @@ if __name__ == "__main__":
         sys.exit()
     if sys.argv[1] == "--modlists":
         with open(sys.argv[2], "w", newline="\n") as fh:
-            fh.write(mark_modlists(*sys.argv[3:4]))
+            fh.write(mark_modlists())
         sys.exit()
     if sys.argv[1] == "--twitchmod":
         with open(sys.argv[2], "w", newline="\n") as fh:
