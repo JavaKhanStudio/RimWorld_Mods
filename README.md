@@ -31,15 +31,16 @@ docs/pages.md         a mod's website and Steam page, both made from one file (t
 
 Each mod is its own repository beside this one (`GitHub/<Repo>/`, as X4's mods sit beside
 X4_Mods) with its own board; this repository holds RimLib only. This board is the forest. The mods
-players install are its fruits, each a main board of its own: Super chicken, and the Twitch mod,
-which has Chickenification and The Doc as its sub boards. The asset generator, a tool the mods
+players install are its fruits, each a main board of its own: Super chicken, Mining world, and the
+Twitch mod, which has Chickenification and The Doc as its sub boards. The asset generator, a tool the mods
 use, is this board's own sub board.
 
 1. **Super chicken** (new animal types): the first, once RimLib loads.
 2. **Twitch integration**: a fork of SirRandoo's
    [ToolkitUtils](https://github.com/SirRandoo/ToolkitUtils) (AGPL-3.0, needs hodlhodl's Twitch
    Toolkit) updated for Waylith. The fork keeps AGPL-3.0 and SirRandoo's name and copyright.
-3. **AI asset generator**, and more.
+3. **AI asset generator**.
+4. **Mining world**: a drill takes the colony down into the earth, one layer at a time, for gems.
 
 ## A mod that depends on RimLib
 
