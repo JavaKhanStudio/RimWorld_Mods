@@ -1,0 +1,131 @@
+# The themes the weekly sweep tags mods by (r78). One [themes.<key>] each.
+#
+#   title     what the page calls the section
+#   words     regular expressions, matched as WHOLE words (\b...\b), case blind. One in a
+#             mod's title or Steam tags names the theme.
+#   weak      words that mean something else too ("legion" is also a race and a Warhammer
+#             word): one in the title tags the mod only with a second word of the theme, in
+#             the title or the description.
+#             A description alone tags a mod with two different words (strong or weak), and
+#             only for a mod one of this theme's searches returned (a big mod's description
+#             names everything). Plurals fold: "legions" and "legion" are one word.
+#   search    the words given to Steam's workshop text search, one page (30 mods) each.
+#             Steam matches INSIDE words: "roman" returns Romance mods, "rome" returns
+#             chrome. The words above are what decides; a search only brings candidates.
+#   core      workshop ids a human picked as the heart of the theme (curated, not guessed)
+#   skip      workshop ids the words catch wrongly
+#   idea      a scenario to start from: written by us, a GUESS until a run is played
+#
+# Adding a theme is adding a table here; the next sweep fills it.
+
+[themes.roman]
+title = "Rome and the classical world"
+words = ['rom(e|an|ans)', 'classical', 'colosseum', 'spqr', 'centurions?', 'byzant\w*', 'hellenic',
+         'hoplites?', 'caesar', 'legionar(y|ies)']   # not "spartan": on the workshop it is Halo's
+weak = ['legions?', 'senat(e|or|ors)', 'gladiators?', 'greek']   # not empire: Royalty's Empire
+search = ["classical", "rome", "legion", "senate", "colosseum", "gladiator"]
+core = ["2787850474"]   # Vanilla Factions Expanded - Classical (About.xml read 2026-12-23)
+idea = "A small legion outpost (VFE Classical's faction as yours), Ideology memes for an imperial cult, a colosseum ritual for prisoners; a medieval research cap keeps guns out."
+
+[themes.medieval]
+title = "Medieval"
+words = ['medieval', 'knights?', 'castles?', 'feudal', 'crusade\w*', 'kingdoms?']
+search = ["medieval", "knight", "castle"]
+idea = "A lord's keep: one noble pawn, peasants who farm, walls before power; Royalty titles for the lord, no guns past crossbows."
+
+[themes.norse]
+title = "Vikings and the north"
+words = ['vikings?', 'norse', 'nordic', 'valhalla', 'odin', 'runes?', 'jarl']
+search = ["viking", "norse", "nordic"]
+idea = "A boreal coast, longhouses and raids for slaves; a warrior ideology that loves combat and hates the cold less."
+
+[themes.egypt]
+title = "Egypt and the ancient east"
+words = ['egypt\w*', 'pharaoh\w*', 'pyramids?', 'kemet\w*', 'mesopotamia\w*', 'babylon\w*', 'persia\w*', 'sumer\w*']
+search = ["egypt", "pharaoh", "pyramid"]
+idea = "A desert river: a god-king, slaves who raise a monument, a cult that worships the sun."
+
+[themes.eastasia]
+title = "Japan, China and the far east"
+words = ['japan\w*', 'samurai', 'ninjas?', 'shogun\w*', 'chinese', 'china', 'wuxia', 'cultivation', 'korean?', 'onis?', 'kitsune']
+search = ["samurai", "japan", "chinese", "cultivation"]
+idea = "A mountain monastery or a samurai clan; melee only, honour precepts, a cultivation mod for the fantasy of it."
+
+[themes.pirates]
+title = "Pirates and the sea"
+words = ['pirat\w*', 'ships?', 'sail(s|ing)?', 'naval', 'boats?', 'buccaneers?', 'corsairs?']
+search = ["pirate", "boat", "naval"]
+idea = "An island start, boats to raid the coast, a cannibal or a treasure-loving ideology."
+
+[themes.western]
+title = "Wild West"
+words = ['western', 'cowboys?', 'outlaws?', 'sheriff', 'saloon', 'revolvers?', 'frontier', 'wild west']
+search = ["western", "cowboy", "outlaw"]
+core = ["2052918119"]   # Vanilla Factions Expanded - Settlers (About.xml read 2026-12-23)
+idea = "A ranch on arid shrubland: horses, revolvers and lever guns only, outlaws as raiders."
+
+[themes.postapoc]
+title = "Post-apocalypse"
+words = ['post.?apocalyp\w*', 'fallout', 'wasteland\w*', 'nuclear', 'radiation', 'vault', 'mutants?', 'scavengers?']
+search = ["fallout", "wasteland", "apocalypse"]
+idea = "Ruins and toxic fallout: scavenge before you build, raiders of mutants, a vault as the base."
+
+[themes.horror]
+title = "Horror and zombies"
+words = ['zombies?', 'undead', 'horror', 'lovecraft\w*', 'cthulhu', 'eldritch', 'infect\w*', 'outbreak', 'necromanc\w*']
+search = ["zombie", "horror", "lovecraft"]
+idea = "Zombieland on a long night: the Anomaly expansion, a walled town, and the dead who keep coming."
+
+[themes.fantasy]
+title = "Fantasy and magic"
+words = ['magic\w*', 'fantasy', 'wizards?', 'mages?', 'spells?', 'elves', 'elf', 'elven', 'dwarf', 'dwarves', 'dwarven', 'orcs?', 'dragons?', 'lord of the rings', 'lotr']
+search = ["magic", "fantasy", "dragon", "elf", "dwarf"]
+idea = "A dwarven hold or an elven grove: a magic mod for classes, dragons as the late threat, no guns."
+
+[themes.warhammer]
+title = "Warhammer 40k"
+words = ['warhammer', '40k', 'imperium', 'astartes', 'space marines?', 'orks?', 'eldar', 'aeldari', 'tau', 'necrons?', 'tyranids?', 'mechanicus', 'chaos']
+search = ["warhammer", "40k", "imperium"]
+idea = "An Imperial outpost on a death world: one faction per Warhammer race, the Emperor as the ideology."
+
+[themes.starwars]
+title = "Star Wars"
+words = ['star wars', 'jedi', 'sith', 'lightsabers?', 'mandalorian\w*', 'clone troopers?', 'stormtroopers?']
+search = ["star wars", "jedi", "mandalorian"]
+idea = "A crashed rebel crew on an outer rim world, a Force-sensitive with a psycast tree."
+
+[themes.space]
+title = "Space and starships"
+words = ['spaceships?', 'starships?', 'space', 'orbit\w*', 'save our ship', 'sos2', 'gravship\w*', 'planets?', 'asteroids?']
+search = ["spaceship", "save our ship", "gravship", "orbital"]
+idea = "Build a ship, then live on it: Odyssey's gravship, and a run that moves from world to world."
+
+[themes.tribal]
+title = "Tribal and primitive"
+words = ['tribal', 'tribes?', 'primitive', 'neolithic', 'stone age', 'caveman', 'cavemen', 'shaman\w*', 'paleolithic']
+search = ["tribal", "primitive", "neolithic"]
+idea = "A naked brutality start, a tribe that never leaves neolithic tech, shamans and animal spirits."
+
+[themes.vampires]
+title = "Vampires and dark xenotypes"
+words = ['vampir\w*', 'werewol\w*', 'sanguophage\w*', 'gothic', 'dracula', 'bloodlust', 'lycan\w*']
+search = ["vampire", "werewolf", "gothic"]
+idea = "A sanguophage lord in a gothic castle, with a herd of prisoners to feed on."
+
+[themes.cult]
+title = "Cults and dark faith"
+words = ['cults?', 'cultists?', 'occult\w*', 'rituals?', 'heretic\w*', 'inquisit\w*', 'sacrifice\w*', 'demons?', 'satan\w*']
+search = ["cult", "ritual", "occult"]
+idea = "A cult that grows by conversion: Ideology rituals, sacrifices for favour, an inquisition hunting it."
+
+[themes.animals]
+title = "Animals, farms and zoos"
+words = ['animals?', 'dinosaurs?', 'zoo', 'ranch\w*', 'livestock', 'pets?', 'insects?', 'chickens?', 'horses?', 'farm\w*']
+search = ["animal", "dinosaur", "farm"]
+idea = "A ranch that sells what it breeds: Vanilla Animals, a dinosaur park for the brave."
+
+[themes.mechs]
+title = "Mechs and robots"
+words = ['mechs?', 'mechanoids?', 'robots?', 'androids?', 'mecha', 'gundam', 'synths?', 'cyborgs?']
+search = ["mech", "android", "robot"]
+idea = "A mechanitor alone with an army of machines (Biotech), androids as the only colonists."

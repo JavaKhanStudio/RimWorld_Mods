@@ -171,4 +171,12 @@ Waylith is RimWorld 1.7: say of every mod proposed whether it declares 1.7 (docs
 A tag or a combination we guessed is marked as guessed; one read in About.xml or seen in a
 save says so. A list is called working only once the game has loaded it.
 The game starts only by tools/run-game.sh (#build); its mod list is seeded from tools/gamedata/.
+THE CODE (r78), modlists/ at the repo root (README.md there): themes.toml (strong words, weak
+words that need a second one, Steam search words, curated core ids, a scenario idea; a new
+theme is a table), sweep.py (the weekly sweep, cache ~/.cache/rimworld-modlists/<week>/,
+--offline rebuilds free), page.py writes site/catalogue.js, the ONLY copy of the data, one mod
+a line (page.load() reads it), site/index.html is the static page. Never invent a workshop id
+for `core`: read its About.xml or the catalogue first (r78 guessed two, both wrong).
+tests/test_themes.py after any themes.toml change; tools/r78/shot.py <png> <theme> shows the page.
+Run-idea answers start from the theme's section of the catalogue, then search Steam for more.
 """

@@ -1,0 +1,281 @@
+<!doctype html>
+<!-- The mod catalogue's page (r78). Static: its data is catalogue.js beside it, written by
+     modlists/sweep.py. Steam's texts go in with textContent only, never as HTML. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RimWorld mod catalogue</title>
+<style>
+  :root { --bg:#1b1a17; --panel:#26241f; --line:#3a372f; --ink:#e9e4d8; --dim:#a39d8f;
+          --ok:#7fb069; --no:#d9824b; --mine:#6fa8dc; --sel:#e0c15a; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.4 system-ui, sans-serif; padding-bottom:7rem; }
+  header { padding:.8rem 1.2rem; border-bottom:1px solid var(--line); }
+  header h1 { font-size:1.25rem; margin:0 0 .2rem; }
+  header p { margin:0; color:var(--dim); font-size:.85rem; }
+  nav { display:flex; flex-wrap:wrap; gap:.35rem; padding:.6rem 1.2rem; border-bottom:1px solid var(--line); position:sticky; top:0; background:var(--bg); z-index:2; }
+  nav button { background:var(--panel); color:var(--ink); border:1px solid var(--line); border-radius:999px; padding:.25rem .7rem; cursor:pointer; font-size:.85rem; }
+  nav button.on { border-color:var(--sel); color:var(--sel); }
+  nav button small { color:var(--dim); margin-left:.25rem; }
+  nav .sep { width:1px; background:var(--line); margin:0 .2rem; }
+  .tools { display:flex; flex-wrap:wrap; gap:1rem; align-items:center; padding:.5rem 1.2rem; color:var(--dim); font-size:.85rem; }
+  .tools input[type=search] { background:var(--panel); color:var(--ink); border:1px solid var(--line); border-radius:4px; padding:.3rem .5rem; width:16rem; }
+  .tools select { background:var(--panel); color:var(--ink); border:1px solid var(--line); }
+  main { padding:0 1.2rem; }
+  h2 { font-size:1.15rem; margin:1rem 0 .3rem; }
+  h3 { font-size:.95rem; margin:1rem 0 .4rem; color:var(--dim); text-transform:uppercase; letter-spacing:.04em; }
+  .idea { background:var(--panel); border-left:3px solid var(--sel); padding:.5rem .8rem; margin:.4rem 0; max-width:60rem; }
+  .idea b { color:var(--sel); font-weight:600; }
+  .more a { color:var(--mine); margin-right:.7rem; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(19rem, 1fr)); gap:.6rem; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:6px; display:flex; gap:.6rem; padding:.5rem; cursor:pointer; position:relative; }
+  .card.chosen { border-color:var(--sel); box-shadow:0 0 0 1px var(--sel) inset; }
+  .card img { width:72px; height:72px; object-fit:cover; border-radius:4px; flex:none; background:#000; }
+  .card .t { font-weight:600; display:block; overflow:hidden; text-overflow:ellipsis; }
+  .card .t a { color:var(--ink); text-decoration:none; }
+  .card .t a:hover { text-decoration:underline; }
+  .card .ex { color:var(--dim); font-size:.78rem; margin-top:.15rem; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .card .why { color:var(--dim); font-size:.72rem; margin-top:.15rem; }
+  .card input { position:absolute; right:.4rem; top:.4rem; accent-color:var(--sel); }
+  .body { min-width:0; flex:1; padding-right:1rem; }
+  .b { display:inline-block; font-size:.7rem; padding:0 .35rem; border-radius:3px; margin:.15rem .2rem 0 0; border:1px solid var(--line); color:var(--dim); }
+  .b.ok { color:var(--ok); border-color:var(--ok); } .b.no { color:var(--no); border-color:var(--no); }
+  .b.mine { color:var(--mine); border-color:var(--mine); }
+  .empty { color:var(--dim); font-style:italic; }
+  details > summary { cursor:pointer; color:var(--dim); margin:.8rem 0 .4rem; }
+  #tray { position:fixed; left:0; right:0; bottom:0; background:#121110; border-top:1px solid var(--sel); padding:.5rem 1.2rem; z-index:3; }
+  #tray .row { display:flex; gap:.5rem; align-items:center; flex-wrap:wrap; }
+  #tray button { background:var(--panel); color:var(--ink); border:1px solid var(--line); border-radius:4px; padding:.25rem .6rem; cursor:pointer; }
+  #tray button:disabled { opacity:.4; cursor:default; }
+  #chosen { color:var(--dim); font-size:.8rem; max-height:2.6em; overflow:auto; margin-top:.25rem; }
+  #chosen span { margin-right:.6rem; white-space:nowrap; }
+  #chosen span b { color:var(--no); cursor:pointer; margin-left:.15rem; }
+  #msg { color:var(--ok); font-size:.85rem; }
+  footer { color:var(--dim); font-size:.78rem; padding:1.5rem 1.2rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>RimWorld mod catalogue</h1>
+  <p id="made"></p>
+</header>
+<nav id="nav"></nav>
+<div class="tools">
+  <input type="search" id="q" placeholder="Filter by title or text">
+  <label><input type="checkbox" id="only17"> 1.7 only</label>
+  <label><input type="checkbox" id="onlyInst"> installed only</label>
+  <label><input type="checkbox" id="noTr" checked> hide translations</label>
+  <label>sort <select id="sort">
+    <option value="subs">subscribers</option><option value="fav">favourites</option>
+    <option value="updated">last update</option><option value="title">title</option>
+  </select></label>
+</div>
+<main id="main"></main>
+<footer>
+  Waylith is RimWorld 1.7: “1.7” means the mod says so (its About.xml when it is installed, else its Steam tag).
+  It is not a test: a list works only once the game has loaded it (tools/run-game.sh).
+  A theme marked <i>guessed</i> was read from a word; <i>curated</i> was picked by a person.
+  Data: Steam's public workshop pages and API, Simon's installed About.xml files and the mod ids of his saves.
+</footer>
+<div id="tray">
+  <div class="row">
+    <strong id="count">0 selected</strong>
+    <button id="cIds">Copy workshop ids</button>
+    <button id="cList">Copy as a list</button>
+    <button id="cPkg">Copy packageIds</button>
+    <button id="cLink">Copy a link to this selection</button>
+    <button id="clear">Clear</button>
+    <span id="msg"></span>
+  </div>
+  <div id="chosen"></div>
+</div>
+<script src="catalogue.js"></script>
+<script>
+"use strict";
+const CAT = window.CATALOGUE;
+// The data file leaves out a field at its default, and the previews' common prefix (page.py).
+CAT.mods = CAT.mods.map(m => {
+  const full = Object.assign(JSON.parse(JSON.stringify(CAT.defaults)), m);
+  if (full.preview && !full.preview.startsWith("http")) full.preview = CAT.img + full.preview;
+  return full;
+});
+const byId = new Map(CAT.mods.map(m => [m.id, m]));
+const $ = s => document.querySelector(s);
+const el = (tag, attrs, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === "text") e.textContent = v; else if (k === "cls") e.className = v; else e.setAttribute(k, v);
+  }
+  for (const k of kids) if (k) e.append(k);
+  return e;
+};
+const steamUrl = id => "https://steamcommunity.com/sharedfiles/filedetails/?id=" + id;
+const fmt = n => n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e3 ? Math.round(n / 1e3) + "k" : String(n);
+
+// ---- selection: kept in localStorage, shared by #sel=id,id
+const KEY = "rimworld-modlists.selection";
+let sel = new Set(JSON.parse(localStorage.getItem(KEY) || "[]"));
+const fromHash = new URLSearchParams(location.hash.slice(1));
+if (fromHash.get("sel")) sel = new Set(fromHash.get("sel").split(",").filter(i => byId.has(i)));
+let view = fromHash.get("theme") || "roman";
+if (!(view in CAT.themes) && !["top", "trend", "mine"].includes(view)) view = "top";
+
+function save() {
+  localStorage.setItem(KEY, JSON.stringify([...sel]));
+  const chosen = [...sel].map(i => byId.get(i)).filter(Boolean);
+  $("#count").textContent = chosen.length + " selected" +
+    (chosen.some(m => !m.v17) ? " (" + chosen.filter(m => !m.v17).length + " not on 1.7)" : "");
+  for (const b of ["#cIds", "#cList", "#cPkg", "#cLink", "#clear"]) $(b).disabled = !chosen.length;
+  const box = $("#chosen"); box.replaceChildren();
+  for (const m of chosen) {
+    const x = el("b", {text: "×", title: "remove"});
+    x.onclick = () => toggle(m.id);
+    box.append(el("span", {}, document.createTextNode(m.title), x));
+  }
+  document.querySelectorAll(".card").forEach(c => {
+    c.classList.toggle("chosen", sel.has(c.dataset.id));
+    c.querySelector("input").checked = sel.has(c.dataset.id);
+  });
+}
+function toggle(id) { sel.has(id) ? sel.delete(id) : sel.add(id); save(); }
+function copy(text, what) {
+  navigator.clipboard.writeText(text).then(() => say("Copied " + what), () => {
+    window.prompt("Copy " + what, text);
+  });
+}
+function say(t) { $("#msg").textContent = t; setTimeout(() => $("#msg").textContent = "", 2500); }
+const chosen = () => [...sel].map(i => byId.get(i)).filter(Boolean);
+$("#cIds").onclick = () => copy(chosen().map(m => m.id).join("\n"), "the workshop ids");
+$("#cList").onclick = () => copy(chosen().map(m =>
+  `- ${m.title} (${m.id}) ${m.v17 ? "1.7" : "NOT 1.7"}${m.installed ? ", installed" : ""} ${steamUrl(m.id)}`).join("\n"), "the list");
+$("#cPkg").onclick = () => {
+  const have = chosen().filter(m => m.packageId), miss = chosen().length - have.length;
+  copy(have.map(m => `<li>${m.packageId}</li>`).join("\n"), "the packageIds" + (miss ? ` (${miss} not installed: no packageId known)` : ""));
+};
+$("#cLink").onclick = () => {
+  const u = new URL(location.href); u.hash = "theme=" + view + "&sel=" + [...sel].join(",");
+  copy(u.href, "the link");
+};
+$("#clear").onclick = () => { sel.clear(); save(); };
+
+// ---- one card
+function card(m, theme) {
+  const box = el("input", {type: "checkbox", title: "select"});
+  const img = m.preview ? el("img", {loading: "lazy", alt: "", src: m.preview + "?imw=144&imh=144&ima=fit&impolicy=Letterbox"}) : el("img", {alt: ""});
+  const badges = el("div");
+  const b = (text, cls, title) => badges.append(el("span", {cls: "b " + (cls || ""), text, title: title || ""}));
+  b(m.v17 ? "1.7" : "not 1.7", m.v17 ? "ok" : "no", m.v17 ? "declared in its " + m.v17_from : "versions: " + (m.versions.join(", ") || "none declared"));
+  if (m.installed) b("installed", "mine");
+  if (m.saves) b("in " + m.saves + " save" + (m.saves > 1 ? "s" : ""), "mine", "loaded by that many of Simon's saves");
+  if (m.top) b("#" + m.top, "", "rank among the most subscribed");
+  if (m.trend) b("trending", "", "in Steam's 90-day trend");
+  b(fmt(m.subs) + " subs · " + fmt(m.fav) + " ♥");
+  if (m.updated) b("upd. " + m.updated);
+  const why = [];
+  const t = theme && m.themes[theme];
+  if (t) why.push(t.how === "curated" ? "curated for this theme" : `guessed: “${t.word}” in its ${t.where}`);
+  const others = Object.keys(m.themes).filter(k => k !== theme).map(k => CAT.themes[k].title);
+  if (others.length) why.push("also: " + others.join(", "));
+  const dlc = m.needs.filter(n => n.dlc).map(n => n.name), mods = m.needs.filter(n => !n.dlc);
+  if (dlc.length) why.push("DLC: " + dlc.join(", "));
+  if (mods.length) why.push("needs: " + mods.map(n => n.name + (n.installed ? "" : " (not installed)")).join(", "));
+  const c = el("div", {cls: "card"},
+    img,
+    el("div", {cls: "body"},
+      el("span", {cls: "t"}, el("a", {href: steamUrl(m.id), target: "_blank", rel: "noopener", text: m.title, title: m.title})),
+      badges,
+      el("div", {cls: "ex", text: m.excerpt}),
+      why.length ? el("div", {cls: "why", text: why.join(" · ")}) : null),
+    box);
+  c.dataset.id = m.id;
+  c.onclick = e => { if (e.target.tagName !== "A") { e.preventDefault(); toggle(m.id); } };
+  return c;
+}
+
+// ---- filters
+function pass(m) {
+  if ($("#only17").checked && !m.v17) return false;
+  if ($("#onlyInst").checked && !m.installed) return false;
+  if ($("#noTr").checked && m.translation) return false;
+  const q = $("#q").value.trim().toLowerCase();
+  return !q || (m.title + " " + m.excerpt).toLowerCase().includes(q);
+}
+function sorted(list) {
+  const k = $("#sort").value;
+  return [...list].sort((a, b) => k === "title" ? a.title.localeCompare(b.title)
+    : k === "updated" ? b.updated.localeCompare(a.updated) : b[k] - a[k]);
+}
+function grid(list, theme) {
+  const shown = sorted(list.filter(pass));
+  if (!shown.length) return el("p", {cls: "empty", text: "Nothing here with these filters."});
+  const g = el("div", {cls: "grid"});
+  for (const m of shown) g.append(card(m, theme));
+  return g;
+}
+
+// ---- the sections
+function render() {
+  const main = $("#main"); main.replaceChildren();
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.view === view));
+  if (view === "top") {
+    main.append(el("h2", {text: "The most subscribed"}),
+      el("p", {cls: "empty", text: "Steam's " + CAT.counts.top + " most subscribed RimWorld mods, by total subscribers."}),
+      grid(CAT.mods.filter(m => m.top)));
+  } else if (view === "trend") {
+    main.append(el("h2", {text: "Trending"}), el("p", {cls: "empty", text: "Steam's trend over the last 90 days."}),
+      grid(CAT.mods.filter(m => m.trend)));
+  } else if (view === "mine") {
+    main.append(el("h2", {text: "What you play"}),
+      el("p", {cls: "empty", text: "Installed mods, those your saves load first."}));
+    const g = CAT.mods.filter(m => m.installed && pass(m)).sort((a, b) => b.saves - a.saves || b.subs - a.subs);
+    const box = el("div", {cls: "grid"}); for (const m of g) box.append(card(m)); main.append(box);
+  } else {
+    const t = CAT.themes[view], all = CAT.mods.filter(m => m.themes[view]);
+    const core = all.filter(m => m.themes[view].how === "curated");
+    const rest = all.filter(m => m.themes[view].how !== "curated");
+    main.append(el("h2", {text: t.title}));
+    if (t.idea) main.append(el("div", {cls: "idea"}, el("b", {text: "Scenario idea (a guess, not played): "}), document.createTextNode(t.idea)));
+    if (core.length) main.append(el("h3", {text: "The core"}), grid(core, view));
+    const named = rest.filter(m => m.themes[view].where !== "description");
+    const told = rest.filter(m => m.themes[view].where === "description");
+    main.append(el("h3", {text: "On 1.7"}), grid(named.filter(m => m.v17), view));
+    const old = named.filter(m => !m.v17);
+    if (old.length) {
+      const d = el("details", {}, el("summary", {text: `Not on 1.7 (${old.length}): would need a test or a port`}), grid(old, view));
+      main.append(d);
+    }
+    if (told.length) main.append(el("details", {},
+      el("summary", {text: `Only its description says so (${told.length}): a weaker guess, check the page`}), grid(told, view)));
+    const more = el("p", {cls: "more"}, document.createTextNode("Look for more on Steam: "));
+    for (const w of t.search) {
+      const u = "https://steamcommunity.com/workshop/browse/?appid=294100&section=readytouseitems&browsesort=textsearch&requiredtags[]=1.7&searchtext=" + encodeURIComponent(w);
+      more.append(el("a", {href: u, target: "_blank", rel: "noopener", text: w}));
+    }
+    main.append(el("h3", {text: "Where to look for more"}), more,
+      el("p", {cls: "empty", text: "Steam matches inside words (\u201croman\u201d finds Romance mods): the words above are the ones that work."}));
+  }
+  save();
+}
+
+function nav() {
+  const n = $("#nav");
+  const btn = (key, label, count) => {
+    const b = el("button", {"data-view": key}, document.createTextNode(label), el("small", {text: count}));
+    b.onclick = () => { view = key; history.replaceState(null, "", "#theme=" + key); render(); };
+    n.append(b);
+  };
+  btn("top", "Most subscribed", CAT.mods.filter(m => m.top).length);
+  btn("trend", "Trending", CAT.mods.filter(m => m.trend).length);
+  btn("mine", "What you play", CAT.mods.filter(m => m.installed).length);
+  n.append(el("span", {cls: "sep"}));
+  for (const [k, t] of Object.entries(CAT.themes)) btn(k, t.title, CAT.mods.filter(m => m.themes[k] && !m.translation).length);
+}
+
+$("#made").textContent = `Swept ${CAT.made} (week ${CAT.week}): ${CAT.counts.mods} mods, ` +
+  `${CAT.counts.installed} installed (${CAT.counts.installed_17} declare 1.7), ${CAT.counts.saves} saves read. Click a card to select it.`;
+for (const s of ["#q", "#only17", "#onlyInst", "#noTr", "#sort"]) $(s).addEventListener("input", render);
+nav(); render();
+</script>
+</body>
+</html>
