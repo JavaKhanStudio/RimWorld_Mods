@@ -117,3 +117,27 @@ The lexicon: atelier term (see /write-lexicon); define a word from the code that
 Routing, tag vocabulary and routing eval are #coordinator, not here.
 Commit .atelier/packs.toml with the ticket; nothing else in the repo changes for meta work.
 """
+
+[tags.saves]
+label = 'Old saves'
+description = "Reading Simon's RimWorld save files (.rws) outside the game: runs, episodes, pawns, tales, deaths, and what is built from them"
+context = """
+Simon's saves: /mnt/c/Users/Simon/AppData/LocalLow/Ludeon Studios/RimWorld by Ludeon Studios/Saves
+345 .rws, 11 GB, 2020 to today, RimWorld 1.1 to 1.7, his only copies: READ ONLY, as is ../TwitchToolkit/.
+Results hold viewers' Twitch names: they go in the private repo ../RimWorld_Runs only, one folder a
+run (Simon, r48; a website is meant to come from it). This repo gets the scripts, never the names.
+tools/r48/: index_saves.py reads every save into ~/r48-out/saves/*.json (12 min: only when a save
+must be read again), runs.py groups them into runs, chronicle.py writes RimWorld_Runs (seconds).
+A save is plain XML, streamed outside the game with no mod list. A grep of the folder times out.
+Where things are, under savegame/:
+  meta/gameVersion, meta/modIds; game/scenario/playerFaction/factionDef = the player's faction, often modded
+  game/world/info (name, seedString, persistentRandomValue) + tickManager/gameStartAbsTick = the run
+  game/tickManager/ticksGame counts from the colony's start; a tale's date from the calendar's:
+  subtract gameStartAbsTick (r59)
+  game/taleManager/tales, playLog, battleLog, history: old entries are dropped, so compare saves
+  game/maps/li/things/thing and game/world/worldPawns/pawns{Alive,Mothballed,Dead} = the pawns
+  game/components/li Class="TwitchToolkit...": there does not prove the run was streamed
+Traps: a file name is not a run. A run is a tree (reloads, side saves): runs.py lines() finds each
+save's parent (r57). A pawn with no faction is not a colonist (r62).
+Done = checked on all runs, old and new runs.json compared, not on the ticket's example alone.
+"""
