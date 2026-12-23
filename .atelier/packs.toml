@@ -150,6 +150,9 @@ label = "Mod lists"
 description = "Knowing the RimWorld mods other people made: what exists, what is popular, what goes together, our own tags on them, and the mod list proposed for a run Simon describes (r78). Not making or porting a mod, not reading a save's story (#saves)"
 context = """
 The catalogue of other people's mods, and the run ideas drawn from it. Born with r78.
+What Simon reads is a mini website (HTML), one section per theme, where he sees the mods quickly and
+selects them; never a .md file or a chat answer alone (Simon, r78, said twice there; r82).
+It is refreshed by a weekly maintenance of its own: top 300 subscribed + trending, tagged by theme (r78).
 Installed: /mnt/e/steam/steamapps/workshop/content/294100/<id>/About/About.xml (366 on 2026-12-23,
 224 declaring 1.7): name, packageId, supportedVersions, modDependencies, loadAfter,
 incompatibleWith. READ ONLY, like all of Simon's Steam folder. Never subscribe for him.
