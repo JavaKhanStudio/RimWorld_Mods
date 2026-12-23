@@ -30,8 +30,10 @@ docs/pages.md         a mod's website and Steam page, both made from one file (t
 ## Sub projects
 
 Each mod is its own repository beside this one (`GitHub/<Repo>/`, as X4's mods sit beside
-X4_Mods) with its own board; this repository holds RimLib only. This board is the forest: the
-Twitch mod's board is its fruit, and has Chickenification and The Doc as its sub boards.
+X4_Mods) with its own board; this repository holds RimLib only. This board is the forest. The mods
+players install are its fruits, each a main board of its own: Super chicken, and the Twitch mod,
+which has Chickenification and The Doc as its sub boards. The asset generator, a tool the mods
+use, is this board's own sub board.
 
 1. **Super chicken** (new animal types): the first, once RimLib loads.
 2. **Twitch integration**: a fork of SirRandoo's
