@@ -50,9 +50,10 @@ HIGHLIGHTS = {"KilledColonist", "Marriage", "GaveBirth", "Recruited", "ExecutedP
               "CaravanAssaultSuccessful", "ShipPartCrash", "Infestation", "ManhunterPack", "Raid", "KilledColonyAnimal"}
 
 
-def highlight(t):
+def highlight(t, start):
+    """start = the save's gameStartAbsTick: a tale is dated in absolute ticks, a save in ticksGame (r59)."""
     who = lambda k: (lambda n: n and (n.get("nick") or n.get("single") or n.get("first")))((t.get(k) or {}).get("name"))
-    return {"def": t["def"], "day": round(int(t.get("date") or 0) / 60000, 1),
+    return {"def": t["def"], "day": round((int(t.get("date") or 0) - start) / 60000, 1),
             "a": who("pawnData") or who("firstPawnData"), "b": who("secondPawnData"),
             "what": t.get("defData/def") or t.get("thingData/thingDef") or t.get("thingData/title")}
 
@@ -190,7 +191,7 @@ def main(src, dest):
                 "reloadedFrom": par["file"] if par and last and par is not last else None,
                 "colonists": len([p for p in cur.values() if not p["dead"]]), **step(prev, cur),
                 "newTales": Counter(t["def"] for t in new_tales).most_common(),
-                "highlights": [highlight(t) for t in new_tales if t["def"] in HIGHLIGHTS],
+                "highlights": [highlight(t, int(s.get("gameStartAbsTick") or 0)) for t in new_tales if t["def"] in HIGHLIGHTS],
                 "bought": [p[2] for p in sorted(purchases_of(s), key=lambda p: p[1]) if since < p[1] <= s["ticksGame"]]})
             for pid, p in cur.items():
                 note_person(everyone if on_main else left_behind, s, pid, p, prev.get(pid))
