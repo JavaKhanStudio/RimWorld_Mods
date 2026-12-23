@@ -9,7 +9,8 @@ README.md lists every run. The output holds viewers' Twitch names: it goes only 
 private repo (Simon's answer on r48), never to RimWorld_Mods.
 
 A stream day is the saves of one evening: a save made before 06:00 counts for the day
-before. Twitch Toolkit's day logs (Logs/<M>_<D>_log.txt) add the named purchases.
+before. Inside it, a new part starts where Simon reloaded an older save, and where the game
+leaves or rejoins the main line (runs.py), so no part mixes two branches (r57). Twitch Toolkit's day logs (Logs/<M>_<D>_log.txt) add the named purchases.
 """
 import json, os, re, sys
 from collections import Counter, defaultdict
@@ -57,6 +58,50 @@ def lst(names, n=12):
     return ", ".join(names[:n]) + (f" and {len(names) - n} more" if len(names) > n else "")
 
 
+def parts(eps):
+    """A stream day's saves, cut where the line they are on changes."""
+    out = []
+    for e in eps:
+        if not out or e["reloadedFrom"] or e["mainLine"] != out[-1][-1]["mainLine"]:
+            out.append([])
+        out[-1].append(e)
+    return out
+
+
+def tell(eps, first):
+    """The lines of one part of a stream day."""
+    L = []
+    if eps[0]["reloadedFrom"]:
+        L.append(f"- **Reloaded from {eps[0]['reloadedFrom']}**: {eps[0]['file']} goes on from there, not from the save made before it.")
+    if not eps[0]["mainLine"]:
+        L.append(f"- Left behind: the colony's last save does not come from {lst([e['file'] for e in eps])}. What follows is on a line Simon did not play on.")
+    joined = [n for e in eps for n in e["joined"]]
+    if joined:
+        L.append(f"- {'Started with' if first else 'Joined'}: {lst(joined)}")
+    for key, label in (("died", "Died"), ("resurrected", "Back from death"), ("gone", "Left or lost (no body in the save)")):
+        names = [n for e in eps for n in e[key]]
+        if names:
+            L.append(f"- {label}: {lst(names)}")
+    kills = Counter()
+    for e in eps:
+        kills.update(e.get("kills", {}))
+    if kills:
+        L.append(f"- Kills: {sum(kills.values())}, most by {', '.join(f'{n} {k}' for n, k in kills.most_common(3))}")
+    looks = sorted({n for e in eps for n in e["lookChanged"]})
+    if looks:
+        L.append(f"- New look or gear: {lst(looks, 8)}")
+    hl = [h for e in eps for h in e.get("highlights", [])]
+    for h in hl[:15]:
+        text = LABEL.get(h["def"], "{a}: " + h["def"]).format(a=h["a"] or "someone", b=h["b"] or "someone", w=h["what"] or "?")
+        L.append(f"- Game day {h['day']}: {text.replace(', someone,', '').replace(' someone, a major threat', ' a major threat')}")
+    if len(hl) > 15:
+        L.append(f"- and {len(hl) - 15} more events (run.json)")
+    bought = Counter(b for e in eps for b in e.get("bought", []))
+    if bought:
+        L.append(f"- Store: {sum(bought.values())} purchases seen: {', '.join(f'{b} x{n}' for b, n in bought.most_common(6))}")
+    return L
+
+
 def chronicle(r, logs):
     title = r["colony"] or f"(unnamed colony on {r['world']['name']})"
     L = [f"# {title}", "",
@@ -65,41 +110,24 @@ def chronicle(r, logs):
          f"Saved {r['mtimes'][0][:10]} to {r['mtimes'][1][:10]}: {r['files']} saves, {r['days']} game days, "
          f"{r['realHours']} hours played. {r['colonistsEver']} colonists, {r['deaths']} deaths seen between saves, "
          f"{r['deadAtEnd']} dead at the last save, {r['resurrections']} back from death. "
-         f"{r['storePurchasesSeen']} store purchases seen.", ""]
+         f"{r['storePurchasesSeen']} store purchases seen."
+         + (f" Reloaded {r['reloads']} time(s): the colonists and deaths counted here are those of the line that reached the last game day."
+            if r["reloads"] else ""), ""]
     days = defaultdict(list)
     for e in r["episodes"]:
         days[stream_day(e["mtime"])].append(e)
     L += ["## Stream days", ""]
     for i, (d, eps) in enumerate(sorted(days.items()), 1):
         L += [f"### Day {i}: {d}", "",
-              f"Game day {eps[0]['day']} to {eps[-1]['day']}, {len(eps)} save(s): {', '.join(e['file'] for e in eps)}. "
+              f"Game day {min(e['day'] for e in eps)} to {max(e['day'] for e in eps)}, {len(eps)} save(s): {', '.join(e['file'] for e in eps)}. "
               f"{eps[-1]['colonists']} colonists alive at the end.", ""]
-        joined = [n for e in eps for n in e["joined"]]
-        if i == 1 and joined:
-            L.append(f"- Started with: {lst(joined)}")
-        elif joined:
-            L.append(f"- Joined: {lst(joined)}")
-        for key, label in (("died", "Died"), ("resurrected", "Back from death"), ("gone", "Left or lost (no body in the save)")):
-            names = [n for e in eps for n in e[key]]
-            if names:
-                L.append(f"- {label}: {lst(names)}")
-        kills = Counter()
-        for e in eps:
-            kills.update(e.get("kills", {}))
-        if kills:
-            L.append(f"- Kills: {sum(kills.values())}, most by {', '.join(f'{n} {k}' for n, k in kills.most_common(3))}")
-        looks = sorted({n for e in eps for n in e["lookChanged"]})
-        if looks:
-            L.append(f"- New look or gear: {lst(looks, 8)}")
-        hl = [h for e in eps for h in e.get("highlights", [])]
-        for h in hl[:15]:
-            text = LABEL.get(h["def"], "{a}: " + h["def"]).format(a=h["a"] or "someone", b=h["b"] or "someone", w=h["what"] or "?")
-            L.append(f"- Game day {h['day']}: {text.replace(', someone,', '').replace(' someone, a major threat', ' a major threat')}")
-        if len(hl) > 15:
-            L.append(f"- and {len(hl) - 15} more events (run.json)")
-        bought = Counter(b for e in eps for b in e.get("bought", []))
-        if bought:
-            L.append(f"- Store: {sum(bought.values())} purchases seen: {', '.join(f'{b} x{n}' for b, n in bought.most_common(6))}")
+        cut = parts(eps)
+        for n, part in enumerate(cut):
+            if len(cut) > 1:
+                L += ([""] if n else []) + [f"Game day {part[0]['day']} to {part[-1]['day']} ({', '.join(e['file'] for e in part)}):", ""]
+            L += tell(part, i == 1 and n == 0)
+        if len(cut) > 1 and d in logs:
+            L += ["", "The whole day:", ""]
         if d in logs:
             L.append(f"- Twitch Toolkit's log of the day names {len(logs[d])} purchases:")
             L += [f"  - {p}" for p in logs[d][:40]]
@@ -111,10 +139,13 @@ def chronicle(r, logs):
     for e in sorted(r["people"].values(), key=lambda e: -e.get("kills", 0)):
         L.append(f"| {e['name']} | {e.get('gender') or ''} | {e['first']} | {e['last']} | {'yes' if e.get('dead') else ''} | "
                  f"{e['deaths'] or ''} | {e['resurrections'] or ''} | {e.get('kills', 0)} | {len(e['looks'])} | {', '.join(e.get('traits', []))} |")
+    if r["leftBehind"]:
+        L += ["", f"Only on a line left behind by a reload: {lst([e['name'] for e in r['leftBehind'].values()], 40)}."]
     L += ["", "## What the game remembered (tales)", "", ", ".join(f"{d} {n}" for d, n in r["tales"][:40]), "",
           "## Limits", "",
           "- A death between two saves that left no body shows as 'left or lost'.",
-          "- Rollbacks and side saves are merged by game time.",
+          "- 'Reloaded from' names the nearest save that is left; the reload may have been of an autosave made after it. "
+          "A reload shows only if saves of both lines are left.",
           "- The store keeps its last 50 purchases per save, and says 'item', not which; the day logs, where they exist, name it.",
           "- Looks are game item names; run.json has each colonist's look at each save where it changed.", ""]
     return "\n".join(L)
