@@ -7,7 +7,7 @@ Usage: python draw.py <outdir>          (writes a.svg b.svg c.svg)
        python draw.py --superchicken <file> (rimworld-superchicken's mark, r18)
        python draw.py --twitchmod <file> (rimworld-twitchmod's mark, r20)
        python draw.py --chickenification <file> (rimworld-chickenification's mark, r35)
-       python draw.py --thedoc <file> (rimworld-thedoc's mark, r70)"""
+       python draw.py --thedoc <file> [take] (rimworld-thedoc's mark, r70; [take] b or c, r75)"""
 import math, sys, os
 
 HEAD = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
@@ -210,10 +210,11 @@ def mark_chickenification():
     head += '  <circle cx="32.6" cy="30.3" r="1" fill="#d8d4cc"/>\n'
     return svg.replace("</svg>", head + "</svg>")
 
-def mark_thedoc():
+def mark_thedoc(take="a"):
     """r70, rimworld-thedoc (a viewer asks for a surgery): the twitchmod chat bubble,
     a scalpel over a stitched cut where its dots were. The trade, not the man: his look
-    was not decided yet. No medical cross: that emblem is protected."""
+    was not decided yet. No medical cross: that emblem is protected.
+    r75's takes, one bolder shape each: "b" the scalpel alone, "c" the stitched cut alone."""
     bubble = ("M21 21 H43 a3.5 3.5 0 0 1 3.5 3.5 V35.5 a3.5 3.5 0 0 1 -3.5 3.5 H30.5 "
               "L23.5 46 L24.5 39 H21 a3.5 3.5 0 0 1 -3.5 -3.5 V24.5 a3.5 3.5 0 0 1 3.5 -3.5 Z")
     body = outlined(f'    <path d="{bubble}" fill="FILL" SW/>\n').replace("url(#s)", "url(#chat)")
@@ -232,6 +233,20 @@ def mark_thedoc():
     cut = '  <path d="M26 35.7 H43.4" stroke="#000" stroke-width="1.3" stroke-linecap="round"/>\n'
     cut += ('  <path d="' + " ".join(f"M{x} 33.7 V37.7" for x in (29, 32.8, 36.6, 40.4))
             + '" stroke="#000" stroke-width="1.5" stroke-linecap="round"/>\n')
+    if take == "b":
+        # A long pointed blade on a narrow neck: a short wide white tip straight on
+        # the handle is what read as a paintbrush, a deep belly as a kitchen knife.
+        cut, tool = "", (
+            '  <g transform="translate(32.4 29.8) rotate(-24)">\n'
+            f'    <path d="M1.4 -2.1 H10.4 a2.1 2.1 0 0 1 0 4.2 H1.4 L-1 1.1 V-1.1 Z" fill="#2a2a2a" {ink}/>\n'
+            f'    <path d="M-1 -1.7 H-13 C-10.6 1.4 -7.4 2.9 -3.4 2.9 L-1 1.5 Z" fill="#fbfaf6" {ink}/>\n'
+            '  </g>\n')
+    elif take == "c":
+        tool, cut = "", (
+            '  <g transform="translate(32 30) rotate(-14)" stroke="#000" stroke-linecap="round">\n'
+            '    <path d="M-11.4 0 H11.4" stroke-width="2.6"/>\n'
+            '    <path d="M-6.8 -4.8 V4.8 M0 -4.8 V4.8 M6.8 -4.8 V4.8" stroke-width="2.6"/>\n'
+            '  </g>\n')
     return svg.replace("</svg>", cut + tool + "</svg>")
 
 def mark_final():
@@ -268,7 +283,7 @@ if __name__ == "__main__":
         sys.exit()
     if sys.argv[1] == "--thedoc":
         with open(sys.argv[2], "w", newline="\n") as fh:
-            fh.write(mark_thedoc())
+            fh.write(mark_thedoc(*sys.argv[3:4]))
         sys.exit()
     if sys.argv[1] == "--twitchmod":
         with open(sys.argv[2], "w", newline="\n") as fh:
