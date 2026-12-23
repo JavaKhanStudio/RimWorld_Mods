@@ -7,7 +7,8 @@ Usage: python draw.py <outdir>          (writes a.svg b.svg c.svg)
        python draw.py --superchicken <file> (rimworld-superchicken's mark, r18)
        python draw.py --twitchmod <file> (rimworld-twitchmod's mark, r20)
        python draw.py --chickenification <file> (rimworld-chickenification's mark, r35)
-       python draw.py --thedoc <file> (rimworld-thedoc's mark, r70)"""
+       python draw.py --thedoc <file> (rimworld-thedoc's mark, r70)
+       python draw.py --miningworld <file> [a|b|c] (rimworld-miningworld's mark, r83)"""
 import math, sys, os
 
 HEAD = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
@@ -235,6 +236,40 @@ def mark_thedoc():
             + '" stroke="#000" stroke-width="1.5" stroke-linecap="round"/>\n')
     return svg.replace("</svg>", cut + tool + "</svg>")
 
+def mark_miningworld(take="a"):
+    """r83, rimworld-miningworld (the colony rides a drill down, layer by layer, for gems):
+    the board's worn ring and, inside, a: the drill going down through the layers;
+    b: the drill's bit alone; c: a cut gem alone."""
+    ink = 'stroke="#000" stroke-linejoin="round" stroke-linecap="round"'
+    under = over = ""
+    if take == "c":
+        shapes = ["M23.5 20 H40.5 L48 29 L32 48 L16 29 Z"]
+        over = (f'  <path d="M16 29 H48 M23.5 20 L26 29 L32 48 L38 29 L40.5 20 M26 29 L32 20 L38 29" '
+                f'fill="none" {ink} stroke-width="1.5"/>\n')
+        over = '  <path d="M26 29 L32 20 L38 29 Z" fill="#fff" opacity="0.55"/>\n' \
+               '  <path d="M38 29 H48 L32 48 Z" fill="#000" opacity="0.3"/>\n' + over
+    else:
+        # The bit: three stepped tiers, each lower on the right, so the thread turns.
+        shapes = ["M28 15.5 H36 V19 H41.5 V24 H22.5 V19 H28 Z",
+                  "M22.5 25.5 H41.5 L40.2 33 L24.6 30.2 Z",
+                  "M25.3 31.9 L39 34.4 L37.2 40.8 L27.8 38.2 Z",
+                  "M28.5 40 L36.1 42.1 L32.3 49.3 Z"]
+        if take == "a":
+            under = ('  <g clip-path="url(#disc)">\n'
+                     '    <path d="M8 25 Q20 22.5 32 25 T56 25 V56 H8 Z" fill="#6b5238"/>\n'
+                     '    <path d="M8 34 Q20 36.5 32 34 T56 34 V56 H8 Z" fill="#4c3a2b"/>\n'
+                     '    <path d="M8 43 Q20 40.5 32 43 T56 43 V56 H8 Z" fill="#7d3b24"/>\n'
+                     '  </g>\n')
+    pieces = "".join(f'    <path d="{d}" fill="FILL" SW/>\n' for d in shapes)
+    body = outlined(pieces).replace("url(#s)", "url(#tool)")
+    defs = ('    <linearGradient id="tool" gradientUnits="userSpaceOnUse" x1="0" y1="14" x2="0" y2="54">\n'
+            '      <stop offset="0" stop-color="#f4f4f4"/><stop offset="1" stop-color="#8c8c8c"/>\n'
+            '    </linearGradient>\n'
+            '    <clipPath id="disc"><circle cx="32" cy="32" r="20.5"/></clipPath>\n')
+    metal = "".join(f'      <path d="{d}"/>\n' for d in shapes)
+    svg = worn(HEAD.replace("  </defs>", defs + "  </defs>") + under + body + "</svg>\n", metal, seed=43)
+    return svg.replace("</svg>", over + "</svg>")
+
 def mark_final():
     """r6, Simon's choice: fig. 5 (mark B), worn like the game's title."""
     clip, worn = damage()
@@ -270,6 +305,10 @@ if __name__ == "__main__":
     if sys.argv[1] == "--thedoc":
         with open(sys.argv[2], "w", newline="\n") as fh:
             fh.write(mark_thedoc())
+        sys.exit()
+    if sys.argv[1] == "--miningworld":
+        with open(sys.argv[2], "w", newline="\n") as fh:
+            fh.write(mark_miningworld(*sys.argv[3:4]))
         sys.exit()
     if sys.argv[1] == "--twitchmod":
         with open(sys.argv[2], "w", newline="\n") as fh:
