@@ -56,7 +56,7 @@ idea = "A mountain monastery or a samurai clan; melee only, honour precepts, a c
 
 [themes.pirates]
 title = "Pirates and the sea"
-words = ['pirat\w*', 'ships?', 'sail(s|ing)?', 'naval', 'boats?', 'buccaneers?', 'corsairs?']
+words = ['pirat\w*', 'sail(s|ing)?', 'naval', 'boats?', 'buccaneers?', 'corsairs?']   # not "ship", even weak: on the workshop it is a spaceship, and those fight pirates (r87)
 search = ["pirate", "boat", "naval"]
 idea = "An island start, boats to raid the coast, a cannibal or a treasure-loving ideology."
 

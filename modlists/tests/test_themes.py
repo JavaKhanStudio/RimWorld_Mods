@@ -24,6 +24,9 @@ check("roman", "Some Faction Pack", "legions and the senate of Rome", False, Fal
 check("roman", "Some Faction Pack", "legions and the senate of Rome", True, True, "two words, searched")
 check("roman", "Legions Pack", "more legion units", True, False, "a plural is the same word")
 check("space", "Save Our Ship 2", "", False, True, "a phrase")
+check("pirates", "Save Our Ship 2", "a ship to fly to orbit; pirates attack it", True, False, "a spaceship that fights pirates")
+check("pirates", "Boats (Continued)", "", False, True, "boats stay")
+check("pirates", "Ship Cannons", "naval guns for your sailing boat", True, True, "two sea words, searched")
 
 tr = [("Vanilla Factions Expanded - Classical [Fr]", True), ("Gravship Storage - 简&繁中文汉化包", True),
       ("Rus Vanilla Factions Expanded - Classical", True), ("Vanilla Factions Expanded - Classical", False),
@@ -32,5 +35,5 @@ for title, want in tr:
     if bool(sweep.TRANSLATION.search(title)) != want:
         fails.append(f"translation: {title!r} wanted {want}")
 
-print("\n".join(fails) or "ok: 15 cases")
+print("\n".join(fails) or "ok: 18 cases")
 sys.exit(1 if fails else 0)
