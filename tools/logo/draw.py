@@ -11,7 +11,8 @@ Usage: python draw.py <outdir>          (writes a.svg b.svg c.svg)
        python draw.py --miningworld <file> (rimworld-miningworld's mark, r83)
        python draw.py --modlists <file> (rimworld-modlists' mark, r88)
        python draw.py --xeno <file> (rimworld-miningworld-xeno's mark, r70 of rimworld-miningworld)
-       python draw.py --ideology <file> (rimworld-miningworld-ideology's mark, its r71)"""
+       python draw.py --ideology <file> (rimworld-miningworld-ideology's mark, its r71)
+       python draw.py --royalty <file> [a|b|c] (rimworld-miningworld-royalty's mark, its r196: three takes)"""
 import math, sys, os
 
 HEAD = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
@@ -350,6 +351,36 @@ def mark_ideology():
     candles = "".join(candle(*c) for c in ((19.2, 42.4, 45.6, 2.7), (23, 39.8, 47.2, 3.4), (42.4, 41.4, 46.8, 3.4)))
     return deep("#5b3a78", rays, pieces(DRILL), DRILL, candles, 59)
 
+def shape(d, fill, ink=2.4):
+    return f'  <path d="{d}" fill="{fill}" stroke="#000" stroke-width="{ink}" stroke-linejoin="round"/>\n'
+
+BRASS, STONE, LIGHT = "#d9a53a", "#3fb3a8", "#d6fff8"
+
+def hilt(top, low):
+    """A brass pommel, a leather grip and a brass guard; the blade starts at low."""
+    return (shape(f"M29.4 {top + 3} H34.6 V{low - 2} H29.4 Z", "#5b3a1e")
+            + f'  <circle cx="32" cy="{top + 2}" r="3" fill="{BRASS}" stroke="#000" stroke-width="1.6"/>\n'
+            + shape(f"M21.6 {low - 4} H42.4 V{low} H21.6 Z", BRASS))
+
+def mark_royalty(take="a"):
+    """r196 of rimworld-miningworld, its Royalty sub mod (a persona blade forged from cogitite,
+    which thinks). Three takes."""
+    if take == "a":    # The blade itself, driven into the rock.
+        over = (shape("M26.4 25 H37.6 V41.5 L29.6 51 L26.4 46.4 Z", STONE)
+                + shape("M34 25 H37.6 V41.5 L34 45.8 Z", "#23756e", 0)
+                + f'  <path d="M30.6 26.5 V32.5 L32.6 35.5 V43" fill="none" stroke="{LIGHT}" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>\n'
+                + hilt(11.6, 25))
+        return deep("#1d5c58", "", "", [], over, 61)
+    if take == "b":    # The drill's bit in a sword's hilt, its thread lit by the stone.
+        bit = ["M22.5 25.5 H41.5 L40.2 33 L24.6 30.2 Z", "M25.3 31.9 L39 34.4 L37.2 40.8 L27.8 38.2 Z", "M28.5 40 L36.1 42.1 L32.3 50.5 Z"]
+        glow = "".join(f'  <path d="{d}" fill="none" stroke="#6fe6d8" stroke-width="1.7" stroke-linecap="round"/>\n' for d in ("M25.6 31.2 L39 33.7", "M28.4 39.2 L36.6 41.5"))
+        return deep("#1d5c58", "", pieces(bit), bit, glow + hilt(11.6, 25.2), 61)
+    # The drill, crowned: a cut stone in the crown.
+    low = [d for d in DRILL[1:]]
+    crown = (shape("M21.6 24.6 L20.8 15.4 L26.4 19 L32 12.6 L37.6 19 L43.2 15.4 L42.4 24.6 Z", BRASS)
+             + shape("M32 16.6 L35 20 L32 23.4 L29 20 Z", "#6fe6d8", 1.2))
+    return deep("#1d5c58", "", pieces(low), low, crown, 61)
+
 def mark_modlists():
     """r88, rimworld-modlists (the catalogue of other people's mods, and the list for a run):
     the board's worn ring and, inside, a puzzle piece: one mod that must fit the others.
@@ -409,6 +440,10 @@ if __name__ == "__main__":
     if sys.argv[1] in ("--xeno", "--ideology"):
         with open(sys.argv[2], "w", newline="\n") as fh:
             fh.write({"--xeno": mark_xeno, "--ideology": mark_ideology}[sys.argv[1]]())
+        sys.exit()
+    if sys.argv[1] == "--royalty":
+        with open(sys.argv[2], "w", newline="\n") as fh:
+            fh.write(mark_royalty(*sys.argv[3:4]))
         sys.exit()
     if sys.argv[1] == "--modlists":
         with open(sys.argv[2], "w", newline="\n") as fh:
