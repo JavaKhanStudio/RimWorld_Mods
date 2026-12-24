@@ -133,10 +133,11 @@ game_pids() {
   powershell.exe -NoProfile -Command "$q" 2>/dev/null </dev/null | tr -d '\r'
 }
 stop_game() {
-  local pids pid none=0 try
+  local pids="(PowerShell did not answer)" pid none=0 try
   [ -n "$job" ] && kill "$job" 2>/dev/null
   for try in {1..20}; do
-    pids=$(game_pids)
+    # A question that failed is not "no game": ask again, and say so if it never answers.
+    pids=$(set -o pipefail; game_pids) || { pids="(PowerShell did not answer)"; sleep 0.5; continue; }
     if [ -z "$pids" ]; then
       none=$((none + 1)); [ $none -eq 2 ] && return 0
     else
@@ -148,7 +149,7 @@ stop_game() {
     fi
     sleep 0.5
   done
-  echo "this run's game is still there: RimWorld.exe pid $pids" >&2
+  echo "this run's game may still be there: RimWorld.exe pid $pids" >&2
   return 1
 }
 # In the background, then wait: bash runs a trap only once a foreground command has ended, here
