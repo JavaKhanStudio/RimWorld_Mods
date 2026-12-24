@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Reflection;
 using UnityEngine;
 using Verse;
 using Waylith.Runtime;
@@ -37,7 +38,26 @@ namespace RunSandbox
                 throw new InvalidOperationException("[RunSandbox] LogDataPath still " + WaylithRuntime.Current.App.LogDataPath);
             Log.Message("[RunSandbox] persistentDataPath " + was + " -> " + dir);
             Log.Message("[RunSandbox] crash reports " + Path.Combine(logWas, "Crashes") + " -> " + Path.Combine(dir, "Crashes"));
-            if (GenCommandLine.CommandLineArgPassed("headless")) FakeScreen();
+            if (GenCommandLine.CommandLineArgPassed("headless"))
+            {
+                FakeScreen();
+                NoAutosave();
+            }
+        }
+
+        // The autosave is a synchronous long event, which waits until its "Autosaving" box was drawn:
+        // headless draws nothing, so at tick 60000 (one day, the default) the game paused for good
+        // (r93). 10000 days is never reached, and 6e8 ticks still fits Autosaver's int. The field, not
+        // Prefs.AutosaveIntervalDays: that setter calls Apply(), which sets the resolution again.
+        private static void NoAutosave()
+        {
+            const float days = 10000f;
+            FieldInfo data = typeof(Prefs).GetField("data", BindingFlags.NonPublic | BindingFlags.Static)
+                ?? throw new MissingFieldException("Verse.Prefs", "data");
+            ((PrefsData)data.GetValue(null)).autosaveIntervalDays = days;
+            if (Prefs.AutosaveIntervalDays != days)
+                throw new InvalidOperationException("[RunSandbox] autosave interval still " + Prefs.AutosaveIntervalDays);
+            Log.Message("[RunSandbox] headless autosave off: every " + days + " days");
         }
 
         // Headless, the screen is 0x0 and ColonistBarDrawLocsFinder.FindBestScale (while(true) until

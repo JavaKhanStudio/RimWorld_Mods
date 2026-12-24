@@ -37,6 +37,8 @@
 # is already running or the other run held the lock too long, 5 if LocalLow changed outside
 # Logs/, 6 if the sandbox mod could not be put in place, 7 if a crash report landed in
 # LocalLow (moved out), 8 if the game crashed but exited 0 (the run wrote a crash report).
+# 129, 130 or 143 if a signal (HUP, INT, TERM) stopped it: it stops its own game first, by PID,
+# and skips the LocalLow and crash-report checks (r93). KILL cannot be caught: the game stays.
 # 10 if tasklist.exe is missing or fails, so nothing can say whether Simon is playing.
 # Every crash report of the run is named on stderr.
 set -u
@@ -119,13 +121,51 @@ had_crashes=0; [ -d "$local_low/Crashes" ] && { had_crashes=1; crashes_mtime=$(s
 export DOTNET_DbgMiniDumpName="$(wslpath -m "$data")/Crashes/.pending/%p/crash.dmp"
 export WSLENV="${WSLENV:+$WSLENV:}DOTNET_DbgMiniDumpName"
 mkdir -p "$data/Crashes"
+data_w=$(wslpath -w "$data")
+
+# This run's game, by PID (r93): the RimWorld.exe started with our -savedatafolder. Never by image
+# name: Simon may be playing. Killing the WSL side leaves the Windows process running, so it is
+# asked of Windows, until two answers in a row are empty (a game still starting shows up late).
+game_pids() {
+  local q="Get-CimInstance Win32_Process -Filter \"Name='RimWorld.exe'\" -ErrorAction Stop"
+  q+=" | Where-Object { (\"\$(\$_.CommandLine) \" -replace '\"','').Contains('-savedatafolder=$data_w ') }"
+  q+=" | ForEach-Object { \$_.ProcessId }"
+  powershell.exe -NoProfile -Command "$q" 2>/dev/null </dev/null | tr -d '\r'
+}
+stop_game() {
+  local pids pid none=0 try
+  [ -n "$job" ] && kill "$job" 2>/dev/null
+  for try in {1..20}; do
+    pids=$(game_pids)
+    if [ -z "$pids" ]; then
+      none=$((none + 1)); [ $none -eq 2 ] && return 0
+    else
+      none=0
+      for pid in $pids; do
+        echo "stopping this run's game: RimWorld.exe pid $pid" >&2
+        taskkill.exe /PID "$pid" /F >/dev/null 2>&1 </dev/null
+      done
+    fi
+    sleep 0.5
+  done
+  echo "this run's game is still there: RimWorld.exe pid $pids" >&2
+  return 1
+}
+# In the background, then wait: bash runs a trap only once a foreground command has ended, here
+# the game's own timeout. exec, so $job is that timeout. The EXIT trap still cleans up after.
+job=
+stopped() { trap '' TERM INT HUP; echo "stopped by SIG$1" >&2; stop_game; exit "$2"; }
+trap 'stopped HUP 129' HUP; trap 'stopped INT 130' INT; trap 'stopped TERM 143' TERM
 start=$(date +%s)
-( cd "$game" && timeout "$timeout_s" ./RimWorld.exe $display -quicktest -QuitAfterBoot \
-    -NoCrashDialog -savedatafolder="$(wslpath -w "$data")" ) >"$data/stdout.log" 2>&1
+( cd "$game" && exec timeout "$timeout_s" ./RimWorld.exe $display -quicktest -QuitAfterBoot \
+    -NoCrashDialog -savedatafolder="$data_w" ) >"$data/stdout.log" 2>&1 &
+job=$!
+wait "$job"
 rc=$?
+job=
 echo "RimWorld exited $rc after $(( $(date +%s) - start ))s" >&2
 if [ $rc -eq 124 ]; then
-  taskkill.exe /IM RimWorld.exe /F >/dev/null 2>&1
+  stop_game
 elif [ $rc -ne 0 ]; then
   # The game's own code is never passed on (r42): WSL keeps only its low byte, so a native
   # crash (0xC0000005) arrives as 5 and an unhandled .NET exception (0xE0434352) as 82, and 5

@@ -237,6 +237,13 @@ so its runs froze there. `tools/run-sandbox` now fakes a 1920x1080 screen under 
 `Resolution too small (0x0)` error. `tests/tick-rate/run.sh` fails if the bar hangs again; it
 passes with `../RimWorld_TwitchMod/tests/load/gamedata` too (2518 ticks in 3.4 s, 2026-12-22).
 
+**Headless hang: the daily autosave (cut, r93).** `Autosaver.AutosaverTick` queues a synchronous
+long event ("Autosaving") every `Prefs.AutosaveIntervalDays` (1: tick 60000), and
+`LongEventHandler.UpdateCurrentSynchronousEvent` returns while `ShouldWaitUntilDisplayed`: headless
+draws nothing, so the game stayed paused for good, and any later save or load waited behind it.
+`tools/run-sandbox` sets the interval to 10000 days under `-headless`. `tests/autosave/run.sh`
+plays past tick 60000; `--control` puts the day back and must freeze.
+
 ## 4. ModUpdating.txt
 
 Nothing new for 1.7. `$G/ModUpdating.txt` is dated 2021-07-20 (`ls -l`); its CHANGELOG has
