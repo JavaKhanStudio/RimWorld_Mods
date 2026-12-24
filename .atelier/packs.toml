@@ -100,6 +100,8 @@ About/Preview.png: aspect ratio 2.468:1 (ModUpdating.txt, MOD FILE STRUCTURE).
 A mod's website and Steam page are both made by tools/present/present.py from one page.toml
 (docs/pages.md): edit that file, its art/ or the look's CSS, never what is in out/. Each card is one
 scene (an SVG in art/) that shows its feature without the words; the words are small (r46).
+The website joining those pages (simonbedardprog.com/rimworld/) is tools/site/build.py + docs/site/site.toml;
+hosting and deploy: docs/site.md. No deploy before Simon has said yes on r94.
 Every asset not made here names its author and licence in the mod's About/About.xml
 description and in its README: we always attribute. Ours are CC BY-SA 4.0.
 The family's board marks: tools/logo/draw.py, one flag per board (--superchicken,

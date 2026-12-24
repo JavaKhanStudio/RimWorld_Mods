@@ -1,0 +1,36 @@
+/* The website's home page and the bar above each mod's page, on top of a look's CSS (tools/present/looks/). */
+.home-bar { background: #111; color: #fff; font-weight: 600; padding: 9px 24px; }
+.home-bar a { text-decoration: none; }
+.soon { padding: 7px 0; }
+.home .hero.top { padding: 40px 24px; }
+.home .hero.top h1 span { display: inline; }
+.home .hero.top .hero-words { text-align: center; }
+.home .hero.top .pitch { padding: 0; margin-top: 10px; font-size: 20px; }
+.home a.mod { display: block; color: inherit; text-decoration: none; }
+.home a.mod:focus-visible { outline: 6px solid #fff; outline-offset: -12px; }
+.home .go { display: inline-block; margin-top: 18px; background: #111; color: #fff; padding: 7px 18px; font-weight: 600; }
+.home a.mod:hover .go { background: #fff; color: #111; }
+.home footer { padding: 28px 24px 40px; text-align: center; font-size: 15px; }
+/* bands: one full-width poster per mod, picture left then right */
+.bands .hero { min-height: 420px; }
+.bands .hero-words { flex: 0 1 560px; }
+.bands .hero-art { flex: 0 1 460px; display: flex; justify-content: center; }
+.bands a.mod:nth-of-type(even) .hero { flex-direction: row-reverse; }
+.bands .mod .hero h1 { font-size: 88px; }
+/* wall: the posters side by side */
+.wall { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); gap: 24px; max-width: 1240px; margin: 32px auto 0; padding: 0 24px; }
+.wall a.mod { border: 4px solid #111; background: #fbf7ee; }
+.wall .hero { height: 270px; padding: 0 20px; gap: 20px; border-bottom: 4px solid #111; }
+.site .wall .hero-art :is(svg, img) { height: 190px; min-width: 0 !important; } /* some heroes ask for 270 px */
+.site .wall .hero h1 { font-size: 56px; -webkit-text-stroke-width: 8px; }
+.wall .tagline { display: none; }
+.wall .line { padding: 14px 18px 0; font-size: 18px; font-weight: 600; }
+.wall .go { margin: 12px 18px 18px; }
+@media (max-width: 760px) {
+  .bands a.mod .hero, .bands a.mod:nth-of-type(even) .hero { flex-direction: column; min-height: 0; padding: 32px 20px; }
+  .bands .hero-words, .bands .hero-art { flex: none; max-width: 100%; }
+  .site.home .mod .hero h1 { font-size: 52px; }
+  .site .wall .hero { flex-direction: row; height: 190px; padding: 0 14px; gap: 12px; }
+  .site .wall .hero-art :is(svg, img) { height: 120px; }
+  .site.home .wall .hero h1 { font-size: 34px; }
+}

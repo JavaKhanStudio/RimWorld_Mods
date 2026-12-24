@@ -1,0 +1,27 @@
+# The website that joins the mods' pages:  tools/site/build.py   (how it is hosted: docs/site.md)
+# The mods' words and pictures are not here: each comes from its own page.toml (docs/pages.md).
+name = "RimWorld mods"
+tagline = "Chickens, drills, and very little restraint."
+accent = "#e0705a"
+base = "https://simonbedardprog.com/rimworld/"
+public_repos = ["RimWorld_Mods"]   # ours on GitHub a visitor can open: no link goes to any other
+home = "bands"            # bands | wall
+
+pitch = "Mods for RimWorld 1.7, by JavaKhanStudio. Pick one."
+
+# In the order the home page shows them. `show = false` leaves a mod out of the site.
+[[mod]]
+slug = "super-chicken"
+page = "../RimWorld_SuperChicken/page"
+
+[[mod]]
+slug = "mining-world"
+page = "../RimWorld_MiningWorld/page"
+
+[[mod]]
+slug = "chickenification"
+page = "../RimWorld_Chickenification/page"
+
+[[mod]]
+slug = "rimlib"
+page = "docs/pages/rimlib"

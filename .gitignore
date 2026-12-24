@@ -10,3 +10,7 @@ _scratch/
 docs/pages/*/out/site/
 docs/pages/*/out/Preview.png
 __pycache__/
+
+# the website, made by tools/site/build.py
+_site/
+.wrangler/

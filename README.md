@@ -25,6 +25,7 @@ tools/                build.sh, deploy.sh, run-game.sh, asminfo.py; gamedata/ = 
 tests/                tfm-probe/ (which TargetFramework builds), patcher-failure/ (a test mod for Patcher)
 docs/waylith.md       what changed for modders in Waylith
 docs/pages.md         a mod's website and Steam page, both made from one file (tools/present/)
+docs/site.md          the website joining those pages, and how it is hosted (tools/site/)
 ```
 
 ## Sub projects

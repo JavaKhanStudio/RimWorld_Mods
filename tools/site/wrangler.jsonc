@@ -1,0 +1,13 @@
+{
+  // simonbedardprog.com/rimworld/, as a Worker of its own beside that domain's others (docs/site.md).
+  // No script: the built folder is _site/rimworld/, so a file's path is already its address.
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "rimworld-mods",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "../../_site", "not_found_handling": "404-page" },
+  "workers_dev": true,
+  "routes": [
+    { "pattern": "simonbedardprog.com/rimworld*", "zone_name": "simonbedardprog.com" },
+    { "pattern": "www.simonbedardprog.com/rimworld*", "zone_name": "simonbedardprog.com" }
+  ]
+}

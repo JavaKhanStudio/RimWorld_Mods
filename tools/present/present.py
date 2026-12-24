@@ -64,7 +64,8 @@ def about(mod):
             "games": [li.text for li in r.iterfind("supportedVersions/li")]}
 
 
-def load(page_dir):
+def load(page_dir, source=True):
+    """source=False leaves out the link to the mod's repo: a private one is a 404 to a visitor."""
     f = page_dir / "page.toml"
     if not f.is_file():
         die(f"no {f}")
@@ -72,6 +73,8 @@ def load(page_dir):
     for key in ("tagline", "pitch", "accent"):
         if key not in p:
             die(f"{f}: `{key}` is missing")
+    if not source:
+        p.pop("source", None)
     p["about"] = about((page_dir / p.get("mod", "..")).resolve())
     p.setdefault("name", p["about"]["name"])
     if p.get("mark_as", MARKS[0]) not in MARKS:
@@ -177,17 +180,18 @@ def styles(p, look, assets):
     return (f"<style>{css}\n:root {{ --accent: {p['accent']}; --accent2: {p.get('accent2', p['accent'])}; }}</style>").replace("url(fonts/", f"url({assets}fonts/")
 
 
-def document(title, style, body, cls):
+def document(title, style, body, cls, head=""):
     return (f'<!doctype html>\n<html lang="en"><head><meta charset="utf-8">'
             f'<meta name="viewport" content="width=device-width, initial-scale=1">'
-            f"<title>{html.escape(title)}</title>\n{style}</head>\n<body class=\"{cls}\">\n{body}\n</body></html>\n")
+            f"<title>{html.escape(title)}</title>\n{style}{head}</head>\n<body class=\"{cls}\">\n{body}\n</body></html>\n")
 
 
-def site(p, look):
-    out = [title_block(p, "hero"), "<main>", '<div class="pitch">']
+def site(p, look, assets="", head="", nav="", status=""):
+    """The website page. tools/site/build.py passes the last four: shared fonts, <head> lines, the way home, a word beside the links."""
+    out = [nav, title_block(p, "hero"), "<main>", '<div class="pitch">']
     out += [f"<p>{to_html(t)}</p>" for t in paragraphs(p["pitch"])]
     links = [(n, u) for n, u in (("Get it on Steam", workshop_url(p)), ("Source", p.get("source"))) if u]
-    out.append('<p class="links">' + "".join(f'<a href="{html.escape(u)}">{n}</a>' for n, u in links) + "</p></div>")
+    out.append('<p class="links">' + "".join(f'<a href="{html.escape(u)}">{n}</a>' for n, u in links) + status + "</p></div>")
     for s in p["sections"]:
         out += ["<section>", banner(s["title"])]
         out += [f"<p>{to_html(t)}</p>" for t in paragraphs(s.get("text"))]
@@ -199,7 +203,7 @@ def site(p, look):
             out.append(f'<div class="qa"><h4>{to_html(q)}</h4><p>{to_html(a)}</p></div>')
         out.append("</section>")
     out.append("</main>")
-    return document(f"{p['name']}: a RimWorld mod", styles(p, look, ""), "\n".join(out), "site")
+    return document(f"{p['name']}: a RimWorld mod", styles(p, look, assets), "\n".join(out).lstrip("\n"), "site", head)
 
 
 def workshop_url(p):
