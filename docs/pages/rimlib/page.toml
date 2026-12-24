@@ -7,6 +7,8 @@ hero = "art/hero.svg"
 source = "https://github.com/JavaKhanStudio/RimWorld_Mods"
 
 pitch = """
+**Beta: an early version, not finished. Things can change or break from one update to the next.**
+
 RimLib is the shared library under every JavaKhanStudio mod. On its own it adds nothing to your \
 colony: no animals, no guns, no surprises. If a mod asks for it, install it and forget it.
 """

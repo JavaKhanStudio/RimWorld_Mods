@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ModMetaData>
-  <name>RimLib</name>
+  <name>RimLib (Beta)</name>
   <author>JavaKhanStudio</author>
   <packageId>javakhanstudio.rimlib</packageId>
   <modVersion>0.1.0</modVersion>
@@ -19,7 +19,9 @@
   <loadAfter>
     <li>brrainz.harmony</li>
   </loadAfter>
-  <description>The shared library under every JavaKhanStudio mod, for RimWorld 1.7 (Waylith). On its own it adds nothing to your colony: no animals, no guns, no surprises. If a mod asks for it, install it and forget it.
+  <description>BETA: an early version, not finished. Things can change or break from one update to the next.
+
+The shared library under every JavaKhanStudio mod, for RimWorld 1.7 (Waylith). On its own it adds nothing to your colony: no animals, no guns, no surprises. If a mod asks for it, install it and forget it.
 
 For players: when a mod's change to the game fails, RimLib names the mod in the log and applies the rest.
 For modders: RimLib.Patcher.PatchAll(this) applies every Harmony patch in your mod and logs each one, once, under your mod's id.

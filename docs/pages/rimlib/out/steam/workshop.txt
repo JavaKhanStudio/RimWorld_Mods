@@ -1,3 +1,5 @@
+[b]Beta: an early version, not finished. Things can change or break from one update to the next.[/b]
+
 RimLib is the shared library under every JavaKhanStudio mod. On its own it adds nothing to your colony: no animals, no guns, no surprises. If a mod asks for it, install it and forget it.
 
 [img]https://raw.githubusercontent.com/JavaKhanStudio/RimWorld_Mods/main/docs/pages/rimlib/out/steam/img/1-what-it-does.png[/img]

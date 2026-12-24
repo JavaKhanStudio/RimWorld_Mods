@@ -1,7 +1,7 @@
 # RimWorld Mods
 
 A space where we develop mods for RimWorld, for myself first and for players next. The main
-project is **RimLib**, the library every one of our mods builds on. Around it come the mods
+project is **RimLib** (in beta), the library every one of our mods builds on. Around it come the mods
 themselves, each its own sub project: an AI asset generator, a super chicken mod (new animal
 types), an updated version of an existing mod (the Twitch integration), and more.
 
