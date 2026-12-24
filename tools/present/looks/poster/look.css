@@ -6,7 +6,9 @@ b { font-weight: 600; }
 /* a sunburst behind the hero: the accent and a lighter accent */
 .hero { background: repeating-conic-gradient(from 4deg at 28% 55%, var(--accent) 0 9deg, color-mix(in srgb, var(--accent) 78%, #fff) 9deg 18deg); border-bottom: 6px solid #111; }
 .hero h1 { font: 400 112px/1.02 Anton; text-transform: uppercase; color: #fff; -webkit-text-stroke: 10px #111; paint-order: stroke fill; }
+.hero .over { font-family: Anton; text-transform: uppercase; color: #fff; -webkit-text-stroke: 7px #111; paint-order: stroke fill; }
 .preview { border: 0; }
+.preview:has(.over) h1 { font-size: 104px; }
 .preview .tagline { font-size: 18px; }
 .preview h1 { font-size: 78px; -webkit-text-stroke-width: 8px; }
 .tagline { font-weight: 600; color: #111; }

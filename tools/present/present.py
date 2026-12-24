@@ -146,9 +146,11 @@ def card_words(c):
 
 def title_block(p, cls):
     art = f'<div class="hero-art">{p["hero"]}</div>' if p.get("hero") else ""
-    words = "".join(f"<span>{html.escape(w)}</span> " for w in p["name"].split())
+    over = p.get("over", "")
+    words = "".join(f"<span>{html.escape(w)}</span> " for w in p["name"].removeprefix(over).split())
+    over = f'<p class="over">{html.escape(over)}</p>' if over else ""
     kind = "" if art else " no-art"
-    return (f'<div class="{cls}{kind}">{art}<div class="hero-words"><h1>{words}</h1>'
+    return (f'<div class="{cls}{kind}">{art}<div class="hero-words">{over}<h1>{words}</h1>'
             f'<p class="tagline">{to_html(p["tagline"])}</p></div></div>')
 
 

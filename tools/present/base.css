@@ -30,6 +30,7 @@ section > ul { padding-left: 22px; }
 .hero-art :is(svg, img) { display: block; height: 320px; width: auto; max-width: 100%; }
 .hero h1 { font-size: 92px; line-height: .98; }
 .hero h1 span { display: block; }
+.over { font-size: 46px; line-height: 1.1; white-space: nowrap; }
 .tagline { margin-top: 18px; font-size: 22px; }
 
 body.sheet, body.sheet .shot { background: none; }
@@ -40,6 +41,7 @@ body.sheet, body.sheet .shot { background: none; }
 .preview { width: 640px; height: 259px; padding: 0 20px; gap: 22px; } /* 2.468:1, RimWorld's ModUpdating.txt */
 .preview .hero-art :is(svg, img) { height: 235px; }
 .preview h1 { font-size: 62px; }
+.preview .over { font-size: 34px; }
 .preview .tagline { font-size: 17px; white-space: nowrap; margin-top: 10px; }
 
 @media (max-width: 760px) {
