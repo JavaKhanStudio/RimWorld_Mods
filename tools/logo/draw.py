@@ -9,7 +9,9 @@ Usage: python draw.py <outdir>          (writes a.svg b.svg c.svg)
        python draw.py --chickenification <file> (rimworld-chickenification's mark, r35)
        python draw.py --thedoc <file> (rimworld-thedoc's mark, r70)
        python draw.py --miningworld <file> (rimworld-miningworld's mark, r83)
-       python draw.py --modlists <file> (rimworld-modlists' mark, r88)"""
+       python draw.py --modlists <file> (rimworld-modlists' mark, r88)
+       python draw.py --xeno <file> [a|b|c] (rimworld-miningworld-xeno's mark, r70 of rimworld-miningworld)
+       python draw.py --ideology <file> [a|b|c] (rimworld-miningworld-ideology's mark, its r71)"""
 import math, sys, os
 
 HEAD = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
@@ -261,6 +263,115 @@ def mark_miningworld():
     metal = "".join(f'      <path d="{d}"/>\n' for d in shapes)
     return worn(HEAD.replace("  </defs>", defs + "  </defs>") + layers + body + "</svg>\n", metal, seed=43)
 
+DRILL = ["M28 15.5 H36 V19 H41.5 V24 H22.5 V19 H28 Z",
+         "M22.5 25.5 H41.5 L40.2 33 L24.6 30.2 Z",
+         "M25.3 31.9 L39 34.4 L37.2 40.8 L27.8 38.2 Z",
+         "M28.5 40 L36.1 42.1 L32.3 49.3 Z"]
+
+def ribbon(points, w0, w1=None, trim=0):
+    """A line with a width, as a closed path: a clip cannot hold a stroke.
+    trim drops that many points at each end, which only gave the ends their slant."""
+    w1 = w0 if w1 is None else w1
+    left, right = [], []
+    for i, (x, y) in enumerate(points):
+        (xa, ya), (xb, yb) = points[max(i - 1, 0)], points[min(i + 1, len(points) - 1)]
+        n = math.hypot(xb - xa, yb - ya)
+        w = (w0 + (w1 - w0) * i / (len(points) - 1)) / 2
+        dx, dy = -(yb - ya) / n * w, (xb - xa) / n * w
+        if not trim <= i < len(points) - trim:
+            continue
+        left.append(f"{f(x + dx)},{f(y + dy)}")
+        right.append(f"{f(x - dx)},{f(y - dy)}")
+    return "M" + " L".join(left + right[::-1]) + " Z"
+
+def deep(deepest, under, body, metal, over, seed):
+    """A sub mod of Mining world: the parent's ring and layers (mark_miningworld), the
+    deepest layer in the sub mod's own colour, its motif where the drill was."""
+    layers = ('  <g clip-path="url(#disc)">\n' + under +
+              '    <path d="M8 25 Q20 22.5 32 25 T56 25 V56 H8 Z" fill="#6b5238"/>\n'
+              '    <path d="M8 34 Q20 36.5 32 34 T56 34 V56 H8 Z" fill="#4c3a2b"/>\n'
+              f'    <path d="M8 43 Q20 40.5 32 43 T56 43 V56 H8 Z" fill="{deepest}"/>\n'
+              '  </g>\n')
+    defs = ('    <linearGradient id="tool" gradientUnits="userSpaceOnUse" x1="0" y1="14" x2="0" y2="54">\n'
+            '      <stop offset="0" stop-color="#f4f4f4"/><stop offset="1" stop-color="#8c8c8c"/>\n'
+            '    </linearGradient>\n'
+            '    <clipPath id="disc"><circle cx="32" cy="32" r="20.5"/></clipPath>\n')
+    svg = worn(HEAD.replace("  </defs>", defs + "  </defs>") + layers + body.replace("url(#s)", "url(#tool)")
+               + "</svg>\n", "".join(f'      <path d="{d}"/>\n' for d in metal), seed=seed, grime=False)
+    return svg.replace("</svg>", over + "</svg>")
+
+def pieces(shapes):
+    return outlined("".join(f'    <path d="{d}" fill="FILL" SW/>\n' for d in shapes))
+
+def mark_xeno(take="a"):
+    """r70 of rimworld-miningworld, its Biotech sub mod (genes and xenogerms from the insects
+    of the deep). a: an insect going down, a gene on its back; b: the drill become a gene;
+    c: the drill grown legs."""
+    if take == "b":
+        def at(side, t):
+            amp = 9.6 - 5 * t
+            return 32 + side * amp * math.cos(t * 2.5 * math.pi), 16.5 + 32 * t
+        rungs = [ribbon([at(-1, t), at(1, t)], 2) for t in (0.04, 0.34, 0.46, 0.74, 0.84)]
+        body, metal = pieces(rungs), list(rungs)
+        # Cut at the widest points, so each crossing is inside one piece: one strand passes over.
+        for front in (False, True):
+            for k, end in ((0, 0.4), (1, 0.8), (2, 1)):
+                side = (1 if k % 2 else -1) * (1 if front else -1)
+                step = (end - 0.4 * k) / 24
+                line = [at(side, 0.4 * k + step * i) for i in range(-1, 26)]
+                body += (f'    <path d="{ribbon(line, 6.8, trim=1)}" fill="#000"/>\n'
+                         f'    <path d="{ribbon(line, 3.9, trim=1)}" fill="url(#s)"/>\n')
+                metal.append(ribbon(line, 3.9, trim=1))
+        # The drill's head and tip close the two ends.
+        ends = ["M21 16.4 H43 V20 H21 Z", "M27.6 44.4 H36.4 L32 50.4 Z"]
+        body, metal = body + pieces(ends), metal + ends
+        return deep("#4f7d2c", "", body, metal, "", 53)
+    legs, over = [], ""
+    if take == "c":
+        for s in (-1, 1):
+            for x, y, kx, ky, ex, ey in ((8, 22.5, 13.5, 20.5, 16.8, 27), (7, 28.5, 12.5, 27.5, 15.5, 35),
+                                         (5, 35.5, 9.5, 35.5, 11.5, 43)):
+                legs.append(ribbon([(32 + s * x, y), (32 + s * kx, ky), (32 + s * ex, ey)], 3, 1.8))
+        shapes = DRILL
+    else:
+        for s in (-1, 1):
+            for x, y, kx, ky, ex, ey in ((6, 28, 12, 25, 15.5, 20.5), (6, 34.5, 13, 34, 17.5, 30.5),
+                                         (5, 38.5, 11, 39.5, 13, 45)):
+                legs.append(ribbon([(32 + s * x, y), (32 + s * kx, ky), (32 + s * ex, ey)], 3, 1.8))
+            legs.append(ribbon([(32 + s * 2, 45), (32 + s * 4.6, 47.5), (32 + s * 1.8, 50.5)], 2.4, 1))
+        shapes = ["M28 43.5 a4 3.8 0 0 0 8 0 a4 3.8 0 0 0 -8 0 Z",
+                  "M24.6 37.5 a7.4 4.9 0 0 0 14.8 0 a7.4 4.9 0 0 0 -14.8 0 Z",
+                  "M22.5 25 a9.5 10.5 0 0 0 19 0 a9.5 10.5 0 0 0 -19 0 Z"]
+        a = [(32 + 4 * math.cos(k * math.pi / 12), 17.5 + k * 15 / 24) for k in range(25)]
+        b = [(64 - x, y) for x, y in a]
+        over = "".join(f'  <path d="{ribbon(p, 1.5)}" fill="#2f4d1a"/>\n' for p in (a, b))
+        over += ('  <path d="M29 18.2 H35 M29 25 H35 M29 31.8 H35" stroke="#2f4d1a" stroke-width="1.1"/>\n')
+    return deep("#4f7d2c", "", pieces(legs) + pieces(shapes), legs + shapes, over, 53)
+
+def mark_ideology(take="a"):
+    """r71 of rimworld-miningworld, its Ideology sub mod (what the people of this world believe
+    about the deep). a: the drill as an idol, in rays; b: an eye open in the deep, a gem for
+    an iris; c: candles lit on the rock."""
+    gold = "#d9a53a"
+    if take == "a":
+        rays = "".join(f'    <path d="M32 27 L{f(32 + 24 * math.cos(math.radians(a - 5)))},{f(27 + 24 * math.sin(math.radians(a - 5)))} '
+                       f'L{f(32 + 24 * math.cos(math.radians(a + 5)))},{f(27 + 24 * math.sin(math.radians(a + 5)))} Z" fill="{gold}"/>\n'
+                       for a in range(-170, 0, 20))
+        return deep("#5b3a78", rays, pieces(DRILL), DRILL, "", 59)
+    if take == "b":
+        lid = "M13.5 34 Q32 14 50.5 34 Q32 54 13.5 34 Z"
+        over = ('  <path d="M18.5 34 Q32 19.5 45.5 34 Q32 48.5 18.5 34 Z" fill="#17131c" stroke="#000" stroke-width="1"/>\n'
+                '  <path d="M29 27.4 H35 L38.6 31.4 V36.6 L35 40.6 H29 L25.4 36.6 V31.4 Z" fill="#8a48bd" stroke="#000" stroke-width="1.2" stroke-linejoin="round"/>\n'
+                '  <path d="M29 27.4 H35 L38.6 31.4 L35.4 32.8 L33.6 30.8 H30.4 L28.6 32.8 L25.4 31.4 Z" fill="#d3a5f2"/>\n'
+                '  <path d="M38.6 36.6 L35 40.6 H29 L25.4 36.6 L28.6 35.2 L30.4 37.2 H33.6 L35.4 35.2 Z" fill="#5a2a80"/>\n'
+                '  <path d="M30.4 30.8 H33.6 L35.4 32.8 V35.2 L33.6 37.2 H30.4 L28.6 35.2 V32.8 Z" fill="#b87be6"/>\n')
+        return deep("#5b3a78", "", pieces([lid]), [lid], over, 59)
+    wax = ["M28.6 25 H35.4 V47 H28.6 Z", "M19.4 32 H25.6 V45.5 H19.4 Z", "M38.4 35 H44.6 V45.5 H38.4 Z"]
+    over = "".join(f'  <path d="M{x} {y} C{x + 5.4 * k} {y + 6 * k} {x + 4 * k} {y + 11 * k} {x} {y + 11 * k} '
+                   f'C{x - 4 * k} {y + 11 * k} {x - 5.4 * k} {y + 6 * k} {x} {y} Z" fill="{gold}" stroke="#000" stroke-width="1.3"/>\n'
+                   for x, y, k in ((32, 12.6, 1), (22.5, 21.6, 0.85), (41.5, 24.6, 0.85)))
+    return deep("#5b3a78", "", pieces(wax), wax, over, 59)
+
 def mark_modlists():
     """r88, rimworld-modlists (the catalogue of other people's mods, and the list for a run):
     the board's worn ring and, inside, a puzzle piece: one mod that must fit the others.
@@ -316,6 +427,10 @@ if __name__ == "__main__":
     if sys.argv[1] == "--miningworld":
         with open(sys.argv[2], "w", newline="\n") as fh:
             fh.write(mark_miningworld())
+        sys.exit()
+    if sys.argv[1] in ("--xeno", "--ideology"):
+        with open(sys.argv[2], "w", newline="\n") as fh:
+            fh.write({"--xeno": mark_xeno, "--ideology": mark_ideology}[sys.argv[1]](*sys.argv[3:4]))
         sys.exit()
     if sys.argv[1] == "--modlists":
         with open(sys.argv[2], "w", newline="\n") as fh:
