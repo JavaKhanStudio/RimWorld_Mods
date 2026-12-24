@@ -28,7 +28,8 @@ tools/deploy.sh --repo ../RimWorld_SuperChicken   # is the mod folder); built ag
 tools/run-game.sh   # start the game headless, quick test, sound off; keeps its Player.log
 ```
 
-The game is a Windows program: an agent cannot see it. An agent starts it with
+The game is a Windows program: an agent cannot see it, but a test mod can take its picture with
+`RUN_GAME_HIDDEN=<ticket>` (no window; `docs/waylith.md` §3). An agent starts it with
 `tools/run-game.sh` and nothing else (headless, quick test, sound off, its own save data
 folder; Simon's decision d1). Proof that a mod loaded is a line in the `Player.log` that
 script keeps (`docs/waylith.md` §3).

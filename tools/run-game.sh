@@ -31,6 +31,10 @@
 # RUN_GAME_WINDOWED=<ticket ref> drops -headless for one run: a real window on Simon's desktop, still
 # muted, 1600x900, not fullscreen (Prefs.xml, put back afterwards). It needs Simon's yes ON THAT
 # TICKET, each time: the first was RimWorld_TwitchMod r31, one run to screenshot a settings window.
+# RUN_GAME_HIDDEN=<ticket ref> takes pictures with nothing on the desktop (rimworld-miningworld r98):
+# -NoWindow, the engine draws and ScreenCapture works, but its window is never shown. Muted like the
+# windowed run. No yes needed (Simon, r98: "whenever a ticket needs a picture"); it uses the graphics
+# card, so only for a picture. tools/hidden-watch.ps1 watches, and stops the game if a window shows.
 # Another run, or a deploy, of this checkout makes it wait (RUN_GAME_LOCK_WAIT, 1200 s; r34).
 # Prints the path of the copied log. Exit code: 0 ok, 124 timed out, 9 the game failed (its
 # code and Windows fault are printed: never passed on, r42), 3 if RimWorld
@@ -39,6 +43,7 @@
 # LocalLow (moved out), 8 if the game crashed but exited 0 (the run wrote a crash report).
 # 129, 130 or 143 if a signal (HUP, INT, TERM) stopped it: it stops its own game first, by PID,
 # and skips the LocalLow and crash-report checks (r93). KILL cannot be caught: the game stays.
+# 11 if a hidden run showed a window, or cannot prove that it did not (hidden-watch.log in the data folder).
 # 10 if tasklist.exe is missing or fails, so nothing can say whether Simon is playing.
 # Every crash report of the run is named on stderr.
 set -u
@@ -46,6 +51,11 @@ case ${RUN_GAME_WINDOWED:-} in
   ""|r[0-9]*) ;;
   *) echo "RUN_GAME_WINDOWED is the ref of the ticket Simon said yes on (r31), not '$RUN_GAME_WINDOWED'" >&2; exit 2 ;;
 esac
+case ${RUN_GAME_HIDDEN:-} in
+  ""|r[0-9]*) ;;
+  *) echo "RUN_GAME_HIDDEN is the ref of the ticket that needs a picture, not '$RUN_GAME_HIDDEN'" >&2; exit 2 ;;
+esac
+[ -z "${RUN_GAME_HIDDEN:-}" ] || [ -z "${RUN_GAME_WINDOWED:-}" ] || { echo "RUN_GAME_HIDDEN or RUN_GAME_WINDOWED, not both" >&2; exit 2; }
 [ $# -eq 0 ] || { echo "run-game.sh takes no arguments: its flags are fixed (d1)" >&2; exit 2; }
 
 repo=$(cd "$(dirname "$0")/.." && pwd)
@@ -85,28 +95,35 @@ dotnet.exe build "$(wslpath -w "$repo/tools/run-sandbox/RunSandbox.csproj")" -no
   -p:OutputPath="$(wslpath -w "$work/mod/1.7/Assemblies")\\" >"$work/build.log" 2>&1 \
   || { echo "run-sandbox did not build (${work#$repo/}/build.log): not starting" >&2; exit 6; }
 cp -r "$repo/tools/run-sandbox/mod/About" "$work/mod/"
-trap 'rm -rf "${game_mods:?}/$sandbox"' EXIT
+prefs="$data/Config/Prefs.xml"
+prefs_saved= watch_stop=
+cleanup() {
+  rm -rf "${game_mods:?}/$sandbox"
+  [ -n "$prefs_saved" ] && mv "$prefs_saved" "$prefs"
+  [ -n "$watch_stop" ] && touch "$watch_stop"
+}
+trap cleanup EXIT
 rsync -r --delete "$work/mod/" "$game_mods/$sandbox/"
 mods_config="$data/Config/ModsConfig.xml"
 sed -i '/<li>javakhanstudio.runsandbox<\/li>/d; s#<activeMods>#&\n    <li>javakhanstudio.runsandbox</li>#' "$mods_config"
 grep -q '<li>javakhanstudio.runsandbox</li>' "$mods_config" \
   || { echo "could not put run-sandbox in $mods_config: not starting" >&2; exit 6; }
 
-# Windowed (see the header): sound off and a plain window come from Prefs.xml, read before anything
+# Windowed or hidden (see the header): sound off and a plain window come from Prefs.xml, read before anything
 # plays; runInBackground, or the game stops drawing while Simon works in another window.
 display=-headless
-if [ -n "${RUN_GAME_WINDOWED:-}" ]; then
-  display=
-  prefs="$data/Config/Prefs.xml"
-  [ -f "$prefs" ] || { echo "windowed: no $prefs to mute (a headless run writes it): not starting" >&2; exit 6; }
+if [ -n "${RUN_GAME_WINDOWED:-}${RUN_GAME_HIDDEN:-}" ]; then
+  display=${RUN_GAME_HIDDEN:+-NoWindow}
+  [ -f "$prefs" ] || { echo "with graphics: no $prefs to mute (a headless run writes it): not starting" >&2; exit 6; }
   cp "$prefs" "$data/Prefs.before-windowed.xml"
-  trap 'rm -rf "${game_mods:?}/$sandbox"; mv "$data/Prefs.before-windowed.xml" "$prefs"' EXIT
+  prefs_saved="$data/Prefs.before-windowed.xml"
   for kv in volumeMaster=0 volumeGame=0 volumeMusic=0 volumeAmbient=0 volumeUI=0 \
       screenWidth=1600 screenHeight=900 fullscreen=False runInBackground=True; do
     sed -i "s#<${kv%%=*}>[^<]*</#<${kv%%=*}>${kv#*=}</#" "$prefs"
-    grep -q "<${kv%%=*}>${kv#*=}</" "$prefs" || { echo "windowed: could not set $kv in $prefs: not starting" >&2; exit 6; }
+    grep -q "<${kv%%=*}>${kv#*=}</" "$prefs" || { echo "with graphics: could not set $kv in $prefs: not starting" >&2; exit 6; }
   done
-  echo "windowed run for $RUN_GAME_WINDOWED: a muted 1600x900 window opens on the desktop" >&2
+  if [ -n "${RUN_GAME_HIDDEN:-}" ]; then echo "hidden run for $RUN_GAME_HIDDEN: muted, drawn at 1600x900, no window on the desktop" >&2
+  else echo "windowed run for $RUN_GAME_WINDOWED: a muted 1600x900 window opens on the desktop" >&2; fi
 fi
 
 # What LocalLow holds outside Logs/, to prove the run left it alone. Not LocalLow's own line:
@@ -157,6 +174,19 @@ stop_game() {
 job=
 stopped() { trap '' TERM INT HUP; echo "stopped by SIG$1" >&2; stop_game; exit "$2"; }
 trap 'stopped HUP 129' HUP; trap 'stopped INT 130' INT; trap 'stopped TERM 143' TERM
+# A hidden run starts only once the watcher watches.
+if [ -n "${RUN_GAME_HIDDEN:-}" ]; then
+  watch_log="$data/hidden-watch.log"
+  rm -f "$watch_log" "$data/hidden-watch.stop"
+  watch_stop="$data/hidden-watch.stop"
+  powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$(wslpath -w "$repo/tools/hidden-watch.ps1")" -Data "$data_w" \
+    -Log "$data_w\\hidden-watch.log" -Stop "$data_w\\hidden-watch.stop" \
+    -MaxSeconds $((timeout_s + 120)) >"$data/hidden-watch.out" 2>&1 </dev/null 213>&- &
+  watcher=$!
+  for _ in {1..120}; do grep -q '^READY' "$watch_log" 2>/dev/null && break; kill -0 $watcher 2>/dev/null || break; sleep 0.25; done
+  grep -q '^READY' "$watch_log" 2>/dev/null \
+    || { echo "the window watcher did not start ($data/hidden-watch.out): not starting" >&2; exit 6; }
+fi
 start=$(date +%s)
 ( cd "$game" && exec timeout "$timeout_s" ./RimWorld.exe $display -quicktest -QuitAfterBoot \
     -NoCrashDialog -savedatafolder="$data_w" ) >"$data/stdout.log" 2>&1 &
@@ -181,6 +211,16 @@ elif [ $rc -ne 0 ]; then
   f=$(fault); [ -n "$f" ] || { sleep 3; f=$(fault); }
   echo "the game failed: exit $rc (low byte of its Windows code), ${f:-no Application Error event}: run-game.sh exits 9" >&2
   rc=9
+fi
+
+# Nothing showed: no hit, and the watcher saw this run's game and its window, hidden, to the end,
+# and heard Windows tell of that window (created).
+if [ -n "${RUN_GAME_HIDDEN:-}" ]; then
+  touch "$watch_stop"
+  for _ in {1..40}; do grep -qE '^(END|FAILED)' "$watch_log" && break; sleep 0.25; done  # never a bare wait: the lock is held
+  sed 's/^/hidden-watch: /' "$watch_log" >&2
+  grep -q '^HIT' "$watch_log" && { echo "a window of the hidden run SHOWED on the desktop: do not use this mode until that is understood" >&2; unhidden=1; }
+  grep -qE '^END games [1-9][0-9]* hidden-windows [1-9][0-9]* hits 0 .* created [1-9]' "$watch_log" || { echo "no proof that the hidden run stayed hidden" >&2; unhidden=1; }
 fi
 
 # Crash reports: they go to $data/Crashes; any in LocalLow newer than the start is this run's
@@ -229,6 +269,7 @@ else
   echo "no Player.log written by this run (looked in $log_dir); stdout in $data/stdout.log" >&2
   [ $rc -eq 0 ] && rc=4
 fi
+[ "${unhidden:-0}" = 1 ] && rc=11
 [ "${crash_moved:-0}" = 1 ] && rc=7
 [ "${locallow_changed:-0}" = 1 ] && rc=5
 exit $rc

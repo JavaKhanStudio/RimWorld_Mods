@@ -84,7 +84,9 @@ screen headless: at 0x0 Find.ColonistBar loops forever (r33). To let time pass, 
 -QuitAfterBoot with a Root.Shutdown prefix (tests/tick-rate; waylith.md s3).
 Headless never autosaves (run-sandbox, r93): a synchronous long event waits to be drawn, for good.
 A run-game.sh stopped by TERM/INT/HUP stops its own game, by PID (129/130/143); KILL leaves it.
-A picture needs a window: RUN_GAME_WINDOWED=<ticket>, only with Simon's yes on that ticket.
+A picture: RUN_GAME_HIDDEN=<ticket> draws at 1600x900, muted, with no window on the desktop; no yes
+needed (Simon, miningworld r98). Example tests/hidden-picture; exit 11 = a window showed: stop using it.
+RUN_GAME_WINDOWED=<ticket> opens a real window: only with Simon's yes on that ticket.
 """
 
 [tags.art]

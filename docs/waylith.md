@@ -210,8 +210,19 @@ A direct `RimWorld.exe` start does see workshop mods: with `tools/gamedata/Confi
 listing `brrainz.harmony` and `javakhanstudio.rimlib`, the r4 run logged
 `Harmony Mod v3.0.0.0; Harmony library v3.0.0.0-rc.2` then `[RimLib] 0.1.0.0 loaded on 1.7.4976 rev1043`.
 
-**A picture of the game.** Headless has no graphics device, so nothing can be captured. For a ticket
-where Simon said yes to a window, `RUN_GAME_WINDOWED=<ticket> tools/run-game.sh` drops `-headless`:
+**A picture of the game.** Headless has no graphics device, so nothing can be captured.
+`RUN_GAME_HIDDEN=<ticket> tools/run-game.sh` (rimworld-miningworld r98) starts with `-NoWindow`
+instead: the engine creates its window hidden and never shows it (`EngineApplication.RunLoop`,
+`Options.HideWindow`), but draws every frame, and `ScreenCapture.CaptureScreenshot` from a test mod
+writes the picture. Muted, 1600x900, no yes needed each time (Simon, r98); it uses the graphics card,
+so only for a picture. `tools/hidden-watch.ps1` listens to Windows and looks at every window during
+the run, stops the game if one of its windows shows, and `run-game.sh` then exits 11, as it does when
+the watcher cannot prove the run stayed hidden. `tests/hidden-picture/run.sh` proved it on 2026-12-25:
+the main menu and a map, no window shown, 34 s. The real mouse still counts: a tooltip may be in the
+picture. The main menu names the Steam account: never publish that picture. Rehearse headless first.
+A check that greps the log for errors must leave out the [Vulkan] lines, overlays of other programs.
+
+For a ticket where Simon said yes to a window, `RUN_GAME_WINDOWED=<ticket> tools/run-game.sh` drops `-headless`:
 muted, 1600x900, on his desktop. Rehearse the test headless first, then spend the one run
 (`../RimWorld_TwitchMod/tests/settings-window/run.sh`; `ScreenCapture.CaptureScreenshot` from a
 test mod takes the picture, RimWorld_TwitchMod r31).
