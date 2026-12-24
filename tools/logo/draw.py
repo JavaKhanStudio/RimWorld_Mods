@@ -10,8 +10,8 @@ Usage: python draw.py <outdir>          (writes a.svg b.svg c.svg)
        python draw.py --thedoc <file> (rimworld-thedoc's mark, r70)
        python draw.py --miningworld <file> (rimworld-miningworld's mark, r83)
        python draw.py --modlists <file> (rimworld-modlists' mark, r88)
-       python draw.py --xeno <file> [a|b|c] (rimworld-miningworld-xeno's mark, r70 of rimworld-miningworld)
-       python draw.py --ideology <file> [a|b|c] (rimworld-miningworld-ideology's mark, its r71)"""
+       python draw.py --xeno <file> (rimworld-miningworld-xeno's mark, r70 of rimworld-miningworld)
+       python draw.py --ideology <file> (rimworld-miningworld-ideology's mark, its r71)"""
 import math, sys, os
 
 HEAD = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
@@ -303,74 +303,52 @@ def deep(deepest, under, body, metal, over, seed):
 def pieces(shapes):
     return outlined("".join(f'    <path d="{d}" fill="FILL" SW/>\n' for d in shapes))
 
-def mark_xeno(take="a"):
+def mark_xeno():
     """r70 of rimworld-miningworld, its Biotech sub mod (genes and xenogerms from the insects
-    of the deep). a: an insect going down, a gene on its back; b: the drill become a gene;
-    c: the drill grown legs."""
-    if take == "b":
-        def at(side, t):
-            amp = 9.6 - 5 * t
-            return 32 + side * amp * math.cos(t * 2.5 * math.pi), 16.5 + 32 * t
-        rungs = [ribbon([at(-1, t), at(1, t)], 2) for t in (0.04, 0.34, 0.46, 0.74, 0.84)]
-        body, metal = pieces(rungs), list(rungs)
-        # Cut at the widest points, so each crossing is inside one piece: one strand passes over.
-        for front in (False, True):
-            for k, end in ((0, 0.4), (1, 0.8), (2, 1)):
-                side = (1 if k % 2 else -1) * (1 if front else -1)
-                step = (end - 0.4 * k) / 24
-                line = [at(side, 0.4 * k + step * i) for i in range(-1, 26)]
-                body += (f'    <path d="{ribbon(line, 6.8, trim=1)}" fill="#000"/>\n'
-                         f'    <path d="{ribbon(line, 3.9, trim=1)}" fill="url(#s)"/>\n')
-                metal.append(ribbon(line, 3.9, trim=1))
-        # The drill's head and tip close the two ends.
-        ends = ["M21 16.4 H43 V20 H21 Z", "M27.6 44.4 H36.4 L32 50.4 Z"]
-        body, metal = body + pieces(ends), metal + ends
-        return deep("#4f7d2c", "", body, metal, "", 53)
-    legs, over = [], ""
-    if take == "c":
-        for s in (-1, 1):
-            for x, y, kx, ky, ex, ey in ((8, 22.5, 13.5, 20.5, 16.8, 27), (7, 28.5, 12.5, 27.5, 15.5, 35),
-                                         (5, 35.5, 9.5, 35.5, 11.5, 43)):
-                legs.append(ribbon([(32 + s * x, y), (32 + s * kx, ky), (32 + s * ex, ey)], 3, 1.8))
-        shapes = DRILL
-    else:
-        for s in (-1, 1):
-            for x, y, kx, ky, ex, ey in ((6, 28, 12, 25, 15.5, 20.5), (6, 34.5, 13, 34, 17.5, 30.5),
-                                         (5, 38.5, 11, 39.5, 13, 45)):
-                legs.append(ribbon([(32 + s * x, y), (32 + s * kx, ky), (32 + s * ex, ey)], 3, 1.8))
-            legs.append(ribbon([(32 + s * 2, 45), (32 + s * 4.6, 47.5), (32 + s * 1.8, 50.5)], 2.4, 1))
-        shapes = ["M28 43.5 a4 3.8 0 0 0 8 0 a4 3.8 0 0 0 -8 0 Z",
-                  "M24.6 37.5 a7.4 4.9 0 0 0 14.8 0 a7.4 4.9 0 0 0 -14.8 0 Z",
-                  "M22.5 25 a9.5 10.5 0 0 0 19 0 a9.5 10.5 0 0 0 -19 0 Z"]
-        a = [(32 + 4 * math.cos(k * math.pi / 12), 17.5 + k * 15 / 24) for k in range(25)]
-        b = [(64 - x, y) for x, y in a]
-        over = "".join(f'  <path d="{ribbon(p, 1.5)}" fill="#2f4d1a"/>\n' for p in (a, b))
-        over += ('  <path d="M29 18.2 H35 M29 25 H35 M29 31.8 H35" stroke="#2f4d1a" stroke-width="1.1"/>\n')
-    return deep("#4f7d2c", "", pieces(legs) + pieces(shapes), legs + shapes, over, 53)
+    of the deep): the drill become a gene. Simon kept it over an insect with a gene on its back
+    and the drill grown legs."""
+    def at(side, t):
+        amp = 9.6 - 5 * t
+        return 32 + side * amp * math.cos(t * 2.5 * math.pi), 16.5 + 32 * t
+    rungs = [ribbon([at(-1, t), at(1, t)], 2) for t in (0.04, 0.34, 0.46, 0.74, 0.84)]
+    body, metal = pieces(rungs), list(rungs)
+    # Cut at the widest points, so each crossing is inside one piece: one strand passes over.
+    for front in (False, True):
+        for k, end in ((0, 0.4), (1, 0.8), (2, 1)):
+            side = (1 if k % 2 else -1) * (1 if front else -1)
+            step = (end - 0.4 * k) / 24
+            line = [at(side, 0.4 * k + step * i) for i in range(-1, 26)]
+            body += (f'    <path d="{ribbon(line, 6.8, trim=1)}" fill="#000"/>\n'
+                     f'    <path d="{ribbon(line, 3.9, trim=1)}" fill="url(#s)"/>\n')
+            metal.append(ribbon(line, 3.9, trim=1))
+    # A short length of metal over each cut, or it shows as a hairline.
+    for t in (0.4, 0.8):
+        for side in (-1, 1):
+            body += f'    <path d="{ribbon([at(side, t + 0.01 * i) for i in range(-2, 3)], 3.9)}" fill="url(#s)"/>\n'
+    # The drill's head and tip close the two ends.
+    ends = ["M21 16.4 H43 V20 H21 Z", "M27.6 44.4 H36.4 L32 50.4 Z"]
+    return deep("#4f7d2c", "", body + pieces(ends), metal + ends, "", 53)
 
-def mark_ideology(take="a"):
+def candle(x, top, bottom, w):
+    """A small lit candle, its flame above the wax."""
+    k = w / 6
+    y = top - 12 * k
+    wax = f"M{f(x - w / 2)} {f(top)} H{f(x + w / 2)} V{f(bottom)} H{f(x - w / 2)} Z"
+    return (f'  <path d="{wax}" fill="#000" stroke="#000" stroke-width="2" stroke-linejoin="round"/>\n'
+            f'  <path d="{wax}" fill="url(#tool)"/>\n'
+            f'  <path d="M{f(x)} {f(y)} C{f(x + 5.4 * k)} {f(y + 6 * k)} {f(x + 4 * k)} {f(y + 11 * k)} {f(x)} {f(y + 11 * k)} '
+            f'C{f(x - 4 * k)} {f(y + 11 * k)} {f(x - 5.4 * k)} {f(y + 6 * k)} {f(x)} {f(y)} Z" fill="#d9a53a" stroke="#000" stroke-width="0.9"/>\n')
+
+def mark_ideology():
     """r71 of rimworld-miningworld, its Ideology sub mod (what the people of this world believe
-    about the deep). a: the drill as an idol, in rays; b: an eye open in the deep, a gem for
-    an iris; c: candles lit on the rock."""
-    gold = "#d9a53a"
-    if take == "a":
-        rays = "".join(f'    <path d="M32 27 L{f(32 + 24 * math.cos(math.radians(a - 5)))},{f(27 + 24 * math.sin(math.radians(a - 5)))} '
-                       f'L{f(32 + 24 * math.cos(math.radians(a + 5)))},{f(27 + 24 * math.sin(math.radians(a + 5)))} Z" fill="{gold}"/>\n'
-                       for a in range(-170, 0, 20))
-        return deep("#5b3a78", rays, pieces(DRILL), DRILL, "", 59)
-    if take == "b":
-        lid = "M13.5 34 Q32 14 50.5 34 Q32 54 13.5 34 Z"
-        over = ('  <path d="M18.5 34 Q32 19.5 45.5 34 Q32 48.5 18.5 34 Z" fill="#17131c" stroke="#000" stroke-width="1"/>\n'
-                '  <path d="M29 27.4 H35 L38.6 31.4 V36.6 L35 40.6 H29 L25.4 36.6 V31.4 Z" fill="#8a48bd" stroke="#000" stroke-width="1.2" stroke-linejoin="round"/>\n'
-                '  <path d="M29 27.4 H35 L38.6 31.4 L35.4 32.8 L33.6 30.8 H30.4 L28.6 32.8 L25.4 31.4 Z" fill="#d3a5f2"/>\n'
-                '  <path d="M38.6 36.6 L35 40.6 H29 L25.4 36.6 L28.6 35.2 L30.4 37.2 H33.6 L35.4 35.2 Z" fill="#5a2a80"/>\n'
-                '  <path d="M30.4 30.8 H33.6 L35.4 32.8 V35.2 L33.6 37.2 H30.4 L28.6 35.2 V32.8 Z" fill="#b87be6"/>\n')
-        return deep("#5b3a78", "", pieces([lid]), [lid], over, 59)
-    wax = ["M28.6 25 H35.4 V47 H28.6 Z", "M19.4 32 H25.6 V45.5 H19.4 Z", "M38.4 35 H44.6 V45.5 H38.4 Z"]
-    over = "".join(f'  <path d="M{x} {y} C{x + 5.4 * k} {y + 6 * k} {x + 4 * k} {y + 11 * k} {x} {y + 11 * k} '
-                   f'C{x - 4 * k} {y + 11 * k} {x - 5.4 * k} {y + 6 * k} {x} {y} Z" fill="{gold}" stroke="#000" stroke-width="1.3"/>\n'
-                   for x, y, k in ((32, 12.6, 1), (22.5, 21.6, 0.85), (41.5, 24.6, 0.85)))
-    return deep("#5b3a78", "", pieces(wax), wax, over, 59)
+    about the deep): the drill as an idol, in golden rays, small candles lit at its foot.
+    Simon kept it over an eye with a gem for an iris and over three candles, and asked for
+    the candles here, smaller."""
+    rays = "".join(f'    <path d="M32 27 L{f(32 + 24 * math.cos(math.radians(a - 5)))},{f(27 + 24 * math.sin(math.radians(a - 5)))} '
+                   f'L{f(32 + 24 * math.cos(math.radians(a + 5)))},{f(27 + 24 * math.sin(math.radians(a + 5)))} Z" fill="#d9a53a"/>\n'
+                   for a in range(-170, 0, 20))
+    candles = "".join(candle(*c) for c in ((19.2, 42.4, 45.6, 2.7), (23, 39.8, 47.2, 3.4), (42.4, 41.4, 46.8, 3.4)))
+    return deep("#5b3a78", rays, pieces(DRILL), DRILL, candles, 59)
 
 def mark_modlists():
     """r88, rimworld-modlists (the catalogue of other people's mods, and the list for a run):
@@ -430,7 +408,7 @@ if __name__ == "__main__":
         sys.exit()
     if sys.argv[1] in ("--xeno", "--ideology"):
         with open(sys.argv[2], "w", newline="\n") as fh:
-            fh.write({"--xeno": mark_xeno, "--ideology": mark_ideology}[sys.argv[1]](*sys.argv[3:4]))
+            fh.write({"--xeno": mark_xeno, "--ideology": mark_ideology}[sys.argv[1]]())
         sys.exit()
     if sys.argv[1] == "--modlists":
         with open(sys.argv[2], "w", newline="\n") as fh:
