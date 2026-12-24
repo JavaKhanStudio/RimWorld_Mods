@@ -156,7 +156,7 @@ def title_block(p, cls):
 
 def styles(p, look, assets):
     css = (HERE / "base.css").read_text() + (HERE / "looks" / look / "look.css").read_text()
-    return (f"<style>{css}\n:root {{ --accent: {p['accent']}; }}</style>").replace("url(fonts/", f"url({assets}fonts/")
+    return (f"<style>{css}\n:root {{ --accent: {p['accent']}; --accent2: {p.get('accent2', p['accent'])}; }}</style>").replace("url(fonts/", f"url({assets}fonts/")
 
 
 def document(title, style, body, cls):

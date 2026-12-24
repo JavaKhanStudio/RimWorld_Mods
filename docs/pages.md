@@ -31,7 +31,8 @@ Commit `out/steam/` (Steam loads its pictures from there) and `About/Preview.png
 ## Writing page.toml
 
 `tagline`, `pitch` and `accent` are required; `hero`, `source`, `workshop` (the item id), `credits`,
-`mod` (path to the mod folder, default `..`), `images_at` and `over` are not. `over` is the start of a long
+`mod` (path to the mod folder, default `..`), `images_at`, `over` and `accent2` are not. `accent2` is a second colour, for the line
+under each heading (without it, `accent`). `over` is the start of a long
 name, written small above the rest: `over = "Mining world:"` for *Mining world: Xeno*. Then `[[section]]` with a
 `title` and any of `text`, `[[section.card]]`, `list`, `qa`. A card has a `title` and a `scene`
 (both required), and any of `tag`, `text`, `facts`, `link`. Text takes `**bold**`, `*italic*` and
