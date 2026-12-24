@@ -19,7 +19,13 @@
   <loadAfter>
     <li>brrainz.harmony</li>
   </loadAfter>
-  <description>The shared library of JavaKhanStudio's RimWorld mods, made for RimWorld 1.7 (Waylith).
+  <description>The shared library under every JavaKhanStudio mod, for RimWorld 1.7 (Waylith). On its own it adds nothing to your colony: no animals, no guns, no surprises. If a mod asks for it, install it and forget it.
 
+For players: when a mod's change to the game fails, RimLib names the mod in the log and applies the rest.
+For modders: RimLib.Patcher.PatchAll(this) applies every Harmony patch in your mod and logs each one, once, under your mod's id.
+
+Requires Harmony.
+
+Source and bug reports: https://github.com/JavaKhanStudio/RimWorld_Mods
 Code: GNU AGPL-3.0. Assets: CC BY-SA 4.0.</description>
 </ModMetaData>

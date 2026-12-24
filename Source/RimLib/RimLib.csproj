@@ -16,6 +16,8 @@
     <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
     <GenerateDependencyFile>false</GenerateDependencyFile>
     <DebugType>portable</DebugType>
+    <!-- The dll names its .pdb by full path: players would read this machine's user folder (r92). -->
+    <PathMap>$(MSBuildProjectDirectory)=/RimLib</PathMap>
     <!-- Overridable: dotnet build -p:GameDir=... -p:HarmonyDir=... -->
     <GameDir Condition="'$(GameDir)' == ''">E:\steam\steamapps\common\RimWorld</GameDir>
     <HarmonyDir Condition="'$(HarmonyDir)' == ''">E:\steam\steamapps\workshop\content\294100\2009463077\1.7\Assemblies</HarmonyDir>
