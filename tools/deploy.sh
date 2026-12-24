@@ -3,6 +3,9 @@
 # Only folders this repo has under Mods/ are touched: the game's Mods/ also holds Simon's own
 # mods (ToolkitUtils.v7.0.5.0.beta) and is never cleaned. Inside OUR folder, files we no longer
 # ship are deleted (rsync --delete), so a removed dll cannot linger and be loaded.
+# One file of the game's side is kept: About/PublishedFileId.txt, the Workshop number the game
+# writes there at a mod's first upload. Deleted, the next upload makes a second Workshop page.
+# Once the repo has the file, the repo's wins.
 # Usage: tools/deploy.sh [Mod...]   (default: every Mods/*/ with an About/About.xml)
 #        tools/deploy.sh --repo DIR    a mod that is its own repo beside this one (d1 on
 #   rimworld-superchicken): DIR is the mod folder, deployed as Mods/<Mod>/ where <Mod> is its
@@ -16,6 +19,15 @@ game_mods=${GAME_MODS:-/mnt/e/steam/steamapps/common/RimWorld/Mods}
 # waits for the game lock (tools/game-lock.sh, r39), already held under with-game-lock.sh.
 . "$repo/tools/game-lock.sh"
 game_lock "$repo" deploy
+
+# "protect" stops deletion only (--delete-excluded too): a number the repo has is still copied.
+keep_id=(--filter='protect /About/PublishedFileId.txt')
+say_id() {  # say_id SRC MOD: tell when the game's folder alone knows the Workshop number
+  local id="$game_mods/$2/About/PublishedFileId.txt"
+  if [ -f "$id" ] && [ ! -f "$1/About/PublishedFileId.txt" ]; then
+    echo "NOTE $2: Workshop number $(tr -d '\r\n' <"$id") is not in the repo yet: copy $id to $1/About/ and commit it"
+  fi
+}
 
 if [ "${1:-}" = --repo ]; then
   [ -f "${2:-}/About/About.xml" ] || { echo "--repo needs a mod folder with About/About.xml" >&2; exit 2; }
@@ -34,8 +46,8 @@ if [ "${1:-}" = --repo ]; then
     filters+=(--include="/$p" --include="/$p/***")
   done
   filters+=(--exclude='*')
-  rsync -r --delete --delete-excluded --checksum "${filters[@]}" "$src/" "$game_mods/$mod/" \
-    && echo "deployed $mod -> $game_mods/$mod"
+  rsync -r --delete --delete-excluded --checksum "${keep_id[@]}" "${filters[@]}" "$src/" "$game_mods/$mod/" \
+    && echo "deployed $mod -> $game_mods/$mod" && say_id "$src" "$mod"
   exit
 fi
 
@@ -49,7 +61,7 @@ for mod in "${mods[@]}"; do
   [ -f "$src/About/About.xml" ] || { echo "skip $mod: no Mods/$mod/About/About.xml" >&2; rc=1; continue; }
   [ -f "$src/1.7/Assemblies/$mod.dll" ] || [ ! -d "$repo/Source/$mod" ] \
     || { echo "skip $mod: not built (run tools/build.sh)" >&2; rc=1; continue; }
-  rsync -r --delete --checksum --exclude='*.pdb' "$src/" "$game_mods/$mod/" \
-    && echo "deployed $mod -> $game_mods/$mod" || rc=1
+  rsync -r --delete --checksum "${keep_id[@]}" --exclude='*.pdb' "$src/" "$game_mods/$mod/" \
+    && echo "deployed $mod -> $game_mods/$mod" && say_id "$src" "$mod" || rc=1
 done
 exit $rc

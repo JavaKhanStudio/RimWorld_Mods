@@ -69,7 +69,8 @@ tools/build.sh: every Source/<Mod>/<Mod>.csproj -> Mods/<Mod>/1.7/Assemblies/<Mo
 A new Source/ project goes in RimWorld_Mods.slnx too: Health builds that for cs_warnings.
 tools/deploy.sh rsyncs only our folders into the game's Mods/: never clean that directory
 (Simon's ToolkitUtils is there). --repo DIR ships About, LoadFolders.xml, 1.*, Defs, Patches,
-Languages, Textures, Sounds and deletes anything else in that mod's game folder.
+Languages, Textures, Sounds and deletes anything else in that mod's game folder, except
+About/PublishedFileId.txt (the Workshop number; tests/deploy-workshop-id): commit it when told.
 The game starts ONLY by tools/run-game.sh (d1): no arguments, headless, quick test, sound off,
 its own data folder _scratch/gamedata (mod list seeded from tools/gamedata/), log copied to
 _scratch/gamedata/Player.log. Its header comment lists every exit code; never bypass one.
