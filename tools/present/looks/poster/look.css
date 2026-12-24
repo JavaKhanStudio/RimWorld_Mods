@@ -12,6 +12,17 @@ b { font-weight: 600; }
 .preview .tagline { font-size: 18px; }
 .preview h1 { font-size: 78px; -webkit-text-stroke-width: 8px; }
 .tagline { font-weight: 600; color: #111; }
+/* `mark` (Beta): a sticker on the title's corner, a ribbon across the picture's, or a second title line. */
+.hero:is(.marked-sticker, .marked-ribbon) { position: relative; }
+.preview:is(.marked-sticker, .marked-ribbon) h1 { font-size: 96px; }
+.marked-sticker .hero-words { padding-top: 26px; }
+.marked-sticker h1 { position: relative; width: fit-content; }
+.mark-sticker, .mark-ribbon { position: absolute; font: 400 28px/1 Anton; letter-spacing: .06em; text-transform: uppercase; text-align: center; color: #111; background: #e2a83a; border: 5px solid #111; -webkit-text-stroke: 0; }
+.mark-sticker { right: -34px; top: -36px; padding: 5px 11px 8px; transform: rotate(8deg); }
+.mark-ribbon { right: -58px; top: 17px; width: 200px; padding: 3px 0 6px; transform: rotate(45deg); }
+.mark-title i { font-style: normal; }
+.mark-title i:first-child { margin-right: .1em; }
+.mark-title i:last-child { margin-left: .1em; }
 .site .hero-art :is(svg, img) { height: 360px; }
 .preview .hero-art :is(svg, img) { height: 245px; }
 .banner { font: 400 32px/1.2 Anton; text-transform: uppercase; letter-spacing: .02em; color: #fff; }

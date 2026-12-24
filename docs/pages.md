@@ -33,7 +33,9 @@ Commit `out/steam/` (Steam loads its pictures from there) and `About/Preview.png
 `tagline`, `pitch` and `accent` are required; `hero`, `source`, `workshop` (the item id), `credits`,
 `mod` (path to the mod folder, default `..`), `images_at`, `over` and `accent2` are not. `accent2` is a second colour, for the line
 under each heading (without it, `accent`). `over` is the start of a long
-name, written small above the rest: `over = "Mining world:"` for *Mining world: Xeno*. Then `[[section]]` with a
+name, written small above the rest: `over = "Mining world:"` for *Mining world: Xeno*. `mark = "Beta"` draws that word on
+the title picture, and the title drops the "(Beta)" of About.xml's name; `mark_as` says how: `sticker`, `ribbon` or `title`
+(takes side by side: `tools/r98/takes.py`). Delete the line and the mark is gone. Then `[[section]]` with a
 `title` and any of `text`, `[[section.card]]`, `list`, `qa`. A card has a `title` and a `scene`
 (both required), and any of `tag`, `text`, `facts`, `link`. Text takes `**bold**`, `*italic*` and
 `[words](url)`.
