@@ -12,8 +12,10 @@ Usage: python draw.py <outdir>          (writes a.svg b.svg c.svg)
        python draw.py --modlists <file> (rimworld-modlists' mark, r88)
        python draw.py --xeno <file> (rimworld-miningworld-xeno's mark, r70 of rimworld-miningworld)
        python draw.py --ideology <file> (rimworld-miningworld-ideology's mark, its r71)
-       python draw.py --royalty <file> (rimworld-miningworld-royalty's mark, r196)"""
-import math, sys, os
+       python draw.py --royalty <file> (rimworld-miningworld-royalty's mark, r196)
+       python draw.py --anomaly <file> a|b|c (takes of rimworld-miningworld-anomaly's mark, r228)
+       python draw.py --mech <file> a|b|c (takes of rimworld-miningworld-mech's mark, r231)"""
+import math, re, sys, os
 
 HEAD = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <defs>
@@ -365,6 +367,71 @@ def mark_royalty():
              + shape("M32 16.6 L35 20 L32 23.4 L29 20 Z", "#6fe6d8", 1.2))
     return deep("#1d5c58", "", pieces(low), low, crown, 61)
 
+BONE, BLOOD, GLOW = "#d9d3c4", "#c2202b", "#7fd4ff"
+
+def dot(x, y, r, fill, ink=1.2):
+    return f'  <circle cx="{f(x)}" cy="{f(y)}" r="{f(r)}" fill="{fill}" stroke="#000" stroke-width="{ink}"/>\n'
+
+def limb(points, w0, w1, fill):
+    """A tapering limb with a round end, black round it."""
+    x, y = points[-1]
+    d = ribbon(points, w0, w1)
+    return (f'  <path d="{d}" fill="#000" stroke="#000" stroke-width="2.2" stroke-linejoin="round"/>\n'
+            f'  <circle cx="{f(x)}" cy="{f(y)}" r="{f(w1 / 2 + 1.1)}" fill="#000"/>\n'
+            f'  <path d="{d}" fill="{fill}"/>\n  <circle cx="{f(x)}" cy="{f(y)}" r="{f(w1 / 2)}" fill="{fill}"/>\n')
+
+def bend(a, b, c, n=14):
+    """Points along a curve from a to c, pulled toward b."""
+    return [tuple((1 - t) ** 2 * p + 2 * t * (1 - t) * q + t * t * r for p, q, r in zip(a, b, c))
+            for t in (i / n for i in range(n + 1))]
+
+def mark_anomaly(take):
+    """r228 of rimworld-miningworld, its Anomaly sub mod (the Hum, which frightens some and draws
+    others, and three wrong places of the deep). Takes, until Simon picks: a the drill opens an
+    eye, b the Hum round the drill, c the drill meets its double coming up."""
+    low = DRILL[1:]
+    if take == "a":
+        eye = (shape("M17.6 19.4 Q32 5.6 46.4 19.4 Q32 32.4 17.6 19.4 Z", BONE)
+               + dot(32, 19, 5.9, BLOOD) + shape("M32 14.4 Q34.2 19 32 23.6 Q29.8 19 32 14.4 Z", "#000", 0.6))
+        return deep("#0c0a0d", "", pieces(low), low, eye, 67)
+    if take == "b":
+        rings = "".join(f'    <circle cx="32" cy="43" r="{r}" fill="none" stroke="{BLOOD}" stroke-width="{w}"/>\n'
+                        for r, w in ((8.5, 3), (15, 2.5), (21.5, 2), (28, 1.5)))
+        return deep("#0c0a0d", "", f'  <g clip-path="url(#disc)">\n{rings}  </g>\n' + pieces(DRILL), DRILL, "", 67)
+    def small(sign):
+        """The drill made small, its tip at the middle; sign -1 is the one that comes up."""
+        out = []
+        for d in DRILL:
+            pts, x, y = [], 0, 0
+            for c, a, b in re.findall(r"([MLHV])([\d.]+)(?: ([\d.]+))?", d.replace("L ", "L")):
+                x, y = (float(a), float(b)) if c in "ML" else (float(a), y) if c == "H" else (x, float(a))
+                pts.append(f"{f(32 + (x - 32) * 0.66)},{f(32 + sign * (y - 50.6) * 0.56)}")
+            out.append("M" + " L".join(pts) + " Z")
+        return out
+    twin = "".join(shape(d, BLOOD, 2) for d in small(-1))
+    return deep("#0c0a0d", "", pieces(small(1)), small(1), twin, 67)
+
+def mark_mech(take):
+    """r231 of rimworld-miningworld, its mechanitor sub mod (what cogitite makes for them, then
+    mechs). No crown, which is Royalty's, no gene, which is Xeno's. Takes, until Simon picks:
+    a the drill become a mech, b a mech's claw holding the drill, c small mechs following it."""
+    low = DRILL[1:]
+    if take == "a":
+        head = ["M20 13.6 H44 L46 17 V24.4 H18 V17 Z"]
+        arms = "".join(limb([(32 + s * 11.5, 28), (32 + s * 16.6, 31.6), (32 + s * 14.6, 38.4)], 4, 3.4, "#8fa3b5")
+                       for s in (-1, 1))
+        eyes = dot(26.2, 19, 3.4, GLOW) + dot(37.8, 19, 3.4, GLOW)
+        return deep("#2b5c8c", "", arms + pieces(low + head), low + head, eyes, 71)
+    if take == "b":
+        claw = "".join(shape(f"M{32 + s * 3} 13 L{32 + s * 12} 13.6 L{32 + s * 18} 21.6 L{32 + s * 15.4} 33.4 L{32 + s * 8.2} 36.4 "
+                             f"L{32 + s * 11.6} 30.4 L{32 + s * 12.6} 22.8 L{32 + s * 9} 18.6 L{32 + s * 3} 18.6 Z", "#8fa3b5")
+                       for s in (-1, 1))
+        hub = shape("M25.6 8.6 H38.4 V20.4 H25.6 Z", "#8fa3b5") + dot(32, 14.6, 3.5, GLOW)
+        return deep("#2b5c8c", "", pieces(low), low, claw + hub, 71)
+    mechs = "".join(shape(f"M{f(x - r)} {f(y + r * .9)} V{f(y)} A{f(r)} {f(r)} 0 0 1 {f(x + r)} {f(y)} V{f(y + r * .9)} Z", "#8fa3b5", 2)
+                    + dot(x, y, r * .5, GLOW, 1) for x, y, r in ((18.6, 40.2, 5.2), (45.4, 40.2, 5.2)))
+    return deep("#2b5c8c", "", pieces(DRILL), DRILL, mechs, 71)
+
 def mark_modlists():
     """r88, rimworld-modlists (the catalogue of other people's mods, and the list for a run):
     the board's worn ring and, inside, a puzzle piece: one mod that must fit the others.
@@ -428,6 +495,10 @@ if __name__ == "__main__":
     if sys.argv[1] == "--royalty":
         with open(sys.argv[2], "w", newline="\n") as fh:
             fh.write(mark_royalty())
+        sys.exit()
+    if sys.argv[1] in ("--anomaly", "--mech"):
+        with open(sys.argv[2], "w", newline="\n") as fh:
+            fh.write({"--anomaly": mark_anomaly, "--mech": mark_mech}[sys.argv[1]](sys.argv[3]))
         sys.exit()
     if sys.argv[1] == "--modlists":
         with open(sys.argv[2], "w", newline="\n") as fh:
