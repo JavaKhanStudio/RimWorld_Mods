@@ -13,7 +13,7 @@ Usage: python draw.py <outdir>          (writes a.svg b.svg c.svg)
        python draw.py --xeno <file> (rimworld-miningworld-xeno's mark, r70 of rimworld-miningworld)
        python draw.py --ideology <file> (rimworld-miningworld-ideology's mark, its r71)
        python draw.py --royalty <file> (rimworld-miningworld-royalty's mark, r196)
-       python draw.py --anomaly <file> a|b|c (takes of rimworld-miningworld-anomaly's mark, r228)
+       python draw.py --anomaly <file> (rimworld-miningworld-anomaly's mark, r228 of rimworld-miningworld)
        python draw.py --mech <file> a|b|c (takes of rimworld-miningworld-mech's mark, r231)"""
 import math, re, sys, os
 
@@ -385,31 +385,13 @@ def bend(a, b, c, n=14):
     return [tuple((1 - t) ** 2 * p + 2 * t * (1 - t) * q + t * t * r for p, q, r in zip(a, b, c))
             for t in (i / n for i in range(n + 1))]
 
-def mark_anomaly(take):
+def mark_anomaly():
     """r228 of rimworld-miningworld, its Anomaly sub mod (the Hum, which frightens some and draws
-    others, and three wrong places of the deep). Takes, until Simon picks: a the drill opens an
-    eye, b the Hum round the drill, c the drill meets its double coming up."""
+    others, and three wrong places of the deep): the drill opens an eye, Simon's pick of three."""
     low = DRILL[1:]
-    if take == "a":
-        eye = (shape("M17.6 19.4 Q32 5.6 46.4 19.4 Q32 32.4 17.6 19.4 Z", BONE)
-               + dot(32, 19, 5.9, BLOOD) + shape("M32 14.4 Q34.2 19 32 23.6 Q29.8 19 32 14.4 Z", "#000", 0.6))
-        return deep("#0c0a0d", "", pieces(low), low, eye, 67)
-    if take == "b":
-        rings = "".join(f'    <circle cx="32" cy="43" r="{r}" fill="none" stroke="{BLOOD}" stroke-width="{w}"/>\n'
-                        for r, w in ((8.5, 3), (15, 2.5), (21.5, 2), (28, 1.5)))
-        return deep("#0c0a0d", "", f'  <g clip-path="url(#disc)">\n{rings}  </g>\n' + pieces(DRILL), DRILL, "", 67)
-    def small(sign):
-        """The drill made small, its tip at the middle; sign -1 is the one that comes up."""
-        out = []
-        for d in DRILL:
-            pts, x, y = [], 0, 0
-            for c, a, b in re.findall(r"([MLHV])([\d.]+)(?: ([\d.]+))?", d.replace("L ", "L")):
-                x, y = (float(a), float(b)) if c in "ML" else (float(a), y) if c == "H" else (x, float(a))
-                pts.append(f"{f(32 + (x - 32) * 0.66)},{f(32 + sign * (y - 50.6) * 0.56)}")
-            out.append("M" + " L".join(pts) + " Z")
-        return out
-    twin = "".join(shape(d, BLOOD, 2) for d in small(-1))
-    return deep("#0c0a0d", "", pieces(small(1)), small(1), twin, 67)
+    eye = (shape("M17.6 19.4 Q32 5.6 46.4 19.4 Q32 32.4 17.6 19.4 Z", BONE)
+           + dot(32, 19, 5.9, BLOOD) + shape("M32 14.4 Q34.2 19 32 23.6 Q29.8 19 32 14.4 Z", "#000", 0.6))
+    return deep("#0c0a0d", "", pieces(low), low, eye, 67)
 
 def mark_mech(take):
     """r231 of rimworld-miningworld, its mechanitor sub mod (what cogitite makes for them, then
@@ -496,9 +478,13 @@ if __name__ == "__main__":
         with open(sys.argv[2], "w", newline="\n") as fh:
             fh.write(mark_royalty())
         sys.exit()
-    if sys.argv[1] in ("--anomaly", "--mech"):
+    if sys.argv[1] == "--anomaly":
         with open(sys.argv[2], "w", newline="\n") as fh:
-            fh.write({"--anomaly": mark_anomaly, "--mech": mark_mech}[sys.argv[1]](sys.argv[3]))
+            fh.write(mark_anomaly())
+        sys.exit()
+    if sys.argv[1] == "--mech":
+        with open(sys.argv[2], "w", newline="\n") as fh:
+            fh.write(mark_mech(sys.argv[3]))
         sys.exit()
     if sys.argv[1] == "--modlists":
         with open(sys.argv[2], "w", newline="\n") as fh:
