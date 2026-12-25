@@ -5,7 +5,6 @@ tagline = "Chickens, drills, and very little restraint."
 accent = "#e0705a"
 base = "https://simonbedardprog.com/rimworld/"
 public_repos = ["RimWorld_Mods"]   # ours on GitHub a visitor can open: no link goes to any other
-home = "bands"            # bands | wall
 
 pitch = "Mods for RimWorld 1.7, by JavaKhanStudio. Pick one."
 

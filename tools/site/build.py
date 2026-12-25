@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """build.py: the mods' pages joined into one website, a folder of static files.
 
-  tools/site/build.py [--home bands|wall] [--out DIR]
+  tools/site/build.py [--out DIR]
 
 Reads docs/site/site.toml and each mod's page.toml (tools/present/present.py draws the pages) and
 writes _site/rimworld/: index.html, one folder per mod, fonts/, 404.html. The folder carries the
@@ -16,7 +16,6 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/present"))
 import present  # noqa: E402
 
-HOMES = ("bands", "wall")
 OURS = re.compile(r'<a href="https://github\.com/JavaKhanStudio/([^"/]+)[^"]*">(.*?)</a>')
 
 
@@ -32,17 +31,14 @@ def head(css, title, words, url, image):
             f'<meta property="og:url" content="{e(url)}"><meta property="og:image" content="{e(image)}">\n')
 
 
-def poster(m, home):
+def poster(m):
     """One mod on the home page: its own hero in its own colour, the whole of it a link."""
     p = m["p"]
     art = re.sub(r'href="(art/)', rf'href="{m["slug"]}/\1', p.get("hero", ""))
     art = re.sub(r'src="(art/)', rf'src="{m["slug"]}/\1', art)
     block = present.title_block({**p, "hero": art}, "hero").replace("<h1>", "<h2>").replace("</h1>", "</h2>")
-    line = f'<p class="line">{present.to_html(p["tagline"])}</p>' if home == "wall" else ""
+    line = f'<p class="line">{present.to_html(p["tagline"])}</p>'
     go = '<span class="go">See the mod</span>'
-    if home == "bands":
-        block = block.removesuffix("</div></div>") + go + "</div></div>"
-        go = ""
     colours = f'--accent: {p["accent"]}; --accent2: {p.get("accent2", p["accent"])}'
     return f'<a class="mod" href="{m["slug"]}/" style="{html.escape(colours)}">{block}{line}{go}</a>'
 
@@ -66,11 +62,9 @@ def check(out, public):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--home", choices=HOMES)
     ap.add_argument("--out", type=Path, default=ROOT / "_site")
     a = ap.parse_args()
     s = tomllib.loads((ROOT / "docs/site/site.toml").read_text(encoding="utf-8"))
-    home = a.home or s["home"]
     out = a.out.resolve() / "rimworld"
     shutil.rmtree(out, ignore_errors=True)
     out.mkdir(parents=True)
@@ -114,7 +108,7 @@ def main():
             '<p>Our art is <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, '
             'our code <a href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL-3.0</a>.</p></footer>')
     style = present.styles(s, look, "").replace(".hero h1", ".hero :is(h1, h2)")
-    body = f'{top}\n<div class="{home}">{"".join(poster(m, home) for m in mods)}</div>\n{foot}'
+    body = f'{top}\n<div class="wall">{"".join(poster(m) for m in mods)}</div>\n{foot}'
     first = f"{s['base']}{mods[0]['slug']}/preview.png"
     (out / "index.html").write_text(present.document(
         f"{s['name']} by JavaKhanStudio", style, body, "site home",
@@ -125,7 +119,7 @@ def main():
                                   "site home", f"<style>{css}</style>"), encoding="utf-8")
     check(out, s["public_repos"])
     size = sum(f.stat().st_size for f in out.rglob("*") if f.is_file())
-    print(f"{len(mods)} mods, home '{home}', {size / 1e6:.1f} MB -> {out}")
+    print(f"{len(mods)} mods, {size / 1e6:.1f} MB -> {out}")
 
 
 if __name__ == "__main__":
