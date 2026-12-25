@@ -13,6 +13,9 @@ home page, a wall of posters (r94). A new mod on it is his to say.
 - **A mod's page**: its own `page.toml` (`docs/pages.md`), read from the mod's repo beside this one.
   The site adds the way home, the search and share lines, and "Not on the Steam Workshop yet" until
   `workshop` is set.
+- **For search engines**: `sitemap.xml`, and on each page a schema.org block that says only what
+  About.xml, page.toml and LICENSE hold (no price, no rating, no install link before the Workshop).
+  The build refuses a page the sitemap misses. robots.txt is the main site's, not ours.
 - **Private repos**: a link to a repo of ours that is not in `public_repos` becomes a link to that
   mod's page, or plain words. Add the repo there the day it is made public.
 
@@ -34,6 +37,8 @@ tools/site/build.py
 tools/site/probe.sh https://simonbedardprog.com
 ```
 
-Commit and push first, here and in the mods' repos: the site is built from the checkouts as they are.
+Commit and push first, here and in the mods' repos: the site is built from the checkouts as they are,
+another session's half-done edits included. If `git status` shows any, build and deploy from a worktree
+of `origin/main` beside this folder (`git worktree add --detach ../RimWorld_Mods-r<N> origin/main`).
 Deploy again after a change to a mod's page.toml or art, to a look, or to `site.toml`.
 Pushing `main` publishes nothing.
