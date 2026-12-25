@@ -8,10 +8,11 @@ using Verse;
 namespace HiddenPictureTest
 {
     /// <summary>Takes a picture of the main menu, then one of the quick test's map, in a run that shows no window
-    /// (rimworld-miningworld r98). Headless, the rehearsal, it goes the same way and takes none.</summary>
+    /// (rimworld-miningworld r98). The map is taken twice: with the mouse put on the Architect button, whose tooltip must show, then
+    /// with run-sandbox's hold, which must clear it (r219). Headless, the rehearsal, it goes the same way and takes none.</summary>
     public class HiddenPictureTestMod : Mod
     {
-        static bool menuDone, done;
+        static bool menuDone, tipDone, done;
         static float since = -1f;
         static string waitingFor;
 
@@ -38,11 +39,24 @@ namespace HiddenPictureTest
 
         internal static void AtMap()
         {
-            if (done || Find.CurrentMap == null || !Shot("map", 3f)) return;
+            if (done || Find.CurrentMap == null || LongEventHandler.AnyEventNowOrWaiting) return;
+            if (!tipDone)
+            {
+                // Where a real mouse resting at the bottom left would be; queued once, as the game does at its start.
+                if (since < 0f) UnityEngine.InputSystem.InputSystem.QueueMouseMove(new Vector2(60f, 17f));
+                if (!Shot("tooltip", 3f)) return;
+                tipDone = true;
+                // By name: run-sandbox is a test rail of tools/run-game.sh, not a reference.
+                AccessTools.Method("RunSandbox.RunSandboxMod:HoldMouse").Invoke(null, null);
+                return;
+            }
+            if (!Shot("map", 3f)) return;
             done = true;
             Log.Message("[hidden-picture] done");
             Root.Shutdown();
         }
+
+        static int Tips() => ((System.Collections.IDictionary)AccessTools.Field(typeof(TooltipHandler), "activeTips").GetValue(null)).Count;
 
         /// <summary>Once nothing loads any more, waits, takes the picture, and is true when its file is there.</summary>
         static bool Shot(string name, float settle)
@@ -56,7 +70,7 @@ namespace HiddenPictureTest
                 if (now - since < settle) return false;
                 waitingFor = Path.Combine(GenFilePaths.SaveDataFolderPath, $"hidden-{name}.png");
                 since = now;
-                Log.Message($"[hidden-picture] {name}: screen {Screen.width}x{Screen.height}, volume {AudioListener.volume}");
+                Log.Message($"[hidden-picture] {name}: screen {Screen.width}x{Screen.height}, volume {AudioListener.volume}, mouse {Input.mousePosition.x:0},{Input.mousePosition.y:0}, tooltips {Tips()}");
                 if (!GenCommandLine.CommandLineArgPassed("headless")) ScreenCapture.CaptureScreenshot(waitingFor);
             }
             bool there = File.Exists(waitingFor);

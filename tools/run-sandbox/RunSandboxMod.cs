@@ -43,6 +43,18 @@ namespace RunSandbox
                 FakeScreen();
                 NoAutosave();
             }
+            if (GenCommandLine.CommandLineArgPassed("NoWindow")) HoldMouse();
+        }
+
+        // A hidden run (RUN_GAME_HIDDEN) must give the same picture wherever Simon's mouse is
+        // (rimworld-miningworld r219). RimWorldWaylith's GlfwInputBridge reads the real mouse once, as it
+        // starts; after that only the window's own events move it, and Windows sends none to a hidden
+        // window. So one move off the screen, after that first read, holds for the run: no tooltip, no
+        // lit button, no cell under the mouse. A test that moves the mouse itself still can.
+        public static void HoldMouse()
+        {
+            UnityEngine.InputSystem.InputSystem.QueueMouseMove(new Vector2(-10000f, -10000f));
+            Log.Message("[RunSandbox] hidden run: mouse held off the screen");
         }
 
         // The autosave is a synchronous long event, which waits until its "Autosaving" box was drawn:
