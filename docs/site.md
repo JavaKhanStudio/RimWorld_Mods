@@ -35,7 +35,11 @@ from this folder. `whoami` there names his account; if it does not, the sign-in 
 tools/site/build.py
 /mnt/c/Windows/System32/cmd.exe /c "npx -y wrangler@4 deploy --config tools/site/wrangler.jsonc"
 tools/site/probe.sh https://simonbedardprog.com
+tools/site/indexnow.py          # after a deploy that adds a page or changes its words
 ```
+
+`indexnow.py` gives the live sitemap to Bing, DuckDuckGo, Ecosia, Qwant and Yandex; Google does not
+take it. `--dry-run` checks the live site and sends nothing.
 
 Commit and push first, here and in the mods' repos: the site is built from the checkouts as they are,
 another session's half-done edits included. If `git status` shows any, build and deploy from a worktree

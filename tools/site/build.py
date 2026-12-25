@@ -4,7 +4,7 @@
   tools/site/build.py [--out DIR]
 
 Reads docs/site/site.toml and each mod's page.toml (tools/present/present.py draws the pages) and
-writes _site/rimworld/: index.html, one folder per mod, fonts/, 404.html, sitemap.xml. The folder carries the
+writes _site/rimworld/: index.html, one folder per mod, fonts/, 404.html, sitemap.xml, the IndexNow key. The folder carries the
 path it is served under, so Cloudflare needs no script (docs/site.md). Refuses a link to a private
 repo of ours, a local link or picture that is not in the folder, and a page the sitemap does not name.
 """
@@ -149,6 +149,7 @@ def main():
     urls = [s["base"]] + [f"{s['base']}{m['slug']}/" for m in mods]
     (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                      + "".join(f"<url><loc>{html.escape(u)}</loc></url>\n" for u in urls) + "</urlset>\n", encoding="utf-8")
+    (out / f"{s['indexnow_key']}.txt").write_text(s["indexnow_key"], encoding="utf-8")
     check(out, s["public_repos"], s["base"])
     size = sum(f.stat().st_size for f in out.rglob("*") if f.is_file())
     print(f"{len(mods)} mods, {size / 1e6:.1f} MB -> {out}")

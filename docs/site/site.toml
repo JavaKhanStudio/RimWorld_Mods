@@ -4,6 +4,7 @@ name = "RimWorld mods"
 tagline = "Chickens, drills, and very little restraint."
 accent = "#e0705a"
 base = "https://simonbedardprog.com/rimworld/"
+indexnow_key = "643994fda23b9006a4f87315e3b3143e"   # public: search engines read it on the site (tools/site/indexnow.py)
 public_repos = ["RimWorld_Mods"]   # ours on GitHub a visitor can open: no link goes to any other
 
 pitch = "Mods for RimWorld 1.7, by JavaKhanStudio. Pick one."
