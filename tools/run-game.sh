@@ -43,7 +43,8 @@
 # LocalLow (moved out), 8 if the game crashed but exited 0 (the run wrote a crash report).
 # 129, 130 or 143 if a signal (HUP, INT, TERM) stopped it: it stops its own game first, by PID,
 # and skips the LocalLow and crash-report checks (r93). KILL cannot be caught: the game stays.
-# 11 if a hidden run showed a window, or cannot prove that it did not (hidden-watch.log in the data folder).
+# 11 if a hidden run showed a window, or cannot prove that it did not (hidden-watch.log in the data folder);
+# its game is stopped at once if the watcher gives no sign of life for 10 s (r227).
 # 10 if tasklist.exe is missing or fails, so nothing can say whether Simon is playing.
 # Every crash report of the run is named on stderr.
 set -u
@@ -96,11 +97,23 @@ dotnet.exe build "$(wslpath -w "$repo/tools/run-sandbox/RunSandbox.csproj")" -no
   || { echo "run-sandbox did not build (${work#$repo/}/build.log): not starting" >&2; exit 6; }
 cp -r "$repo/tools/run-sandbox/mod/About" "$work/mod/"
 prefs="$data/Config/Prefs.xml"
-prefs_saved= watch_stop=
+prefs_saved= watch_stop= watcher=
+# Our own watcher, by the PID it wrote, if it does not end when asked: a hung one would stay for ever (r227).
+stop_watcher() {
+  [ -n "$watcher" ] || return 0
+  touch "$watch_stop"
+  local pid
+  for _ in {1..20}; do kill -0 "$watcher" 2>/dev/null || { watcher=; return 0; }; sleep 0.25; done
+  pid=$(tr -d '\r' <"$watch_log" 2>/dev/null | sed -n 's/^PID \([0-9]\+\)$/\1/p' | head -n1)
+  echo "the window watcher did not end: stopping it (powershell.exe pid ${pid:-unknown})" >&2
+  [ -n "$pid" ] && taskkill.exe /PID "$pid" /F >/dev/null 2>&1 </dev/null
+  kill "$watcher" 2>/dev/null
+  watcher=
+}
 cleanup() {
   rm -rf "${game_mods:?}/$sandbox"
   [ -n "$prefs_saved" ] && mv "$prefs_saved" "$prefs"
-  [ -n "$watch_stop" ] && touch "$watch_stop"
+  stop_watcher
 }
 trap cleanup EXIT
 rsync -r --delete "$work/mod/" "$game_mods/$sandbox/"
@@ -177,10 +190,11 @@ trap 'stopped HUP 129' HUP; trap 'stopped INT 130' INT; trap 'stopped TERM 143' 
 # A hidden run starts only once the watcher watches.
 if [ -n "${RUN_GAME_HIDDEN:-}" ]; then
   watch_log="$data/hidden-watch.log"
-  rm -f "$watch_log" "$data/hidden-watch.stop"
+  watch_alive="$data/hidden-watch.alive"
+  rm -f "$watch_log" "$data/hidden-watch.stop" "$watch_alive"
   watch_stop="$data/hidden-watch.stop"
   powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$(wslpath -w "$repo/tools/hidden-watch.ps1")" -Data "$data_w" \
-    -Log "$data_w\\hidden-watch.log" -Stop "$data_w\\hidden-watch.stop" \
+    -Log "$data_w\\hidden-watch.log" -Stop "$data_w\\hidden-watch.stop" -Alive "$data_w\\hidden-watch.alive" \
     -MaxSeconds $((timeout_s + 120)) >"$data/hidden-watch.out" 2>&1 </dev/null 213>&- &
   watcher=$!
   for _ in {1..120}; do grep -q '^READY' "$watch_log" 2>/dev/null && break; kill -0 $watcher 2>/dev/null || break; sleep 0.25; done
@@ -191,8 +205,24 @@ start=$(date +%s)
 ( cd "$game" && exec timeout "$timeout_s" ./RimWorld.exe $display -quicktest -QuitAfterBoot \
     -NoCrashDialog -savedatafolder="$data_w" ) >"$data/stdout.log" 2>&1 &
 job=$!
+# A hidden run nobody watches is worth nothing: end it when the watcher's number stops changing (not
+# the file's date: Windows and WSL keep two clocks).
+deaf=
+if [ -n "${RUN_GAME_HIDDEN:-}" ]; then
+  beat= beat_at=$SECONDS
+  while kill -0 "$job" 2>/dev/null; do
+    b=$(cat "$watch_alive" 2>/dev/null)
+    if [ "$b" != "$beat" ]; then beat=$b beat_at=$SECONDS
+    elif [ $((SECONDS - beat_at)) -ge 10 ]; then
+      echo "the window watcher gives no sign of life for 10 s: stopping the game" >&2
+      deaf=1; stop_game; break
+    fi
+    sleep 1
+  done
+fi
 wait "$job"
 rc=$?
+[ -n "$deaf" ] && rc=0  # stopped by us, not a failure of the game; no END line, so it exits 11
 job=
 echo "RimWorld exited $rc after $(( $(date +%s) - start ))s" >&2
 if [ $rc -eq 124 ]; then
@@ -221,6 +251,7 @@ if [ -n "${RUN_GAME_HIDDEN:-}" ]; then
   sed 's/^/hidden-watch: /' "$watch_log" >&2
   grep -q '^HIT' "$watch_log" && { echo "a window of the hidden run SHOWED on the desktop: do not use this mode until that is understood" >&2; unhidden=1; }
   grep -qE '^END games [1-9][0-9]* hidden-windows [1-9][0-9]* hits 0 .* created [1-9]' "$watch_log" || { echo "no proof that the hidden run stayed hidden" >&2; unhidden=1; }
+  stop_watcher
 fi
 
 # Crash reports: they go to $data/Crashes; any in LocalLow newer than the start is this run's

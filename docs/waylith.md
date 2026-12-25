@@ -217,7 +217,8 @@ instead: the engine creates its window hidden and never shows it (`EngineApplica
 writes the picture. Muted, 1600x900, no yes needed each time (Simon, r98); it uses the graphics card,
 so only for a picture. `tools/hidden-watch.ps1` listens to Windows and looks at every window during
 the run, stops the game if one of its windows shows, and `run-game.sh` then exits 11, as it does when
-the watcher cannot prove the run stayed hidden. `tests/hidden-picture/run.sh` proved it on 2026-12-25:
+the watcher cannot prove the run stayed hidden; a watcher that hangs ends the game within 10 s
+(`tests/hidden-watch-hung/run.sh`, r227). `tests/hidden-picture/run.sh` proved it on 2026-12-25:
 the main menu and a map, no window shown, 34 s. `run-sandbox` holds the mouse off the screen, so
 where the real one is changes nothing; a test that wants it somewhere calls `InputSystem.QueueMouseMove`
 (rimworld-miningworld r219). The main menu names the Steam account: never publish that picture.

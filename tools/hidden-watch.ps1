@@ -3,16 +3,17 @@
 # keeps what came between two looks), and it looks at every window itself some 50 times a second. At the first window of this run's
 # game that is visible or in front it stops that game, by PID: the RimWorld.exe started with our data folder, never Simon's own.
 # The game's windows being created, hidden, reach it by the same road: "created" above 0 in END is the proof that it hears.
-# Writes READY once it watches, HIT for each window seen, then END with its counts, into -Log. Ends when the file -Stop appears.
+# Writes PID <its own> first, READY once it watches, HIT for each window seen, then END with its counts, into -Log. Ends when the file -Stop appears.
+# -Alive: a file whose number it changes every second it looks: run-game.sh ends the run when that stops (rimworld-miningworld r227).
 # -Control <process>: watch that program instead, stop nothing: proves the eyes work, on a window that is already open.
-param([string]$Data, [string]$Log, [string]$Stop, [int]$MaxSeconds = 1200, [string]$Control = '')
+param([string]$Data, [string]$Log, [string]$Stop, [string]$Alive = '', [int]$MaxSeconds = 1200, [string]$Control = '')
 $ErrorActionPreference = 'Stop'
-Add-Type -ReferencedAssemblies System.Management -TypeDefinition @'
+Add-Content -Path $Log -Value "PID $PID"
+Add-Type -TypeDefinition @'
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
-using System.Management;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
@@ -35,6 +36,10 @@ public static class HiddenWatch
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr hwnd, StringBuilder s, int max);
     [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr hwnd, out RECT r);
 
+    [DllImport("kernel32.dll", SetLastError = true)] static extern IntPtr OpenProcess(uint access, bool inherit, uint pid);
+    [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
+    [DllImport("ntdll.dll")] static extern int NtQueryInformationProcess(IntPtr h, int what, IntPtr buffer, int size, out int needed);
+
     static string data, log, image;
     static bool control;
     static readonly Dictionary<uint, bool> ours = new Dictionary<uint, bool>(); // each process of that name: is it this run's?
@@ -43,6 +48,24 @@ public static class HiddenWatch
     static long maxGap;
 
     static void Write(string line) { File.AppendAllText(log, line + "\n"); }
+
+    // A process's command line, asked of the kernel (class 60, ProcessCommandLineInformation: a UNICODE_STRING, its text behind it).
+    // Not WMI: that question has no time limit and lets our own window events in while it waits, and twice the watcher stopped
+    // there or thereabouts, silent after READY (r227). Null when not told: asked again at the next look.
+    static string CommandLine(uint pid)
+    {
+        IntPtr h = OpenProcess(0x1000, false, pid); // PROCESS_QUERY_LIMITED_INFORMATION
+        if (h == IntPtr.Zero) return null;
+        const int size = 66000; // the longest a UNICODE_STRING can say, and its head
+        IntPtr b = Marshal.AllocHGlobal(size);
+        try
+        {
+            int needed;
+            if (NtQueryInformationProcess(h, 60, b, size, out needed) != 0) return null;
+            return Marshal.PtrToStringUni(Marshal.ReadIntPtr(b, IntPtr.Size), (ushort)Marshal.ReadInt16(b) / 2);
+        }
+        finally { Marshal.FreeHGlobal(b); CloseHandle(h); }
+    }
 
     static bool Ours(uint pid)
     {
@@ -53,9 +76,7 @@ public static class HiddenWatch
         catch (Exception) { return false; }
         if (!name.Equals(image, StringComparison.OrdinalIgnoreCase)) return false;
         if (control) return ours[pid] = true;
-        string line = null;
-        using (var s = new ManagementObjectSearcher("SELECT CommandLine FROM Win32_Process WHERE ProcessId=" + pid))
-            foreach (ManagementObject o in s.Get()) line = o["CommandLine"] as string;
+        string line = CommandLine(pid);
         if (line == null) return false; // not told yet: asked again at the next look
         return ours[pid] = (line.Replace("\"", "") + " ").Contains("-savedatafolder=" + data + " ");
     }
@@ -96,7 +117,7 @@ public static class HiddenWatch
         return true;
     }
 
-    public static void Run(string dataFolder, string logFile, string stopFile, int maxSeconds, string controlImage)
+    public static void Run(string dataFolder, string logFile, string stopFile, string aliveFile, int maxSeconds, string controlImage)
     {
         data = dataFolder; log = logFile; control = controlImage != ""; image = control ? controlImage : "RimWorld";
         EventProc onEvent = OnEvent; EnumProc onWindow = OnWindow;
@@ -104,7 +125,7 @@ public static class HiddenWatch
         if (shown == IntPtr.Zero || front == IntPtr.Zero) { Write("FAILED: Windows refused the hook"); return; }
         Write("READY");
         Stopwatch clock = Stopwatch.StartNew();
-        long last = 0;
+        long last = 0, beat = -1000;
         while (!File.Exists(stopFile) && clock.Elapsed.TotalSeconds < maxSeconds)
         {
             MSG m;
@@ -118,6 +139,11 @@ public static class HiddenWatch
             polls++;
             long now = clock.ElapsedMilliseconds;
             maxGap = Math.Max(maxGap, now - last); last = now;
+            if (aliveFile != "" && now - beat >= 1000)
+            {
+                beat = now;
+                try { File.WriteAllText(aliveFile, now.ToString()); } catch (IOException) { } // being read: the next one
+            }
             Thread.Sleep(15);
         }
         UnhookWinEvent(shown); UnhookWinEvent(front);
@@ -127,7 +153,7 @@ public static class HiddenWatch
     }
 }
 '@
-try { [HiddenWatch]::Run($Data, $Log, $Stop, $MaxSeconds, $Control) }
+try { [HiddenWatch]::Run($Data, $Log, $Stop, $Alive, $MaxSeconds, $Control) }
 catch { Add-Content -Path $Log -Value "FAILED: $_" }
 # Not "exit": PowerShell never ended after its last line (seen, r98), and run-game.sh waits for it, holding the game lock.
 [Diagnostics.Process]::GetCurrentProcess().Kill()
