@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Two slots for Mining world's own apparel layers, in XML only: the proof that a mod of ours can add one (r113).
+     The grid is 7 by 6 and full: these take two of the cells it holds for other mods (its placeholder slots). -->
+<Defs>
+  <Sandy_Detailed_RPG_Inventory.ItemSlotDef>
+    <defName>MiningWorldSlot_Charm</defName>
+    <label>Charm</label>
+    <xPos>1</xPos>
+    <yPos>1</yPos>
+    <validationOrder>9000</validationOrder>
+    <apparelLayers><li>MiningWorld_Charm</li></apparelLayers>
+  </Sandy_Detailed_RPG_Inventory.ItemSlotDef>
+  <Sandy_Detailed_RPG_Inventory.ItemSlotDef>
+    <defName>MiningWorldSlot_Over</defName>
+    <label>Over armor</label>
+    <xPos>5</xPos>
+    <yPos>1</yPos>
+    <validationOrder>9001</validationOrder>
+    <apparelLayers><li>MiningWorld_Over</li></apparelLayers>
+  </Sandy_Detailed_RPG_Inventory.ItemSlotDef>
+</Defs>
