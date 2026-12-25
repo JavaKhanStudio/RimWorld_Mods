@@ -20,7 +20,6 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 STEAM_MAX = 8000          # bytes: k_cchPublishedDocumentDescriptionMax
-MARKS = ("sticker", "ribbon", "title")   # how `mark` is drawn on the title picture
 PREVIEW_MAX = 1_000_000   # bytes: SetItemPreview, "must be under 1MB"
 DEFAULT_LOOK = "poster"   # Simon, r46
 
@@ -77,8 +76,6 @@ def load(page_dir, source=True):
         p.pop("source", None)
     p["about"] = about((page_dir / p.get("mod", "..")).resolve())
     p.setdefault("name", p["about"]["name"])
-    if p.get("mark_as", MARKS[0]) not in MARKS:
-        die(f"{f}: `mark_as` is one of {', '.join(MARKS)}")
     p["sections"] = p.pop("section", []) + closing(p)
     for s in p["sections"]:
         for c in s.get("card", []):
@@ -150,29 +147,18 @@ def card_words(c):
     return "\n".join(out)
 
 
-def mark(p):
-    """`mark = "Beta"`: (HTML inside the title, HTML over the whole picture). Take the line out and it is gone."""
-    if not p.get("mark"):
-        return "", ""
-    word, how = html.escape(p["mark"]), p.get("mark_as", MARKS[0])
-    if how == "title":
-        return f'<span class="mark-title"><i>(</i>{word}<i>)</i></span>', ""
-    tag = f'<b class="mark-{how}">{word}</b>'
-    return (tag, "") if how == "sticker" else ("", tag)
-
-
 def title_block(p, cls):
     art = f'<div class="hero-art">{p["hero"]}</div>' if p.get("hero") else ""
     over = p.get("over", "")
     # The mark is drawn, so the title leaves out the "(Beta)" that About.xml's name ends on.
     name = p["name"].removesuffix(f" ({p['mark']})") if p.get("mark") else p["name"]
-    in_title, on_top = mark(p)
-    words = "".join(f"<span>{html.escape(w)}</span> " for w in name.removeprefix(over).split()) + in_title
-    cls += f" marked-{p.get('mark_as', MARKS[0])}" if p.get("mark") else ""
+    ribbon = f'<b class="mark">{html.escape(p["mark"])}</b>' if p.get("mark") else ""
+    words = "".join(f"<span>{html.escape(w)}</span> " for w in name.removeprefix(over).split())
+    cls += " marked" if p.get("mark") else ""
     over = f'<p class="over">{html.escape(over)}</p>' if over else ""
     kind = "" if art else " no-art"
     return (f'<div class="{cls}{kind}">{art}<div class="hero-words">{over}<h1>{words}</h1>'
-            f'<p class="tagline">{to_html(p["tagline"])}</p></div>{on_top}</div>')
+            f'<p class="tagline">{to_html(p["tagline"])}</p></div>{ribbon}</div>')
 
 
 def styles(p, look, assets):

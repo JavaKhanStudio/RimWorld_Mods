@@ -4,6 +4,7 @@ mod = "../../../Mods/RimLib"
 tagline = "The part of our mods you never see."
 accent = "#7fa7c9"
 hero = "art/hero.svg"
+mark = "Beta"
 source = "https://github.com/JavaKhanStudio/RimWorld_Mods"
 
 pitch = """
