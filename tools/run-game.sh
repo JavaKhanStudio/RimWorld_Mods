@@ -39,7 +39,8 @@
 # Prints the path of the copied log. Exit code: 0 ok, 124 timed out, 9 the game failed (its
 # code and Windows fault are printed: never passed on, r42), 3 if RimWorld
 # is already running or the other run held the lock too long, 5 if LocalLow changed outside
-# Logs/, 6 if the sandbox mod could not be put in place, 7 if a crash report landed in
+# Logs/ or could not be listed after the run, 6 if the run could not be set up (the sandbox mod,
+# LocalLow's list, a hidden run's mute or watcher), 7 if a crash report landed in
 # LocalLow (moved out), 8 if the game crashed but exited 0 (the run wrote a crash report).
 # 129, 130 or 143 if a signal (HUP, INT, TERM) stopped it: it stops its own game first, by PID,
 # and skips the LocalLow and crash-report checks (r93). KILL cannot be caught: the game stays.
@@ -143,8 +144,12 @@ fi
 # its mtime moves when a Crashes/ made by the run is removed (r32), and a file added at its top
 # level is a line of its own anyway. Whole seconds: touch on /mnt/c keeps no more, and Crashes/
 # gets its mtime put back after a report is moved out of it (r44).
-manifest() { ( cd "$local_low" && find . -path ./Logs -prune -o -mindepth 1 -printf '%P\t%s\t%Ts\n' | sort ); }
-manifest >"$data/locallow-before.txt"
+# Listed by Windows: 1 s where find through /mnt/c takes 10 (r164). No END line = not the whole list.
+manifest() {  # manifest <file>: fails if the list is not whole
+  powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$(wslpath -w "$repo/tools/locallow-manifest.ps1")" \
+    -Root "$(wslpath -w "$local_low")" >"$1" </dev/null && [ "$(tail -n1 "$1")" = END ]
+}
+manifest "$data/locallow-before.txt" || { echo "could not list LocalLow, so nothing could prove the run left it alone: not starting" >&2; exit 6; }
 had_crashes=0; [ -d "$local_low/Crashes" ] && { had_crashes=1; crashes_mtime=$(stat -c %y "$local_low/Crashes"); }
 
 # %p is the pid, filled in by the game. WSLENV hands the variable to a Windows program.
@@ -286,8 +291,10 @@ run_crashes=$(reports "$data/Crashes" | while IFS= read -r -d '' f; do
   s=$(summary "$f"); echo "crash report of this run: ${f#$repo/}${s:+ ($s)}"; done)
 [ -n "$run_crashes" ] && { echo "$run_crashes" >&2; [ $rc -eq 0 ] && rc=8; }
 
-manifest >"$data/locallow-after.txt"
-if ! cmp -s "$data/locallow-before.txt" "$data/locallow-after.txt"; then
+if ! manifest "$data/locallow-after.txt"; then
+  echo "could not list LocalLow after the run: nothing proves that it was left alone" >&2
+  locallow_changed=1
+elif ! cmp -s "$data/locallow-before.txt" "$data/locallow-after.txt"; then
   echo "LocalLow CHANGED outside Logs/ during this run (r23): Simon's data was written. Lines (< before, > after):" >&2
   diff "$data/locallow-before.txt" "$data/locallow-after.txt" | grep '^[<>]' >&2
   locallow_changed=1

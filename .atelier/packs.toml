@@ -67,7 +67,8 @@ A worker session's PATH has no Windows folder: source tools/windows-path.sh befo
 tools/build.sh: every Source/<Mod>/<Mod>.csproj -> Mods/<Mod>/1.7/Assemblies/<Mod>.dll.
 --repo DIR builds a mod that is its own repo into DIR/1.7/Assemblies/ against this RimLib.
 A new Source/ project goes in RimWorld_Mods.slnx too: Health builds that for cs_warnings.
-tools/deploy.sh rsyncs only our folders into the game's Mods/: never clean that directory
+tools/deploy.sh mirrors only our folders into the game's Mods/ (Robocopy, by size and date; exit 1-3 is
+success, its words are French; rsync only when a side is a WSL folder, r164): never clean that directory
 (Simon's ToolkitUtils is there). --repo DIR ships About, LoadFolders.xml, 1.*, Defs, Patches,
 Languages, Textures, Sounds and deletes anything else in that mod's game folder, except
 About/PublishedFileId.txt (the Workshop number; tests/deploy-workshop-id): commit it when told.
