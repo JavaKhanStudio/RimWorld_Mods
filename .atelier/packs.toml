@@ -88,6 +88,11 @@ A run-game.sh stopped by TERM/INT/HUP stops its own game, by PID (129/130/143); 
 A picture: RUN_GAME_HIDDEN=<ticket> draws at 1600x900, muted, with no window on the desktop; no yes
 needed (Simon, miningworld r98). Example tests/hidden-picture; exit 11 = a window showed: stop using it.
 RUN_GAME_WINDOWED=<ticket> opens a real window: only with Simon's yes on that ticket.
+A new game test uses the shared kit, never its own runner, Check() or waits: tools/testkit (r165). Copy
+tests/testkit (run.sh, .csproj, mod/About); kit.sh's header lists the shell steps, TestKit.cs the C# ones:
+Check, Play (ticks; Until is only for loads), SteadyColonist, Put, Clear, Feed, SaveAndLoad. It holds
+weather, wild animals and the storyteller: a test that studies one overrides Holds. No fixed seed (r101).
+After a change to the kit: tests/testkit/run.sh, and with --control, which must see it go red.
 """
 
 [tags.art]

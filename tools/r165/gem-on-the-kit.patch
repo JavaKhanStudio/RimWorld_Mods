@@ -1,0 +1,202 @@
+diff --git a/tests/gem/GemTest.cs b/tests/gem/GemTest.cs
+index 5fb6510..b656b9f 100644
+--- a/tests/gem/GemTest.cs
++++ b/tests/gem/GemTest.cs
+@@ -13,57 +13,16 @@ using Verse;
+ 
+ namespace MiningWorldGemTest
+ {
+-    public class GemTestMod : Mod
++    public partial class GemTest : GameTest
+     {
+-        public GemTestMod(ModContentPack content) : base(content) =>
+-            new Harmony("javakhanstudio.miningworldgemtest").PatchAll(typeof(GemTestMod).Assembly);
+-    }
+-
+-    public partial class GemTest : GameComponent
+-    {
+-        const string SaveName = "MiningWorldGemTest";
++        public override string Tag => "MiningWorldTest";
+         const int Count = 200;
+-        public static bool Finished;
+-        static bool started;
+         /// <summary>GEM_STRESS of run.sh (r90): this many more gem picks are made first.</summary>
+         static int Stress => File.Exists(StressFile) ? int.Parse(File.ReadAllText(StressFile)) : 0;
+         static string StressFile => Path.Combine(GenFilePaths.SaveDataFolderPath, "gem-stress.txt");
+         /// <summary>GEM_LAYERS of run.sh (r260): this many layers a depth are counted instead of 4.</summary>
+         static int LayersEach => File.Exists(LayersFile) ? int.Parse(File.ReadAllText(LayersFile)) : 4;
+         static string LayersFile => Path.Combine(GenFilePaths.SaveDataFolderPath, "gem-layers.txt");
+-        static int ok, failed;
+-
+-        public GemTest(Game game) { }
+-
+-        public override void GameComponentUpdate()
+-        {
+-            if (started || Find.CurrentMap == null || LongEventHandler.AnyEventNowOrWaiting) return;
+-            started = true;
+-            _ = RunAsync(); // from the main thread: each await comes back to it
+-        }
+-
+-        static async Task RunAsync()
+-        {
+-            try { await ChecksAsync(); }
+-            catch (Exception e) { Check("no exception", false, e); }
+-            Log.Message($"[MiningWorldTest] at tick {Find.TickManager?.TicksGame}");
+-            Log.Message($"[MiningWorldTest] done: {ok} ok, {failed} failed");
+-            Finished = true;
+-            Root.Shutdown();
+-        }
+-
+-        internal static void Check(string what, bool pass, object seen)
+-        {
+-            if (pass) ok++; else failed++;
+-            Log.Message($"[MiningWorldTest] {(pass ? "ok  " : "FAIL")} {what} ({seen})");
+-        }
+-
+-        static async Task<bool> Until(Func<bool> condition, int seconds)
+-        {
+-            for (int i = 0; i < seconds * 20 && !condition(); i++) await Task.Delay(50);
+-            return condition();
+-        }
+-
+         static CompGem Make() => ThingMaker.MakeThing(GemDefOf.MiningWorld_RoughGem).TryGetComp<CompGem>();
+         static bool Big(CompGem gem) => gem.Size.defName == "MiningWorld_GemBig";
+         static string Of(CompGem gem) => $"{gem.Size.defName}: {string.Join(", ", gem.Traits.Select(t => t.defName))}; {gem.parent.HitPoints} hp, {gem.parent.MarketValue}";
+@@ -208,14 +167,8 @@ namespace MiningWorldGemTest
+         static string Histogram(IEnumerable<string> names) => string.Join(", ", names.GroupBy(n => n).OrderByDescending(g => g.Count()).Select(g => $"{g.Count()} {g.Key}"));
+         static float Factor(CompGem gem, StatDef stat) => gem.Traits.Aggregate(gem.Size.statFactors.GetStatFactorFromList(stat), (f, t) => f * t.statFactors.GetStatFactorFromList(stat));
+ 
+-        static async Task ChecksAsync()
++        public override async Task ChecksAsync(Map surface)
+         {
+-            Map surface = Find.CurrentMap;
+-            // The daily autosave, at tick 60000, waits until its "Autosaving" box is drawn. A headless game draws nothing:
+-            // it stays paused for good (r90). A slow colonist is still at work by then.
+-            Prefs.AutosaveIntervalDays = 1000f;
+-            DebugSettings.enableStoryteller = false; // days are played here: no raid, no illness, nobody lost to chance
+-
+             if (System.IO.File.Exists(System.IO.Path.Combine(GenFilePaths.SaveDataFolderPath, "gem-only-trap.txt")))
+             {
+                 await TrapAsync(surface);
+@@ -316,15 +269,6 @@ namespace MiningWorldGemTest
+             Check("saved and loaded, every gem is the same", same == before.Count && after.Count == before.Count, $"{same} of {before.Count}");
+         }
+ 
+-        static async Task SaveAndLoad()
+-        {
+-            Game old = Current.Game;
+-            GameDataSaveLoader.SaveGame(SaveName);
+-            GameDataSaveLoader.LoadGame(SaveName);
+-            if (!await Until(() => Current.Game != old && Current.ProgramState == ProgramState.Playing && Find.CurrentMap != null && !LongEventHandler.AnyEventNowOrWaiting, 90))
+-                throw new Exception("the save did not load");
+-        }
+-
+         /// <summary>More gem rocks the deeper the layer, and better gems in them (r58). All in bare caves: a Shard Hollow,
+         /// which chance may draw at some depths only, has gems of its own (r260).</summary>
+         static void ByDepth(Map surface, Pawn miner)
+@@ -1014,11 +958,4 @@ namespace MiningWorldGemTest
+             };
+         }
+     }
+-
+-    // -QuitAfterBoot (fixed in run-game.sh) shuts the game 180 frames after boot: held until the test is done.
+-    [HarmonyPatch(typeof(Root), nameof(Root.Shutdown))]
+-    static class HoldShutdown
+-    {
+-        static bool Prefix() => GemTest.Finished;
+-    }
+ }
+diff --git a/tests/gem/MiningWorldGemTest.csproj b/tests/gem/MiningWorldGemTest.csproj
+index 9a4fff4..c1f26ca 100644
+--- a/tests/gem/MiningWorldGemTest.csproj
++++ b/tests/gem/MiningWorldGemTest.csproj
+@@ -1,21 +1,8 @@
+ <Project Sdk="Microsoft.NET.Sdk">
+-  <!-- A test mod, never deployed by deploy.sh: built and run only by tests/gem/run.sh (r7), out of tree.
+-       Modelled on tests/layer/MiningWorldLayerTest.csproj. -->
+-  <PropertyGroup>
+-    <TargetFramework>net10.0</TargetFramework>
+-    <AssemblyName>MiningWorldGemTest</AssemblyName>
+-    <LangVersion>latest</LangVersion>
+-    <Nullable>disable</Nullable>
+-    <ImplicitUsings>disable</ImplicitUsings>
+-    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+-    <GenerateDependencyFile>false</GenerateDependencyFile>
+-    <GameDir Condition="'$(GameDir)' == ''">E:\steam\steamapps\common\RimWorld</GameDir>
+-    <HarmonyDir Condition="'$(HarmonyDir)' == ''">E:\steam\steamapps\workshop\content\294100\2009463077\1.7\Assemblies</HarmonyDir>
+-  </PropertyGroup>
++  <!-- A test mod, never deployed by deploy.sh: built and run only by tests/gem/run.sh (r7), out of tree, on the shared test kit
++       (../RimWorld_Mods/tools/testkit). -->
++  <Import Project="$(TestKitDir)TestKit.props" />
+   <ItemGroup>
+-    <Reference Include="Assembly-CSharp" HintPath="$(GameDir)\Assembly-CSharp.dll" Private="false" />
+-    <Reference Include="UnityStubs" HintPath="$(GameDir)\UnityStubs.dll" Private="false" />
+-    <Reference Include="0Harmony" HintPath="$(HarmonyDir)\0Harmony.dll" Private="false" />
+     <Reference Include="MiningWorld" HintPath="..\..\1.7\Assemblies\MiningWorld.dll" Private="false" />
+   </ItemGroup>
+ </Project>
+diff --git a/tests/gem/run.sh b/tests/gem/run.sh
+index d3ccdea..acd2d60 100755
+--- a/tests/gem/run.sh
++++ b/tests/gem/run.sh
+@@ -14,52 +14,22 @@
+ set -u
+ here=$(cd "$(dirname "$0")" && pwd)
+ repo=$(cd "$here/../.." && pwd)
+-mods=${RIMWORLD_MODS:-$(cd "$repo/../RimWorld_Mods" && pwd)} || { echo "FAIL: ../RimWorld_Mods not found" >&2; exit 2; }
+-[ -n "${GAME_LOCK_HELD:-}" ] || exec "$mods/tools/with-game-lock.sh" "$here/run.sh"
+-name=MiningWorldGemTest; package=javakhanstudio.miningworldgemtest
+-work="$repo/_scratch/gem"
+-installed="${GAME_MODS:-/mnt/e/steam/steamapps/common/RimWorld/Mods}/$name"
+-trap 'rm -rf "$installed"' EXIT
+-step() { local out; out=$("$@" 2>&1) || { grep -m5 error <<<"$out"; echo "FAIL: $*" >&2; return 1; }; }
+-both() { local ok=0; wait "$1" || ok=1; wait "$2" || ok=1; [ $ok = 0 ] || exit 1; }
+-
+-rm -rf "$work" && mkdir -p "$work/mod/1.7/Assemblies" "$work/seed"
+-# Side by side where one does not read what the other writes: each build needs the dll of the one before.
+-step "$mods/tools/build.sh" || exit 1
+-step "$mods/tools/deploy.sh" RimLib & one=$!
+-step "$mods/tools/build.sh" --repo "$repo" & two=$!
+-both $one $two
+-step "$mods/tools/deploy.sh" --repo "$repo" & one=$!
+-step dotnet.exe build "$(wslpath -w "$here/$name.csproj")" -nologo -v:q \
+-  -p:BaseIntermediateOutputPath="$(wslpath -w "$work")\\obj\\" -p:OutputPath="$(wslpath -w "$work/mod/1.7/Assemblies")\\" & two=$!
+-both $one $two
+-rm -f "$work/mod/1.7/Assemblies/"*.pdb
+-cp -r "$here/mod/About" "$work/mod/"
+-rsync -r --delete "$work/mod/" "$installed/"
+-
+-# RimWorld_Mods' mod list with Odyssey, which the drill needs (r4), and no other expansion.
+-cp -r "$mods/tools/gamedata/." "$work/seed/"
+-sed -i "/<activeMods>/,/<\/activeMods>/{/ludeon.rimworld\.[^o]/d}
+-s#    <li>javakhanstudio.rimlib</li>#&\n    <li>javakhanstudio.miningworld</li>\n    <li>$package</li>#" "$work/seed/Config/ModsConfig.xml"
+-grep -q "$package" "$work/seed/Config/ModsConfig.xml" || { echo "FAIL: mod list not edited" >&2; exit 1; }
++mods=${RIMWORLD_MODS:-$repo/../RimWorld_Mods}
++kit_tag=MiningWorldTest; kit_faults="$repo/tests/game-faults.sh"
++. "$mods/tools/testkit/kit.sh" || exit 2
++kit_start "$@"
++kit_build "$repo"
++kit_seed odyssey # which the drill needs (r4)
+ 
+ rm -f "$mods/_scratch/gamedata/cards.json" "$mods/_scratch/gamedata/rows.json" "$mods/_scratch/gamedata/trait.json" "$mods/_scratch/gamedata/gem-stress.txt" "$mods/_scratch/gamedata/gem-layers.txt" "$mods/_scratch/gamedata/"gem-only-{trap,armour,furniture}.txt
+ [ -z "${GEM_STRESS:-}" ] || echo "$GEM_STRESS" >"$work/seed/gem-stress.txt"
+ [ -z "${GEM_ONLY:-}" ] || touch "$work/seed/gem-only-$GEM_ONLY.txt"
+ [ -z "${GEM_LAYERS:-}" ] || echo "$GEM_LAYERS" >"$work/seed/gem-layers.txt"
+-log=$(RUN_GAME_TIMEOUT=${RUN_GAME_TIMEOUT:-180} RUN_GAME_SEED="$work/seed" "$mods/tools/run-game.sh") \
+-  || { echo "FAIL: run-game.sh exited $?" >&2; grep -F '[MiningWorldTest] ' "$mods/_scratch/gamedata/Player.log" | tail -5; exit 1; }
+-cp "$log" "$work/Player.log"; log="$work/Player.log"
+-echo "log: $log"
+-
+-rc=0
+-grep -E '\[MiningWorld(Test)?\] ' "$log" | sed 's/^/     /'
+-grep -qE '\[MiningWorldTest\] done: [0-9]+ ok, 0 failed' "$log" || { echo "FAIL the checks did not all pass (or never ran)"; rc=1; }
+-if "$repo/tests/game-faults.sh" "$log" | grep -v '\[MiningWorldTest\] ok' | grep -niE 'exception|\bERROR\b|MiningWorld.*(could not|\bWARN)'; then echo "FAIL errors in the log"; rc=1; fi
++kit_run 180
++kit_read
+ if [ -z "${GEM_ONLY:-}" ]; then
+ cp "$mods/_scratch/gamedata/cards.json" "$work/" && python3 "$repo/tests/renders/r7/cards.py" "$work/cards.json" "$work/cards.png" || rc=1
+ cp "$mods/_scratch/gamedata/trait.json" "$work/" && python3 "$repo/tests/renders/r7/cards.py" "$work/trait.json" "$work/trait.png" || rc=1
+ cp "$mods/_scratch/gamedata/rows.json" "$work/" && python3 "$repo/tests/renders/r100/rows.py" "$work/rows.json" "$work/rows.png" || rc=1
+ fi
+-[ $rc -eq 0 ] && echo "ok   every check passed, no error in the log"
+ exit $rc

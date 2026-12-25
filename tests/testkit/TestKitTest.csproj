@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The shared test kit's own test, never deployed by deploy.sh: built and run only by tests/testkit/run.sh (r165). -->
+  <Import Project="$(TestKitDir)TestKit.props" />
+</Project>
