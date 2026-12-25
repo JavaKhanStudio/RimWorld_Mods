@@ -14,7 +14,7 @@ Usage: python draw.py <outdir>          (writes a.svg b.svg c.svg)
        python draw.py --ideology <file> (rimworld-miningworld-ideology's mark, its r71)
        python draw.py --royalty <file> (rimworld-miningworld-royalty's mark, r196)
        python draw.py --anomaly <file> (rimworld-miningworld-anomaly's mark, r228 of rimworld-miningworld)
-       python draw.py --mech <file> a|b|c (takes of rimworld-miningworld-mech's mark, r231)"""
+       python draw.py --mech <file> (rimworld-miningworld-mech's mark, r231 of rimworld-miningworld)"""
 import math, re, sys, os
 
 HEAD = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
@@ -380,11 +380,6 @@ def limb(points, w0, w1, fill):
             f'  <circle cx="{f(x)}" cy="{f(y)}" r="{f(w1 / 2 + 1.1)}" fill="#000"/>\n'
             f'  <path d="{d}" fill="{fill}"/>\n  <circle cx="{f(x)}" cy="{f(y)}" r="{f(w1 / 2)}" fill="{fill}"/>\n')
 
-def bend(a, b, c, n=14):
-    """Points along a curve from a to c, pulled toward b."""
-    return [tuple((1 - t) ** 2 * p + 2 * t * (1 - t) * q + t * t * r for p, q, r in zip(a, b, c))
-            for t in (i / n for i in range(n + 1))]
-
 def mark_anomaly():
     """r228 of rimworld-miningworld, its Anomaly sub mod (the Hum, which frightens some and draws
     others, and three wrong places of the deep): the drill opens an eye, Simon's pick of three."""
@@ -393,26 +388,16 @@ def mark_anomaly():
            + dot(32, 19, 5.9, BLOOD) + shape("M32 14.4 Q34.2 19 32 23.6 Q29.8 19 32 14.4 Z", "#000", 0.6))
     return deep("#0c0a0d", "", pieces(low), low, eye, 67)
 
-def mark_mech(take):
+def mark_mech():
     """r231 of rimworld-miningworld, its mechanitor sub mod (what cogitite makes for them, then
-    mechs). No crown, which is Royalty's, no gene, which is Xeno's. Takes, until Simon picks:
-    a the drill become a mech, b a mech's claw holding the drill, c small mechs following it."""
+    mechs): the drill become a mech, Simon's pick of three. No crown, which is Royalty's, no gene,
+    which is Xeno's."""
     low = DRILL[1:]
-    if take == "a":
-        head = ["M20 13.6 H44 L46 17 V24.4 H18 V17 Z"]
-        arms = "".join(limb([(32 + s * 11.5, 28), (32 + s * 16.6, 31.6), (32 + s * 14.6, 38.4)], 4, 3.4, "#8fa3b5")
-                       for s in (-1, 1))
-        eyes = dot(26.2, 19, 3.4, GLOW) + dot(37.8, 19, 3.4, GLOW)
-        return deep("#2b5c8c", "", arms + pieces(low + head), low + head, eyes, 71)
-    if take == "b":
-        claw = "".join(shape(f"M{32 + s * 3} 13 L{32 + s * 12} 13.6 L{32 + s * 18} 21.6 L{32 + s * 15.4} 33.4 L{32 + s * 8.2} 36.4 "
-                             f"L{32 + s * 11.6} 30.4 L{32 + s * 12.6} 22.8 L{32 + s * 9} 18.6 L{32 + s * 3} 18.6 Z", "#8fa3b5")
-                       for s in (-1, 1))
-        hub = shape("M25.6 8.6 H38.4 V20.4 H25.6 Z", "#8fa3b5") + dot(32, 14.6, 3.5, GLOW)
-        return deep("#2b5c8c", "", pieces(low), low, claw + hub, 71)
-    mechs = "".join(shape(f"M{f(x - r)} {f(y + r * .9)} V{f(y)} A{f(r)} {f(r)} 0 0 1 {f(x + r)} {f(y)} V{f(y + r * .9)} Z", "#8fa3b5", 2)
-                    + dot(x, y, r * .5, GLOW, 1) for x, y, r in ((18.6, 40.2, 5.2), (45.4, 40.2, 5.2)))
-    return deep("#2b5c8c", "", pieces(DRILL), DRILL, mechs, 71)
+    head = ["M20 13.6 H44 L46 17 V24.4 H18 V17 Z"]
+    arms = "".join(limb([(32 + s * 11.5, 28), (32 + s * 16.6, 31.6), (32 + s * 14.6, 38.4)], 4, 3.4, "#8fa3b5")
+                   for s in (-1, 1))
+    eyes = dot(26.2, 19, 3.4, GLOW) + dot(37.8, 19, 3.4, GLOW)
+    return deep("#2b5c8c", "", arms + pieces(low + head), low + head, eyes, 71)
 
 def mark_modlists():
     """r88, rimworld-modlists (the catalogue of other people's mods, and the list for a run):
@@ -484,7 +469,7 @@ if __name__ == "__main__":
         sys.exit()
     if sys.argv[1] == "--mech":
         with open(sys.argv[2], "w", newline="\n") as fh:
-            fh.write(mark_mech(sys.argv[3]))
+            fh.write(mark_mech())
         sys.exit()
     if sys.argv[1] == "--modlists":
         with open(sys.argv[2], "w", newline="\n") as fh:
