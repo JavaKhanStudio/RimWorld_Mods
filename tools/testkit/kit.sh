@@ -126,7 +126,8 @@ kit_read() {
   [ -z "${TEST_REPEAT:-}" ] || { awk '/\] (turn [0-9]+ of|repeated) / { t = match($0, /turn [0-9]+ of/) ? substr($0, RSTART, RLENGTH - 3) ": " : "" } { print t $0 }' \
     "$clean" >"$clean.turns" && mv "$clean.turns" "$clean"; }
   # [Vulkan]: overlays of other programs on this machine, in a run with graphics (docs/waylith.md §3).
-  if grep -vF -e "[$kit_tag] ok" -e " ERROR [Vulkan] " "$clean" | { if [ -n "${kit_provoked:-}" ]; then grep -vE "$kit_provoked"; else cat; fi; } \
+  # A stack frame is not an error, whatever its method is called (SetException...): the line above it is (r260).
+  if grep -vF -e "[$kit_tag] ok" -e " ERROR [Vulkan] " "$clean" | grep -vE '^(turn [0-9]+: )? +at [^ ]+\(' | { if [ -n "${kit_provoked:-}" ]; then grep -vE "$kit_provoked"; else cat; fi; } \
       | grep -niE "exception|\bERROR\b|($kit_own).*(could not|\bWARN)"; then echo "FAIL errors in the log"; rc=1; fi
   [ $rc = 0 ] && echo "ok   every check passed, no error in the log"
   return $rc

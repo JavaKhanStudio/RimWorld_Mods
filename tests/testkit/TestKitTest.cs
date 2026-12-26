@@ -17,6 +17,7 @@ namespace TestKitTest
             if (Environment.GetEnvironmentVariable("TESTKIT_CONTROL") == "1")
             {
                 Check("a check that fails (--control)", false, "on purpose");
+                Log.Error("an error line (--control)");
                 throw new Exception("on purpose (--control)");
             }
 
@@ -30,6 +31,7 @@ namespace TestKitTest
             Check("and bare open soil", bare.All(c => c.GetTerrain(map) == TerrainDefOf.Soil && c.GetRoof(map) == null && !c.GetThingList(map).Any(t => t.def.destroyable)), bare);
 
             await Group("one in four", OneInFour);
+            await Below();
 
             IntVec3 mid = map.Center;
             Thing steel = Put(ThingDefOf.Steel, mid + new IntVec3(5, 0, 5), map, 40), wall = Put(ThingDefOf.Wall, mid + new IntVec3(-5, 0, 5), map);
@@ -65,6 +67,9 @@ namespace TestKitTest
             Check("SaveAndLoad: another game, the same colonist", loaded != map && Everybody(loaded).Any(p => p.ThingID == id), id);
             Check("and the holds still hold", Ran<WeatherDecider>(loaded, Hold.All) == false && !DebugSettings.enableStoryteller, Held);
         }
+
+        /// <summary>For --repeat (r260): the end of a repeated group, thrown through one more method, puts "TrySetException" in the stacks of the last lines.</summary>
+        static async Task Below() => await Group("one below", m => { Check("a map to play on", m != null, m); return Task.CompletedTask; });
 
         static int played;
 
