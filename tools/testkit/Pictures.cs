@@ -96,6 +96,7 @@ namespace TestKit
                     most = Math.Max(most, Time.deltaTime);
                     before?.Invoke(f);
                     for (int i = 0; i < 2; i++) Find.TickManager.DoSingleTick();
+                    Follow(2);
                     if (!Headless) ScreenCapture.CaptureScreenshot(File(f));
                     await Frame(Headless ? 0 : 34);
                 }
@@ -106,6 +107,19 @@ namespace TestKit
             for (int f = 0; f < frames; f++) if (await Written(File(f))) written++; else break;
             Check($"clip {name}", written == frames, $"{written} of {frames} frames, {frames / 30f:0.0} s");
             Check($"clip {name} at real speed", least > 0.0330f && most < 0.0337f, $"a frame's step from {least * 1000:0.0} to {most * 1000:0.0} ms");
+        }
+
+        /// <summary>What the game does to the look of its pawns after a frame's ticks, and skips when it is paused and ticked by hand (r261): each is
+        /// drawn where they are (PawnTweener follows at the game's speed, 0), then turns to where they walk, leans, and shakes off a blow.</summary>
+        static void Follow(int ticks)
+        {
+            CellRect view = Find.CameraDriver.CurrentViewRect.ExpandedBy(3);
+            foreach (Map map in Find.Maps)
+                foreach (Pawn p in map.mapPawns.AllPawnsSpawned)
+                {
+                    p.Drawer.tweener.ResetTweenedPosToRoot();
+                    p.ProcessPostTickVisuals(ticks, view);
+                }
         }
 
         /// <summary>The game runs by itself for that many ticks, drawing: in Play, which ticks by hand, nobody turns to where they walk (Mining world r267).</summary>

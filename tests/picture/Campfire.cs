@@ -15,11 +15,19 @@ public class Campfire : PictureScene
 
         Pawn walker = Put(SteadyColonist(), map.Center + new IntVec3(-5, 0, -2), map);
         IntVec3 from = walker.Position;
-        await Clip("walk", 60, f =>
+        float furthest = 0f; // from where they are to where they are drawn (r261)
+        int ten = 0, turned = 0;
+        await Clip("walk", 120, f =>
         {
             if (f == 5) walker.jobs.StartJob(JobMaker.MakeJob(JobDefOf.Goto, from + new IntVec3(10, 0, 0)), JobCondition.InterruptForced);
+            Vector3 off = walker.DrawPos - walker.Position.ToVector3Shifted();
+            furthest = Math.Max(furthest, Math.Max(Math.Abs(off.x), Math.Abs(off.z))); // by axis: a step may be diagonal
+            if (walker.Rotation == Rot4.East) turned++;
+            if (ten == 0 && walker.Position.x - from.x == 10) ten = f;
         });
-        Check("two seconds of clip are 120 ticks of walking", walker.Position.x - from.x is >= 2 and <= 10, walker.Position.x - from.x);
+        Check("the clip's ticks walk them 10 cells, at a walker's speed", ten is >= 50 and <= 119, $"there at frame {ten}");
+        Check("in every frame of the clip the walker is drawn within a cell of where they are", furthest is > 0.3f and < 1.05f, $"at most {furthest:0.00} cells off");
+        Check("they face where they walk", turned >= 40, $"east in {turned} frames");
 
         int tick = Find.TickManager.TicksGame;
         await Run(120);
