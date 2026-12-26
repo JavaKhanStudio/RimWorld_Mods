@@ -66,10 +66,37 @@ namespace TestKitTest
             Map loaded = Find.CurrentMap;
             Check("SaveAndLoad: another game, the same colonist", loaded != map && Everybody(loaded).Any(p => p.ThingID == id), id);
             Check("and the holds still hold", Ran<WeatherDecider>(loaded, Hold.All) == false && !DebugSettings.enableStoryteller, Held);
+            await Group("the last colonist dies", LastColonist);
         }
 
         /// <summary>For --repeat (r260): the end of a repeated group, thrown through one more method, puts "TrySetException" in the stacks of the last lines.</summary>
         static async Task Below() => await Group("one below", m => { Check("a map to play on", m != null, m); return Task.CompletedTask; });
+
+        /// <summary>The stranger in black is no incident of the storyteller's own clock: the death of the last colonist queues her (r262).</summary>
+        static async Task LastColonist(Map map)
+        {
+            IncidentQueue queue = Find.Storyteller.incidentQueue;
+            void KillTheOnlyOne()
+            {
+                Clear(map);
+                queue.Clear();
+                Put(SteadyColonist(), map.Center, map).Kill(null);
+            }
+            string Queued() => string.Join(", ", ((List<QueuedIncident>)AccessTools.Field(typeof(IncidentQueue), "queuedIncidents").GetValue(queue)).Select(q => q.FiringIncident.def.defName));
+
+            Held = Hold.All & ~Hold.Storyteller;
+            KillTheOnlyOne();
+            Check("the storyteller let go: the last colonist dies, and the stranger in black is on her way", Queued() == "StrangerInBlackJoin", Queued());
+            Held = Hold.All;
+            KillTheOnlyOne();
+            // An incident a test queues itself still comes.
+            queue.Add(IncidentDefOf.TraderCaravanArrival, Find.TickManager.TicksGame + 5000, StorytellerUtility.DefaultParmsNow(IncidentDefOf.TraderCaravanArrival.category, map));
+            string queued = Queued();
+            await Play(1000);
+            List<Pawn> here = Everybody(map);
+            Check("held: nobody comes in 1000 ticks", here.Count == 0, string.Join(", ", here.Select(p => $"{p.LabelShort} ({p.kindDef.defName})")));
+            Check("and what a test queues itself stays queued", Queued() == "TraderCaravanArrival", $"{queued}; 1000 ticks later {Queued()}");
+        }
 
         static int played;
 

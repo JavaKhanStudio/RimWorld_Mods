@@ -22,7 +22,8 @@ namespace TestKit
         Weather = 1,
         /// <summary>No wild animal comes, and those of the first map are taken away.</summary>
         Animals = 2,
-        /// <summary>No raid, illness or other incident of the storyteller's.</summary>
+        /// <summary>No raid, illness or other incident of the storyteller's, nor the stranger in black when the last colonist falls (r262).
+        /// What a test puts in the incident queue itself still comes.</summary>
         Storyteller = 4,
         All = Weather | Animals | Storyteller,
     }
@@ -329,7 +330,7 @@ namespace TestKit
         }
     }
 
-    // The four prefixes below skip the game's own method on purpose.
+    // The five prefixes below skip the game's own method on purpose.
     // -QuitAfterBoot (fixed in run-game.sh) shuts the game 180 frames after boot: held until the test is done.
     [HarmonyPatch(typeof(Root), nameof(Root.Shutdown))]
     static class HoldShutdown
@@ -348,6 +349,13 @@ namespace TestKit
     static class HoldWeather
     {
         static bool Prefix(Map ___map) => !Kit.Holding(Hold.Weather, ___map);
+    }
+
+    // The stranger in black: queued at the colonist's death, and the queue is played whatever DebugSettings.enableStoryteller says (r262).
+    [HarmonyPatch(typeof(StorytellerComp_Triggered), nameof(StorytellerComp_Triggered.Notify_PawnEvent))]
+    static class HoldTriggered
+    {
+        static bool Prefix() => (Kit.Held & Hold.Storyteller) == 0;
     }
 
     [HarmonyPatch(typeof(WildAnimalSpawner), nameof(WildAnimalSpawner.WildAnimalSpawnerTick))]
