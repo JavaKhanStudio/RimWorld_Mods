@@ -1,6 +1,7 @@
 // The C# part of the shared test kit (r165), compiled into each test by TestKit.props; kit.sh runs the game and reads the log.
 // A test is one class:   public class MyTest : GameTest { public override async Task ChecksAsync(Map map) { Check("...", true, seen); } }
 // Its [HarmonyPatch] classes are applied, and Kit's methods are in scope by their bare names.
+// A test red now and then: put its checks in a Group, and TEST_REPEAT=40 TEST_GROUP=<name> run.sh plays them 40 times in one game (r167).
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -80,8 +81,11 @@ namespace TestKit
                 Held = Test.Holds;
                 if (map != null) { Find.TickManager.Pause(); Calm(map); }
                 Say($"held: {Held}"); // a reader of the log sees what this test did not meet
-                await Test.ChecksAsync(map);
+                if (Repeat.Wanted && Repeat.Name == "") await Repeat.PlayAsync("the whole test", Test.ChecksAsync, map != null);
+                else await Test.ChecksAsync(map);
+                if (Repeat.Wanted && !Repeat.Done) Check($"a group named \"{Repeat.Name}\" to repeat", false, $"the test's groups: {string.Join(", ", Repeat.Skipped)}");
             }
+            catch (Repeat.Over) { }
             catch (Exception e) { Check("no exception", false, e); }
             Say($"at tick {Current.Game?.tickManager?.TicksGame}");
             Say($"done: {ok} ok, {failed} failed");
@@ -94,8 +98,20 @@ namespace TestKit
         /// <summary>One line in the log: what is proved, and what was seen, said on a pass too.</summary>
         public static void Check(string what, bool pass, object seen)
         {
+            if (Repeat.Turn > 0) { Repeat.Note(what, pass, seen); return; }
             if (pass) ok++; else failed++;
             Say($"{(pass ? "ok  " : "FAIL")} {what} ({seen?.ToString().Replace("\r", "").Replace("\n", " / ")})");
+        }
+
+        /// <summary>Checks that stand on their own, under a name TEST_GROUP can ask for (r167). Played once, in place, unless TEST_REPEAT is set:
+        /// then this group plays that many times, the test's other groups and all that comes after it do not play. Each turn starts from a
+        /// load of the game as the group met it, so take every Map, Thing and Pawn from the map given, never from a variable set
+        /// before the group. Only statics outlive a turn: a group that sets one puts it back.</summary>
+        public static async Task Group(string name, Func<Map, Task> checks)
+        {
+            if (!Repeat.Wanted || Repeat.Name == "") await checks(Test.AtMenu ? null : Find.CurrentMap);
+            else if (Repeat.Name != name) Repeat.Skipped.Add(name);
+            else { await Repeat.PlayAsync($"\"{name}\"", checks, !Test.AtMenu); throw new Repeat.Over(); }
         }
 
         /// <summary>For what takes real time and no tick, such as a load. For anything the game does in ticks: Play.</summary>
@@ -188,12 +204,92 @@ namespace TestKit
         /// <summary>Saves, loads that save and waits for it. Every Map, Thing and Pawn held from before is of the old game: find them again.</summary>
         public static async Task SaveAndLoad()
         {
-            Game old = Current.Game;
             GameDataSaveLoader.SaveGame(Tag);
-            GameDataSaveLoader.LoadGame(Tag);
+            await Load(Tag);
+        }
+
+        internal static async Task Load(string save)
+        {
+            Game old = Current.Game;
+            GameDataSaveLoader.LoadGame(save);
             if (!await Until(() => Current.Game != old && Current.ProgramState == ProgramState.Playing && Find.CurrentMap != null && !LongEventHandler.AnyEventNowOrWaiting, 90))
                 throw new Exception("the save did not load");
             Find.TickManager.Pause();
+        }
+    }
+
+    /// <summary>One group of checks, many times in one game, to find why it fails now and then (r167). kit.sh hands over the variables.</summary>
+    static class Repeat
+    {
+        /// <summary>Ends the test after its repeated group: what follows may need the groups that did not play.</summary>
+        internal class Over : Exception { }
+
+        static readonly int turns = Number("TEST_REPEAT", 0), limit = Number("TEST_LIMIT", 300);
+        /// <summary>The group asked for; empty for the whole test.</summary>
+        internal static readonly string Name = Environment.GetEnvironmentVariable("TEST_GROUP") ?? "";
+        internal static readonly List<string> Skipped = new List<string>();
+        internal static bool Wanted => turns > 0;
+        internal static bool Done;
+        /// <summary>The turn being played, from 1; 0 outside a turn.</summary>
+        internal static int Turn;
+
+        // Each check by its name, in the order met: the turns that reached it, and whether it passed there.
+        static readonly List<string> names = new List<string>();
+        static readonly Dictionary<string, Dictionary<int, bool>> seenIn = new Dictionary<string, Dictionary<int, bool>>();
+
+        static int Number(string variable, int usual) => int.TryParse(Environment.GetEnvironmentVariable(variable), out int n) ? n : usual;
+
+        internal static void Note(string what, bool pass, object seen)
+        {
+            if (!seenIn.TryGetValue(what, out Dictionary<int, bool> by)) { seenIn[what] = by = new Dictionary<int, bool>(); names.Add(what); }
+            by[Turn] = pass && (!by.TryGetValue(Turn, out bool before) || before); // checked twice in a turn: both must pass
+            if (!pass) Kit.Say($"turn {Turn} FAIL {what} ({seen?.ToString().Replace("\r", "").Replace("\n", " / ")})");
+        }
+
+        internal static async Task PlayAsync(string what, Func<Map, Task> checks, bool fresh)
+        {
+            Done = true;
+            string save = Kit.Tag + "-repeat"; // not Tag: the group may SaveAndLoad
+            if (fresh) GameDataSaveLoader.SaveGame(save);
+            Kit.Say($"repeat {what}: {turns} turns, {limit} s at most" + (fresh ? "" : "; at the menu nothing is made fresh between two turns"));
+            var clock = Stopwatch.StartNew();
+            int played = 0;
+            while (played < turns)
+            {
+                double each = played == 0 ? 0 : clock.Elapsed.TotalSeconds / played;
+                if (clock.Elapsed.TotalSeconds + each > limit) break;
+                Log.ResetMessageCount(); // the game logs nothing more after 10000 messages
+                Turn = played + 1;
+                Kit.Say($"turn {Turn} of {turns}");
+                try
+                {
+                    if (fresh)
+                    {
+                        await Kit.Load(save); // the first turn too: all of them start alike
+                        // A layer is drawn from the world's seed and its own ID, and the load gives the same IDs again (Mining world r184).
+                        Find.World.info.seedString += $" turn {Turn}";
+                    }
+                    Kit.HeldOn = _ => true;
+                    Kit.Held = Kit.Test.Holds;
+                    await checks(fresh ? Find.CurrentMap : null);
+                }
+                catch (Exception e) { Note("no exception", false, e); }
+                if (++played == 1) Kit.Say($"turn 1 took {clock.Elapsed.TotalSeconds:0.0} s: {turns} turns take about {clock.Elapsed.TotalSeconds * turns:0} s");
+            }
+            Turn = 0;
+            Kit.Say($"repeated {what}: {played} of {turns} turns in {clock.Elapsed.TotalSeconds:0} s, {clock.Elapsed.TotalSeconds / Math.Max(played, 1):0.0} s a turn"
+                + (played < turns ? $"; stopped at the limit (TEST_LIMIT={limit})" : ""));
+            foreach (string name in names)
+            {
+                Dictionary<int, bool> by = seenIn[name];
+                // Only failures are noted for it: a turn without one passed.
+                int reached = name == "no exception" ? played : by.Count;
+                int[] bad = by.Where(t => !t.Value).Select(t => t.Key).ToArray();
+                Kit.Check(name, bad.Length == 0, $"passed {reached - bad.Length} of {reached} turns" + (reached < played ? $", not reached in {played - reached}" : "")
+                    + (bad.Length > 0 ? $"; failed in {string.Join(" ", bad)}" : ""));
+            }
+            if (names.Count == 0) Kit.Check("the repeated checks ran", false, $"no check in {played} turns");
+            if (fresh) System.IO.File.Delete(GenFilePaths.FilePathForSavedGame(save));
         }
     }
 

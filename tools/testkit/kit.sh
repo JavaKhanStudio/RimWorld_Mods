@@ -11,6 +11,10 @@
 #   kit_read                 # prints the checks; rc=1 if one failed, none ran, or the log has an error
 #   exit $rc
 #
+# A test red now and then (r167): TEST_REPEAT=40 TEST_GROUP=<name> [TEST_LIMIT=300] tests/<it>/run.sh plays that Group of its
+# checks 40 times in one game, each turn from a fresh load, and says how often each check passed and what the failures saw. No
+# TEST_GROUP: the whole test. It stops before TEST_LIMIT seconds of turns, and holds the game lock all along.
+#
 # Beside run.sh: one <Test>.csproj (it imports TestKit.props) and mod/About/About.xml. Between two steps a test does what
 # is its own: a file in $work/seed lands in the run's data folder ($data), a picture is fetched after kit_run.
 # Pictures alone need no run.sh at all: tools/picture.sh (r166). A test that also takes some compiles Pictures.cs in its .csproj, calls
@@ -29,7 +33,24 @@ kit_step() { local out; out=$("$@" 2>&1) || { grep -m5 -i error <<<"$out" || tai
 kit_both() { local ok=0; wait "$1" || ok=1; wait "$2" || ok=1; [ $ok = 0 ] || exit 1; }
 kit_package() { grep -v '<li>' "$1/About/About.xml" | grep -v '^      ' | sed -n 's#.*<packageId>\(.*\)</packageId>.*#\1#p' | head -n1 | tr 'A-Z' 'a-z'; }
 
+# Said before the wait for the lock. What a turn took last time is kept out of $work, which each run empties.
+kit_repeat() {
+  local n=${TEST_REPEAT:-} limit=${TEST_LIMIT:-300} each what="the whole test"
+  [ -n "$n" ] || return 0
+  [[ $n =~ ^[1-9][0-9]*$ && $limit =~ ^[1-9][0-9]*$ ]] || kit_fail "TEST_REPEAT and TEST_LIMIT are whole numbers, not '$n' and '$limit'"
+  [ -z "${TEST_GROUP:-}" ] || what="\"$TEST_GROUP\""
+  kit_turn_file="$mods/_scratch/repeat/$(basename "$here")-$(tr -c 'A-Za-z0-9\n' _ <<<"${TEST_GROUP:-}")"
+  [ -z "${KIT_REPEAT_SAID:-}" ] || return 0
+  each=$(cat "$kit_turn_file" 2>/dev/null)
+  if [ -n "$each" ]; then each="about $(awk "BEGIN { printf \"%.0f\", $n * $each }") s expected, $each s a turn last time"
+  else each="no earlier run says how long a turn takes"; fi
+  echo "repeat: $n turns of $what in one game, holding the game lock: $each; stopped at $limit s"
+  export TEST_REPEAT TEST_LIMIT=$limit TEST_GROUP=${TEST_GROUP:-} KIT_REPEAT_SAID=1
+  export WSLENV="${WSLENV:+$WSLENV:}TEST_REPEAT:TEST_GROUP:TEST_LIMIT"
+}
+
 kit_start() {
+  kit_repeat
   [ -n "${GAME_LOCK_HELD:-}" ] || exec "$mods/tools/with-game-lock.sh" "$here/run.sh" "$@"
   local projects=("$here"/*.csproj)
   [ ${#projects[@]} = 1 ] && [ -f "${projects[0]}" ] || kit_fail "one .csproj wanted in $here"
@@ -76,7 +97,8 @@ kit_seed() {
 
 kit_run() {
   rm -rf "$data/pictures" # of the run before: never taken for this one's
-  log=$(RUN_GAME_TIMEOUT=${RUN_GAME_TIMEOUT:-${1:-180}} RUN_GAME_SEED="$work/seed" "$mods/tools/run-game.sh") \
+  local seconds=${1:-180}; [ -z "${TEST_REPEAT:-}" ] || seconds=$((seconds + TEST_LIMIT))
+  log=$(RUN_GAME_TIMEOUT=${RUN_GAME_TIMEOUT:-$seconds} RUN_GAME_SEED="$work/seed" "$mods/tools/run-game.sh") \
     || { local code=$?; grep -F "[$kit_tag] " "$data/Player.log" | tail -n 5; kit_fail "run-game.sh exited $code"; }
   cp "$log" "$work/Player.log" || exit 1
   log="$work/Player.log"; echo "log: $log"
@@ -92,10 +114,17 @@ kit_pictures() {
 }
 
 kit_read() {
-  local clean="$work/Player.clean.log"
-  grep -F "[$kit_tag] " "$log" | sed 's/^/     /'
+  local clean="$work/Player.clean.log" each
+  grep -F "[$kit_tag] " "$log" | grep -vE "\] turn [0-9]+ of [0-9]+\s*$" | sed 's/^/     /'
+  if [ -n "${TEST_REPEAT:-}" ]; then
+    each=$(grep -F "[$kit_tag] repeated " "$log" | grep -oE '[0-9]+[.,][0-9] s a turn' | cut -d' ' -f1 | tr , .)
+    [ -z "$each" ] || { mkdir -p "${kit_turn_file%/*}" && echo "$each" >"$kit_turn_file"; }
+  fi
   grep -qE "\[$kit_tag\] done: [1-9][0-9]* ok, 0 failed" "$log" || { echo "FAIL the checks did not all pass (or never ran)"; rc=1; }
   if [ -n "${kit_faults:-}" ]; then "$kit_faults" "$log" >"$clean" || { echo "FAIL $kit_faults"; rc=1; }; else cp "$log" "$clean"; fi
+  # An error of a repeated check is shown with its turn.
+  [ -z "${TEST_REPEAT:-}" ] || { awk '/\] (turn [0-9]+ of|repeated) / { t = match($0, /turn [0-9]+ of/) ? substr($0, RSTART, RLENGTH - 3) ": " : "" } { print t $0 }' \
+    "$clean" >"$clean.turns" && mv "$clean.turns" "$clean"; }
   # [Vulkan]: overlays of other programs on this machine, in a run with graphics (docs/waylith.md §3).
   if grep -vF -e "[$kit_tag] ok" -e " ERROR [Vulkan] " "$clean" | { if [ -n "${kit_provoked:-}" ]; then grep -vE "$kit_provoked"; else cat; fi; } \
       | grep -niE "exception|\bERROR\b|($kit_own).*(could not|\bWARN)"; then echo "FAIL errors in the log"; rc=1; fi

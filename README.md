@@ -22,7 +22,7 @@ runtime with a Vulkan engine; Unity is replaced by stubs. Every mod here is made
 Source/RimLib/        the shared library (C#)
 Mods/RimLib/          the mod folder the game loads: About/, 1.7/Assemblies/, Defs/
 tools/                build.sh, deploy.sh, run-game.sh, asminfo.py; gamedata/ = the test mod list
-tools/testkit/        what every mod's game tests share: the runner (kit.sh) and the checks (TestKit.cs)
+tools/testkit/        what every mod's game tests share: the runner (kit.sh) and the checks (TestKit.cs); TEST_REPEAT=40 plays a check red by chance 40 times in one game (r167)
 tools/picture.sh      photograph the game, hidden: a ticket writes only its scene (tools/testkit/Pictures.cs, r166)
 tests/                tfm-probe/ (which TargetFramework builds), patcher-failure/ (a test mod for Patcher), testkit/ (the example to copy), picture/ (the picture tool)
 docs/waylith.md       what changed for modders in Waylith

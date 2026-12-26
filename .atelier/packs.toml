@@ -101,7 +101,13 @@ A new game test uses the shared kit, never its own runner, Check() or waits: too
 tests/testkit (run.sh, .csproj, mod/About); kit.sh's header lists the shell steps, TestKit.cs the C# ones:
 Check, Play (ticks; Until is only for loads), SteadyColonist, Put, Clear, Feed, SaveAndLoad. It holds
 weather, wild animals and the storyteller: a test that studies one overrides Holds. No fixed seed (r101).
-After a change to the kit: tests/testkit/run.sh, and with --control, which must see it go red.
+A test red now and then: never write a loop of your own for it (r167). Put its checks in a group,
+  await Group("camps", async m => { ... Check(...); });
+then TEST_REPEAT=40 TEST_GROUP=camps [TEST_LIMIT=300] tests/<it>/run.sh plays it 40 times in one game and
+says how often each check passed and what each failure saw; no TEST_GROUP = the whole test. Each turn is a fresh
+load (about 3 s) with another world's seed: in a group, take every Map and Pawn from m, never from before it.
+After a change to the kit: tests/testkit/run.sh, and with --control, which must see it go red, and with
+--repeat after a change to Group.
 """
 
 [tags.art]

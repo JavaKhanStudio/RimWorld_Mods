@@ -3,10 +3,12 @@
 # steady colonist, waits in ticks, a save loaded. It is also the example to copy for a mod's own test.
 # Usage: tests/testkit/run.sh              exit 0 only if every check passed and no error is in the log
 #        tests/testkit/run.sh --control    a check that fails and an exception: exit 0 only if the kit goes red on both
+#        tests/testkit/run.sh --repeat     a check red one time in four, 40 turns in one game: exit 0 only if the report says so (r167)
 set -u
 here=$(cd "$(dirname "$0")" && pwd); repo=$(cd "$here/../.." && pwd)
 mods=$repo
 . "$mods/tools/testkit/kit.sh" || exit 2
+[ "${1:-}" != --repeat ] || export TEST_REPEAT=${TEST_REPEAT:-40} TEST_GROUP="one in four"
 kit_start "$@"
 kit_build
 kit_seed all
@@ -16,5 +18,18 @@ kit_read
 if [ "${1:-}" = --control ]; then
   [ $rc = 1 ] && grep -qF "[$kit_tag] done: 0 ok, 2 failed" "$log" && { echo "ok   the control is red, as it must be"; exit 0; }
   echo "FAIL the control was not red on both"; exit 1
+fi
+if [ "${1:-}" = --repeat ]; then
+  # The report against the test's own tally of its draws, one line a turn.
+  draws=$(grep -oE "draw [0-9]+: (red|green), seed .*" "$log" | tr -d '\r')
+  red=$(grep -c ": red" <<<"$draws"); green=$(grep -c ": green" <<<"$draws"); n=$((red + green)); bad=0
+  want() { if grep -qF -- "$1" "$log"; then echo "ok   $1"; else echo "FAIL not in the log: $1"; bad=1; fi; }
+  want "the draw is green (passed $green of $n turns; failed in"
+  want "the scene is fresh (passed $n of $n turns)"
+  want "the end of the group (passed $green of $green turns, not reached in $red)"
+  want "no exception (passed $green of $n turns; failed in"
+  [ "$n" = "$TEST_REPEAT" ] && [ "$red" -gt 0 ] && [ "$green" -gt "$red" ] || { echo "FAIL $n turns of $TEST_REPEAT, $red red"; bad=1; }
+  [ "$(sed 's/.*, seed //' <<<"$draws" | sort -u | wc -l)" = "$n" ] || { echo "FAIL two turns had the same world's seed"; bad=1; }
+  exit $bad
 fi
 exit $rc

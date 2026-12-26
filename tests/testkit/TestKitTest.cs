@@ -22,12 +22,14 @@ namespace TestKitTest
 
             Check("the first map is calm", map.weatherManager.curWeather == WeatherDefOf.Clear && !Everybody(map).Any(p => p.Faction == null && p.IsAnimal), map.weatherManager.curWeather);
             Check("the storyteller is held", !DebugSettings.enableStoryteller, Held);
-            Holds(map);
+            await Group("the holds", m => { Holds(m); return Task.CompletedTask; });
 
             Clear(map);
             Check("Clear leaves nobody", Everybody(map).Count == 0, Everybody(map).Count);
             CellRect bare = CellRect.CenteredOn(map.Center, 13);
             Check("and bare open soil", bare.All(c => c.GetTerrain(map) == TerrainDefOf.Soil && c.GetRoof(map) == null && !c.GetThingList(map).Any(t => t.def.destroyable)), bare);
+
+            await Group("one in four", OneInFour);
 
             IntVec3 mid = map.Center;
             Thing steel = Put(ThingDefOf.Steel, mid + new IntVec3(5, 0, 5), map, 40), wall = Put(ThingDefOf.Wall, mid + new IntVec3(-5, 0, 5), map);
@@ -59,6 +61,27 @@ namespace TestKitTest
             Map loaded = Find.CurrentMap;
             Check("SaveAndLoad: another game, the same colonist", loaded != map && Everybody(loaded).Any(p => p.ThingID == id), id);
             Check("and the holds still hold", Ran<WeatherDecider>(loaded, Hold.All) == false && !DebugSettings.enableStoryteller, Held);
+        }
+
+        static int played;
+
+        /// <summary>For --repeat (r167): red one time in four, by chance, and each turn leaves a mess the next one must not find. Played once, as in
+        /// a run without --repeat, it draws nothing.</summary>
+        static async Task OneInFour(Map map)
+        {
+            bool repeated = Environment.GetEnvironmentVariable("TEST_GROUP") == "one in four";
+            IntVec3 corner = map.Center + new IntVec3(9, 0, 9);
+            string seed = Find.World.info.seedString;
+            Check("the scene is fresh", !corner.GetThingList(map).Any(t => t.def == ThingDefOf.Gold) && Held == Hold.All, $"tick {Find.TickManager.TicksGame}, seed {seed}");
+            Clear(map);
+            Put(ThingDefOf.Gold, corner, map, 7);
+            await Play(50);
+            Held = repeated ? Hold.None : Held;
+            float drawn = repeated ? Rand.Value : 1f;
+            Say($"draw {++played}: {(drawn < 0.25f ? "red" : "green")}, seed {seed}");
+            Check("the draw is green", drawn >= 0.25f, $"drew {drawn:0.000}");
+            if (drawn < 0.25f) throw new Exception("on purpose, after a red draw");
+            Check("the end of the group", true, "reached");
         }
 
         /// <summary>Each hold, and each way to say no to it. Seen by whether the game's own method ran: what the weather and the animals would have done is chance.</summary>
