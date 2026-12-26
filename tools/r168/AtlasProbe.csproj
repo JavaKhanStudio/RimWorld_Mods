@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- r168: times the texture atlas bake of a headless start; built and run only by tools/r168/run.sh. -->
+  <Import Project="$(TestKitDir)TestKit.props" />
+  <ItemGroup>
+    <Reference Include="Waylith" HintPath="$(GameDir)\Waylith.dll" Private="false" />
+  </ItemGroup>
+</Project>
