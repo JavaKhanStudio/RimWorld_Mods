@@ -13,6 +13,8 @@
 #
 # Beside run.sh: one <Test>.csproj (it imports TestKit.props) and mod/About/About.xml. Between two steps a test does what
 # is its own: a file in $work/seed lands in the run's data folder ($data), a picture is fetched after kit_run.
+# Pictures alone need no run.sh at all: tools/picture.sh (r166). A test that also takes some compiles Pictures.cs in its .csproj, calls
+# kit_hidden <ticket> before kit_run (no window, but drawn) and kit_pictures after kit_read: they land in $work, judged.
 # $work = _scratch/<the test's folder name>; $log = its copy of Player.log. Set before kit_read, if needed:
 #   kit_tag=<name>       the [name] of the test's lines, when the test overrides Tag (default: the .csproj's name)
 #   kit_faults=<script>  prints a log with the game's own known faults blanked (Mining world: tests/game-faults.sh)
@@ -73,10 +75,20 @@ kit_seed() {
 }
 
 kit_run() {
+  rm -rf "$data/pictures" # of the run before: never taken for this one's
   log=$(RUN_GAME_TIMEOUT=${RUN_GAME_TIMEOUT:-${1:-180}} RUN_GAME_SEED="$work/seed" "$mods/tools/run-game.sh") \
     || { local code=$?; grep -F "[$kit_tag] " "$data/Player.log" | tail -n 5; kit_fail "run-game.sh exited $code"; }
   cp "$log" "$work/Player.log" || exit 1
   log="$work/Player.log"; echo "log: $log"
+}
+
+kit_hidden() { export RUN_GAME_HIDDEN=$1; }
+
+# Brings the pictures from the run's data folder to $work; a clip's frames become one .mp4.
+kit_pictures() {
+  mv "$data/pictures" "$work/pictures" 2>/dev/null || { echo "FAIL the run left no picture"; rc=1; return 1; }
+  mv "$work/pictures"/* "$work/" 2>/dev/null; rmdir "$work/pictures"
+  "$kit_dir/pictures.py" "$work" || rc=1
 }
 
 kit_read() {
@@ -84,7 +96,8 @@ kit_read() {
   grep -F "[$kit_tag] " "$log" | sed 's/^/     /'
   grep -qE "\[$kit_tag\] done: [1-9][0-9]* ok, 0 failed" "$log" || { echo "FAIL the checks did not all pass (or never ran)"; rc=1; }
   if [ -n "${kit_faults:-}" ]; then "$kit_faults" "$log" >"$clean" || { echo "FAIL $kit_faults"; rc=1; }; else cp "$log" "$clean"; fi
-  if grep -vF "[$kit_tag] ok" "$clean" | { if [ -n "${kit_provoked:-}" ]; then grep -vE "$kit_provoked"; else cat; fi; } \
+  # [Vulkan]: overlays of other programs on this machine, in a run with graphics (docs/waylith.md §3).
+  if grep -vF -e "[$kit_tag] ok" -e " ERROR [Vulkan] " "$clean" | { if [ -n "${kit_provoked:-}" ]; then grep -vE "$kit_provoked"; else cat; fi; } \
       | grep -niE "exception|\bERROR\b|($kit_own).*(could not|\bWARN)"; then echo "FAIL errors in the log"; rc=1; fi
   [ $rc = 0 ] && echo "ok   every check passed, no error in the log"
   return $rc

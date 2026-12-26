@@ -86,7 +86,16 @@ screen headless: at 0x0 Find.ColonistBar loops forever (r33). To let time pass, 
 Headless never autosaves (run-sandbox, r93): a synchronous long event waits to be drawn, for good.
 A run-game.sh stopped by TERM/INT/HUP stops its own game, by PID (129/130/143); KILL leaves it.
 A picture: RUN_GAME_HIDDEN=<ticket> draws at 1600x900, muted, with no window on the desktop; no yes
-needed (Simon, miningworld r98). Example tests/hidden-picture; exit 11 = a window showed: stop using it.
+needed (Simon, miningworld r98); exit 11 = a window showed: stop using it.
+Never write a mod for a picture: the ticket writes only its scene, tools/r<N>/Campfire.cs (r166):
+  public class Campfire : PictureScene {
+    public override async Task SceneAsync(Map map) {
+      Clear(map); Put(ThingDefOf.Campfire, map.Center, map);
+      await Picture("campfire", map.Center, 8); } }
+tools/picture.sh r<N> tools/r<N>/Campfire.cs [--mod DIR] [--expansions "odyssey"] [--headless: rehearse first]
+builds, plays, and leaves campfire.png in _scratch/picture-Campfire/. Clip(name, frames, before) makes an .mp4 at
+real speed, 30 frames a second; Run(ticks) plays live; AtMenu photographs the menu's pages; Interface keeps
+the buttons. Bigger scenes: tools/r166. Its test: tests/picture/run.sh. The kit's Check, Play, Put work in it.
 RUN_GAME_WINDOWED=<ticket> opens a real window: only with Simon's yes on that ticket.
 A new game test uses the shared kit, never its own runner, Check() or waits: tools/testkit (r165). Copy
 tests/testkit (run.sh, .csproj, mod/About); kit.sh's header lists the shell steps, TestKit.cs the C# ones:

@@ -32,6 +32,8 @@ namespace TestKit
         public virtual string Tag => GetType().Assembly.GetName().Name;
         /// <summary>To study the weather: Hold.All &amp; ~Hold.Weather. In the middle of a test: Kit.Held, Kit.HeldOn.</summary>
         public virtual Hold Holds => Hold.All;
+        /// <summary>True keeps the game at its main menu, for a test of the pages before a game: ChecksAsync gets no map (r166).</summary>
+        public virtual bool AtMenu => false;
         /// <summary>The checks, on the main thread, paused: time passes only in Play.</summary>
         public abstract Task ChecksAsync(Map map);
     }
@@ -55,22 +57,33 @@ namespace TestKit
 
         internal static bool Holding(Hold what, Map map) => (held & what) != 0 && HeldOn(map);
 
+        static GameTest test;
+
+        /// <summary>The one test of this mod.</summary>
+        internal static GameTest Test
+        {
+            get
+            {
+                if (test != null) return test;
+                Type[] tests = typeof(Kit).Assembly.GetTypes().Where(t => t.IsSubclassOf(typeof(GameTest)) && !t.IsAbstract).ToArray();
+                if (tests.Length != 1) throw new Exception($"one GameTest wanted in {typeof(Kit).Assembly.GetName().Name}, {tests.Length} found");
+                return test = (GameTest)Activator.CreateInstance(tests[0]);
+            }
+        }
+
         internal static async Task RunAsync()
         {
             try
             {
-                Type[] tests = typeof(Kit).Assembly.GetTypes().Where(t => t.IsSubclassOf(typeof(GameTest)) && !t.IsAbstract).ToArray();
-                if (tests.Length != 1) throw new Exception($"one GameTest wanted in {typeof(Kit).Assembly.GetName().Name}, {tests.Length} found");
-                var test = (GameTest)Activator.CreateInstance(tests[0]);
-                Tag = test.Tag;
-                Find.TickManager.Pause();
-                Held = test.Holds;
-                Calm(Find.CurrentMap);
+                Tag = Test.Tag;
+                Map map = Test.AtMenu ? null : Find.CurrentMap;
+                Held = Test.Holds;
+                if (map != null) { Find.TickManager.Pause(); Calm(map); }
                 Say($"held: {Held}"); // a reader of the log sees what this test did not meet
-                await test.ChecksAsync(Find.CurrentMap);
+                await Test.ChecksAsync(map);
             }
             catch (Exception e) { Check("no exception", false, e); }
-            Say($"at tick {Find.TickManager?.TicksGame}");
+            Say($"at tick {Current.Game?.tickManager?.TicksGame}");
             Say($"done: {ok} ok, {failed} failed");
             Finished = true;
             Root.Shutdown();
@@ -201,12 +214,30 @@ namespace TestKit
         }
     }
 
-    // The three prefixes below skip the game's own method on purpose.
+    [HarmonyPatch(typeof(Root_Entry), nameof(Root_Entry.Update))]
+    static class MenuRunner
+    {
+        static void Postfix()
+        {
+            if (Kit.Started || !PlayDataLoader.Loaded || LongEventHandler.AnyEventNowOrWaiting || !Kit.Test.AtMenu) return;
+            Kit.Started = true;
+            _ = Kit.RunAsync();
+        }
+    }
+
+    // The four prefixes below skip the game's own method on purpose.
     // -QuitAfterBoot (fixed in run-game.sh) shuts the game 180 frames after boot: held until the test is done.
     [HarmonyPatch(typeof(Root), nameof(Root.Shutdown))]
     static class HoldShutdown
     {
         static bool Prefix() => Kit.Finished;
+    }
+
+    // -quicktest (fixed in run-game.sh) would leave the menu.
+    [HarmonyPatch(typeof(QuickStarter), nameof(QuickStarter.CheckQuickStart))]
+    static class HoldQuickStart
+    {
+        static bool Prefix(ref bool __result) => !Kit.Test.AtMenu || (__result = false);
     }
 
     [HarmonyPatch(typeof(WeatherDecider), nameof(WeatherDecider.StartNextWeather))]

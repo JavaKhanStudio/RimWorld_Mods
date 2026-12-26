@@ -222,7 +222,9 @@ the watcher cannot prove the run stayed hidden; a watcher that hangs ends the ga
 the main menu and a map, no window shown, 34 s. `run-sandbox` holds the mouse off the screen, so
 where the real one is changes nothing; a test that wants it somewhere calls `InputSystem.QueueMouseMove`
 (rimworld-miningworld r219). The main menu names the Steam account: never publish that picture.
-Rehearse headless first.
+Rehearse headless first. `tools/picture.sh` does all of this for a ticket that brings only its scene (r166). A clip at real
+speed: 30 frames a second, two ticks each, `Time.maximumDeltaTime` at 1/30 s and each frame made to last at least that, since
+the engine has no `captureFramerate`.
 A check that greps the log for errors must leave out the [Vulkan] lines, overlays of other programs.
 
 For a ticket where Simon said yes to a window, `RUN_GAME_WINDOWED=<ticket> tools/run-game.sh` drops `-headless`:
