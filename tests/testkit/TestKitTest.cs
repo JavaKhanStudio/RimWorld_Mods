@@ -58,6 +58,9 @@ namespace TestKitTest
 
             string id = miner.ThingID;
             await SaveAndLoad();
+            int at = Find.TickManager.TicksGame;
+            await Task.Delay(500);
+            Check("SaveAndLoad: the loaded game stays paused", Find.TickManager.TicksGame == at, Find.TickManager.TicksGame - at);
             Map loaded = Find.CurrentMap;
             Check("SaveAndLoad: another game, the same colonist", loaded != map && Everybody(loaded).Any(p => p.ThingID == id), id);
             Check("and the holds still hold", Ran<WeatherDecider>(loaded, Hold.All) == false && !DebugSettings.enableStoryteller, Held);

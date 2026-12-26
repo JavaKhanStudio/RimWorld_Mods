@@ -79,7 +79,7 @@ namespace TestKit
                 Tag = Test.Tag;
                 Map map = Test.AtMenu ? null : Find.CurrentMap;
                 Held = Test.Holds;
-                if (map != null) { Find.TickManager.Pause(); Calm(map); }
+                if (map != null) { PauseNow(); Calm(map); }
                 Say($"held: {Held}"); // a reader of the log sees what this test did not meet
                 if (Repeat.Wanted && Repeat.Name == "") await Repeat.PlayAsync("the whole test", Test.ChecksAsync, map != null);
                 else await Test.ChecksAsync(map);
@@ -208,13 +208,21 @@ namespace TestKit
             await Load(Tag);
         }
 
+        /// <summary>A map just made or loaded fades in for half a second, and the game refuses to pause meanwhile: ticks went by on their own (r167).</summary>
+        static void PauseNow()
+        {
+            ScreenFader.SetColor(UnityEngine.Color.clear);
+            Find.TickManager.Pause();
+            if (!Find.TickManager.Paused) throw new Exception("the game does not pause");
+        }
+
         internal static async Task Load(string save)
         {
             Game old = Current.Game;
             GameDataSaveLoader.LoadGame(save);
             if (!await Until(() => Current.Game != old && Current.ProgramState == ProgramState.Playing && Find.CurrentMap != null && !LongEventHandler.AnyEventNowOrWaiting, 90))
                 throw new Exception("the save did not load");
-            Find.TickManager.Pause();
+            PauseNow();
         }
     }
 
