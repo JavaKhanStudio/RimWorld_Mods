@@ -18,12 +18,15 @@ namespace TestKitTest
             {
                 Check("a check that fails (--control)", false, "on purpose");
                 Log.Error("an error line (--control)");
+                Log.Warning("[RimLib] a warning of ours (--control)");
                 LongEventHandler.QueueLongEvent(() => throw new Exception("in the middle of a test (--control)"), null, true, null);
                 await Until(() => !LongEventHandler.AnyEventNowOrWaiting, 30);
                 await Task.Delay(3000); // longer than run-game.sh takes to look at the log
                 throw new Exception("on purpose (--control)");
             }
 
+            // A story is not an error, whatever its words (r264): kit_read must stay green on it.
+            Log.Message("[RimLib] past: Warner could not sleep. She warned them of an error, without exception.");
             Check("the first map is calm", map.weatherManager.curWeather == WeatherDefOf.Clear && !Everybody(map).Any(p => p.Faction == null && p.IsAnimal), map.weatherManager.curWeather);
             Check("the storyteller is held", !DebugSettings.enableStoryteller, Held);
             await Group("the holds", m => { Holds(m); return Task.CompletedTask; });

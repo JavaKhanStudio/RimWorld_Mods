@@ -113,6 +113,20 @@ kit_pictures() {
   "$kit_dir/pictures.py" "$work" || rc=1
 }
 
+# Prints the lines of a log that turn a test red, exit 1 if there is none. The level column judges, never a word of the text: a story
+# may name a Warner who could not sleep (r264). Three things count:
+#   a line at the level ERROR or above, whoever wrote it;
+#   a WARN written by one of our mods, so with its [name] first: the game's own warnings that only name a thing of ours do not;
+#   the type of an exception (System.NullReferenceException) at any level or at none, as the runtime prints one that nobody caught.
+# [Vulkan]: overlays of other programs on this machine, in a run with graphics (docs/waylith.md §3).
+# A stack frame is not an error, whatever its method is called (SetException...): the line above it is (r260).
+kit_errors() {
+  local at='^(turn [0-9]+: )?([0-9]+-[0-9]+-[0-9]+ [0-9:.]+ +)?'
+  grep -avF -e "[$kit_tag] ok" -e " ERROR [Vulkan] " "$1" | grep -avE '^(turn [0-9]+: )? +at [^ ]+\(' \
+    | { if [ -n "${kit_provoked:-}" ]; then grep -avE "$kit_provoked"; else cat; fi; } \
+    | grep -anE "$at(ERROR|CRIT|FATAL)|${at}WARN +\[[^]]*\] \[($kit_own)|[A-Za-z.]Exception\b|Unhandled exception"
+}
+
 kit_read() {
   local clean="$work/Player.clean.log" each
   grep -F "[$kit_tag] " "$log" | grep -vE "\] turn [0-9]+ of [0-9]+\s*$" | sed 's/^/     /'
@@ -125,10 +139,7 @@ kit_read() {
   # An error of a repeated check is shown with its turn.
   [ -z "${TEST_REPEAT:-}" ] || { awk '/\] (turn [0-9]+ of|repeated) / { t = match($0, /turn [0-9]+ of/) ? substr($0, RSTART, RLENGTH - 3) ": " : "" } { print t $0 }' \
     "$clean" >"$clean.turns" && mv "$clean.turns" "$clean"; }
-  # [Vulkan]: overlays of other programs on this machine, in a run with graphics (docs/waylith.md §3).
-  # A stack frame is not an error, whatever its method is called (SetException...): the line above it is (r260).
-  if grep -vF -e "[$kit_tag] ok" -e " ERROR [Vulkan] " "$clean" | grep -vE '^(turn [0-9]+: )? +at [^ ]+\(' | { if [ -n "${kit_provoked:-}" ]; then grep -vE "$kit_provoked"; else cat; fi; } \
-      | grep -niE "exception|\bERROR\b|($kit_own).*(could not|\bWARN)"; then echo "FAIL errors in the log"; rc=1; fi
+  if kit_errors "$clean"; then echo "FAIL errors in the log"; rc=1; fi
   [ $rc = 0 ] && echo "ok   every check passed, no error in the log"
   return $rc
 }
