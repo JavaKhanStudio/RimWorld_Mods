@@ -81,6 +81,7 @@ def load(page_dir, source=True):
         for c in s.get("card", []):
             if not c.get("scene"):
                 die(f"{f}: the card '{c['title']}' has no `scene`: the picture says it, the words come second")
+            c["file"] = slug(Path(c["scene"]).stem.removeprefix("scene-"))   # what short_names calls its Steam picture
             c["scene"] = picture(page_dir, c["scene"])
     if p.get("hero"):
         p["hero"] = picture(page_dir, p["hero"])
@@ -209,7 +210,7 @@ def steam(p, images_at):
         part = [shot(f"{i}-{slug(s['title'])}", banner(s["title"]))]
         part += [to_bb(t) for t in paragraphs(s.get("text"))]
         for c in s.get("card", []):
-            name = f"{i}-{slug(c['title'])}" if p.get("short_names") else f"{i}-{slug(s['title'])}-{slug(c['title'])}"
+            name = f"{i}-{c['file']}" if p.get("short_names") else f"{i}-{slug(s['title'])}-{slug(c['title'])}"
             block = shot(name, scene(c))
             block = f"[url={c['link']}]{block}[/url]" if c.get("link") else block
             part.append(f"{block}\n{card_words(c)}\n")

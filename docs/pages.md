@@ -35,8 +35,9 @@ Commit `out/steam/` (Steam loads its pictures from there) and `About/Preview.png
 under each heading (without it, `accent`). `over` is the start of a long
 name, written small above the rest: `over = "Mining world:"` for *Mining world: Xeno*. `mark = "Beta"` draws that word on
 a yellow ribbon across the corner of the title picture (Simon's pick, r98), and the title drops the "(Beta)" of
-About.xml's name. Delete the line and the mark is gone. `short_names = true` leaves the section's name out of its cards'
-picture files: each address is shorter, for a page near Steam's 8000 bytes. It renames the pictures, so on a page
+About.xml's name. Delete the line and the mark is gone. `short_names = true` names a card's
+picture file after its scene (`art/scene-found.svg`: `2-found.png`), not after the section's and the card's titles: each address is shorter,
+for a page near Steam's 8000 bytes, and new words on a card do not move its picture. It renames the pictures, so on a page
 already on Steam, paste `workshop.txt` again. Then `[[section]]` with a
 `title` and any of `text`, `[[section.card]]`, `list`, `qa`. A card has a `title` and a `scene`
 (both required), and any of `tag`, `text`, `facts`, `link`. Text takes `**bold**`, `*italic*` and
