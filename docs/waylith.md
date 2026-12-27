@@ -260,6 +260,12 @@ draws nothing, so the game stayed paused for good, and any later save or load wa
 `tools/run-sandbox` sets the interval to 10000 days under `-headless`. `tests/autosave/run.sh`
 plays past tick 60000; `--control` puts the day back and must freeze.
 
+**Headless hang: no first map (cut, r263).** An exception while the quick test makes its game (a ThingDef with no
+`thingClass`: `ReadingPolicyDatabase` throws) is logged by `LongEventHandler.RunEventFromAnotherThread` as `Exception from
+asynchronous event`, and the game goes back to its menu. A test that waits for a map, holding `Root.Shutdown`, then sat
+there until `RUN_GAME_TIMEOUT`. `run-game.sh` now stops the game and exits 12 if that line comes before `[RunSandbox] the
+first map is ready`. `tests/testkit/run.sh --broken` proves it; one thrown later is the test's to report (`--control`).
+
 ## 4. ModUpdating.txt
 
 Nothing new for 1.7. `$G/ModUpdating.txt` is dated 2021-07-20 (`ls -l`); its CHANGELOG has

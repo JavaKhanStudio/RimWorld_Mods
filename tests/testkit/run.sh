@@ -2,7 +2,9 @@
 # Prove the shared test kit (tools/testkit, r165) in one headless game: each hold and how to refuse it, the cleared map, the
 # steady colonist, waits in ticks, a save loaded. It is also the example to copy for a mod's own test.
 # Usage: tests/testkit/run.sh              exit 0 only if every check passed and no error is in the log
-#        tests/testkit/run.sh --control    a check that fails and an exception: exit 0 only if the kit goes red on both, and on the line of an error
+#        tests/testkit/run.sh --control    a check that fails and an exception: exit 0 only if the kit goes red on both, and on the line of an error;
+#                                          and an exception of a long event in the middle of a test does not end the run (r263)
+#        tests/testkit/run.sh --broken     a Def that ends the start of the game: exit 0 only if run-game.sh says so, exit 12, in under a minute (r263)
 #        tests/testkit/run.sh --repeat     a check red one time in four, 40 turns in one game: exit 0 only if the report says so (r167);
 #                                          then a group awaited one method lower, 3 turns in a second game, which must end ok (r260)
 set -u
@@ -14,11 +16,23 @@ kit_start "$@"
 kit_build
 kit_seed all
 [ "${1:-}" != --control ] || { export TESTKIT_CONTROL=1 WSLENV="${WSLENV:+$WSLENV:}TESTKIT_CONTROL"; }
+if [ "${1:-}" = --broken ]; then
+  cp -r "$here/broken/Defs" "$installed/"
+  said=$( (kit_run 180) 2>&1); sed 's/^/     /' <<<"$said"; bad=0
+  want() { if grep -qE -- "$1" <<<"$said"; then echo "ok   $1"; else echo "FAIL not said: $1"; bad=1; fi; }
+  want "run-game.sh exited 12$"
+  want "ERROR .*Exception from asynchronous event: System.NullReferenceException"
+  want " at .*ReadingPolicyDatabase"
+  took=$(sed -n 's/^RimWorld exited .* after \([0-9]*\)s$/\1/p' <<<"$said")
+  if [ "${took:-999}" -lt 60 ]; then echo "ok   stopped after $took s"; else echo "FAIL stopped after ${took:-no} s"; bad=1; fi
+  exit $bad
+fi
 kit_run 180
 kit_read >"$work/read.txt"; cat "$work/read.txt"
 if [ "${1:-}" = --control ]; then
-  [ $rc = 1 ] && grep -qF "[$kit_tag] done: 0 ok, 2 failed" "$log" && grep -qE "^[0-9]+:.*\bERROR\b.*an error line \(--control\)" "$work/read.txt" && { echo "ok   the control is red, as it must be"; exit 0; }
-  echo "FAIL the control was not red on both and on the error line"; exit 1
+  [ $rc = 1 ] && grep -qF "[$kit_tag] done: 0 ok, 2 failed" "$log" && grep -qE "^[0-9]+:.*\bERROR\b.*an error line \(--control\)" "$work/read.txt" \
+    && grep -q 'Exception from asynchronous event: .*in the middle of a test (--control)' "$log" && { echo "ok   the control is red, as it must be"; exit 0; }
+  echo "FAIL the control was not red on both and on the error line, or the long event's exception is not in the log"; exit 1
 fi
 if [ "${1:-}" = --repeat ]; then
   # The report against the test's own tally of its draws, one line a turn.

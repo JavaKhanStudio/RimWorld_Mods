@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- run.sh dash-dash-broken only (r263): with no thingClass, ReadingPolicyDatabase throws while the quick test makes its game. -->
+<Defs>
+  <ThingDef>
+    <defName>TestKit_NoThingClass</defName>
+    <label>thing with no class</label>
+    <category>Item</category>
+  </ThingDef>
+</Defs>

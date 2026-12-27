@@ -18,6 +18,9 @@ namespace TestKitTest
             {
                 Check("a check that fails (--control)", false, "on purpose");
                 Log.Error("an error line (--control)");
+                LongEventHandler.QueueLongEvent(() => throw new Exception("in the middle of a test (--control)"), null, true, null);
+                await Until(() => !LongEventHandler.AnyEventNowOrWaiting, 30);
+                await Task.Delay(3000); // longer than run-game.sh takes to look at the log
                 throw new Exception("on purpose (--control)");
             }
 

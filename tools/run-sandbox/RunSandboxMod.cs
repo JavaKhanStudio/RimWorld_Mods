@@ -8,6 +8,23 @@ using Waylith.UnityCompat;
 
 namespace RunSandbox
 {
+    // Tells run-game.sh that a map came: an 'Exception from asynchronous event' before this line means none ever will (r263).
+    // Then it leaves the game's list, so no save a test makes names it (that frame, the component after it waits for the next).
+    public class FirstMap : GameComponent
+    {
+        private static bool said;
+
+        public FirstMap(Game game) { }
+
+        public override void GameComponentUpdate()
+        {
+            if (Find.CurrentMap == null || LongEventHandler.AnyEventNowOrWaiting) return;
+            if (!said) Log.Message("[RunSandbox] the first map is ready");
+            said = true;
+            Current.Game.components.Remove(this);
+        }
+    }
+
     // Mod classes are built in load order, before any static of a later mod is read:
     // run-game.sh puts this mod first, so Twitch Toolkit's SaveHelper.dataPath
     // (Application.persistentDataPath + "/TwitchToolkit/") already sees the run's folder.

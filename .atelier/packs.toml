@@ -79,6 +79,7 @@ _scratch/gamedata/Player.log. Its header comment lists every exit code; never by
 DOTNET_DbgMiniDumpName the crash handler's (r44); tests/locallow-isolation, crash-isolation prove it.
 10 = tasklist.exe failed: cannot tell whether Simon is playing, so no start.
 9 = the game failed (WSL keeps a low byte: 5 was a coreclr crash, r42); 8 = crashed, exited 0.
+12 = the game failed before its first map (a broken Def): stopped at once, the exception named (r263).
 run-game.sh, deploy.sh share a lock (tools/game-lock.sh); tests wrap in tools/with-game-lock.sh.
 Every headless run logs a UnityStubs DrawTexture warning, not ours. run-sandbox fakes a 1920x1080
 screen headless: at 0x0 Find.ColonistBar loops forever (r33). To let time pass, hold
@@ -107,7 +108,7 @@ then TEST_REPEAT=40 TEST_GROUP=camps [TEST_LIMIT=300] tests/<it>/run.sh plays it
 says how often each check passed and what each failure saw; no TEST_GROUP = the whole test. Each turn is a fresh
 load (about 3 s) with another world's seed: in a group, take every Map and Pawn from m, never from before it.
 After a change to the kit: tests/testkit/run.sh, and with --control, which must see it go red, and with
---repeat after a change to Group.
+--repeat after a change to Group; --broken after a change to run-game.sh or run-sandbox.
 """
 
 [tags.art]

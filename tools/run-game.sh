@@ -46,6 +46,9 @@
 # and skips the LocalLow and crash-report checks (r93). KILL cannot be caught: the game stays.
 # 11 if a hidden run showed a window, or cannot prove that it did not (hidden-watch.log in the data folder);
 # its game is stopped at once if the watcher gives no sign of life for 10 s (r227).
+# 12 if the game failed before its first map: an 'Exception from asynchronous event' logged before run-sandbox's
+# "the first map is ready" (or the kit's first line, for a test at the menu). No map will ever come, and a test
+# that waits for one would hold the lock until the limit (r263), so its game is stopped at once and the line named.
 # 10 if tasklist.exe is missing or fails, so nothing can say whether Simon is playing.
 # Every crash report of the run is named on stderr.
 set -u
@@ -207,15 +210,31 @@ if [ -n "${RUN_GAME_HIDDEN:-}" ]; then
     || { echo "the window watcher did not start ($data/hidden-watch.out): not starting" >&2; exit 6; }
 fi
 start=$(date +%s)
+: >"$data/stdout.log" # the loop below must not read the run before
 ( cd "$game" && exec timeout "$timeout_s" ./RimWorld.exe $display -quicktest -QuitAfterBoot \
     -NoCrashDialog -savedatafolder="$data_w" ) >"$data/stdout.log" 2>&1 &
 job=$!
+# Which comes first, the map or the exception that means there will be none (r263)? Asked until one of them
+# is there; an exception after the map is the test's to report.
+no_map= settled=
+first_map() {
+  [ -z "$settled" ] || return 0
+  case $(grep -m1 -aoE '\[RunSandbox\] the first map is ready|\] held: |ERROR .*Exception from asynchronous event' "$data/stdout.log") in
+    "") return 0 ;;
+    ERROR*) settled=1 no_map=1 ;;
+    *) settled=1; return 0 ;;
+  esac
+  echo "the game failed before its first map, so no map will come: stopping it" >&2
+  stop_game
+  return 1
+}
 # A hidden run nobody watches is worth nothing: end it when the watcher's number stops changing (not
 # the file's date: Windows and WSL keep two clocks).
 deaf=
 if [ -n "${RUN_GAME_HIDDEN:-}" ]; then
   beat= beat_at=$SECONDS
   while kill -0 "$job" 2>/dev/null; do
+    first_map || break
     b=$(cat "$watch_alive" 2>/dev/null)
     if [ "$b" != "$beat" ]; then beat=$b beat_at=$SECONDS
     elif [ $((SECONDS - beat_at)) -ge 10 ]; then
@@ -224,13 +243,21 @@ if [ -n "${RUN_GAME_HIDDEN:-}" ]; then
     fi
     sleep 1
   done
+else
+  while [ -z "$settled" ] && kill -0 "$job" 2>/dev/null; do first_map || break; sleep 0.5; done
 fi
 wait "$job"
 rc=$?
-[ -n "$deaf" ] && rc=0  # stopped by us, not a failure of the game; no END line, so it exits 11
+[ -n "$settled" ] || first_map # it ended by itself between two looks
+[ -n "$deaf$no_map" ] && rc=0  # stopped by us, not a failure of the game; no END line, so it exits 11
 job=
 echo "RimWorld exited $rc after $(( $(date +%s) - start ))s" >&2
-if [ $rc -eq 124 ]; then
+if [ -n "$no_map" ]; then
+  # The line and its stack, as far as the first line that is not of it.
+  awk '/Exception from asynchronous event/ && !n { print; n = 1; next } n && (/^\[Ref / || /^([0-9:]+)? +at /) && n++ < 9 { print; next } n { exit }' \
+    "$data/stdout.log" | tr -d '\r' >&2
+  rc=12
+elif [ $rc -eq 124 ]; then
   stop_game
 elif [ $rc -ne 0 ]; then
   # The game's own code is never passed on (r42): WSL keeps only its low byte, so a native
