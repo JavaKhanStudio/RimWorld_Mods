@@ -209,7 +209,8 @@ def steam(p, images_at):
         part = [shot(f"{i}-{slug(s['title'])}", banner(s["title"]))]
         part += [to_bb(t) for t in paragraphs(s.get("text"))]
         for c in s.get("card", []):
-            block = shot(f"{i}-{slug(s['title'])}-{slug(c['title'])}", scene(c))
+            name = f"{i}-{slug(c['title'])}" if p.get("short_names") else f"{i}-{slug(s['title'])}-{slug(c['title'])}"
+            block = shot(name, scene(c))
             block = f"[url={c['link']}]{block}[/url]" if c.get("link") else block
             part.append(f"{block}\n{card_words(c)}\n")
         if s.get("list"):
