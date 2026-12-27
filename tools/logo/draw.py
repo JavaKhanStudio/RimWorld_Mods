@@ -14,7 +14,8 @@ Usage: python draw.py <outdir>          (writes a.svg b.svg c.svg)
        python draw.py --ideology <file> (rimworld-miningworld-ideology's mark, its r71)
        python draw.py --royalty <file> (rimworld-miningworld-royalty's mark, r196)
        python draw.py --anomaly <file> (rimworld-miningworld-anomaly's mark, r228 of rimworld-miningworld)
-       python draw.py --mech <file> (rimworld-miningworld-mech's mark, r231 of rimworld-miningworld)"""
+       python draw.py --mech <file> (rimworld-miningworld-mech's mark, r231 of rimworld-miningworld)
+       python draw.py --mwtwitch <file> a|b|c (rimworld-miningworld-twitch's takes, r529 of rimworld-miningworld)"""
 import math, re, sys, os
 
 HEAD = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
@@ -399,6 +400,40 @@ def mark_mech():
     eyes = dot(26.2, 19, 3.4, GLOW) + dot(37.8, 19, 3.4, GLOW)
     return deep("#2b5c8c", "", arms + pieces(low + head), low + head, eyes, 71)
 
+LIT, DARK = "#ffcf4a", "#2a2a2a"
+
+def mark_mwtwitch(take):
+    """r529 of rimworld-miningworld, its Twitch sub mod (chat votes on where the drill digs, and
+    whether it goes a layer further). Not Twitch's own glyph, a trademark, nor its purple, which is
+    Ideology's here."""
+    low = DRILL[1:]
+    deepest = "#a8386e"
+    if take == "a":  # a chat bubble whose tail is the drill; one of its three dots won the vote
+        bubble = ["M24.5 10.4 H39.5 a8.4 8.4 0 0 1 0 16.8 H24.5 a8.4 8.4 0 0 1 0 -16.8 Z"]
+        tail = ["M23.6 28 H40.4 L38.8 34.6 L25.8 32.2 Z", "M26.4 33.9 L38.4 36.2 L36.6 42.2 L28.4 40.2 Z",
+                "M29 41.9 L36 43.7 L32.3 50.4 Z"]
+        dots = dot(23.4, 18.8, 2.9, DARK) + dot(31, 18.8, 2.9, DARK) + dot(39.4, 18.8, 3.8, LIT)
+        return deep(deepest, "", pieces(tail + bubble), tail + bubble, dots, 73)
+    if take == "b":  # the viewers, seen from behind, watch the drill go down
+        crowd = ""
+        for x, y, r, fill in ((20.6, 39.6, 3.6, "#c9c3b8"), (43.4, 39.6, 3.6, "#c9c3b8"), (32, 42.4, 4, LIT)):
+            if fill == LIT:  # the one whose choice won has a hand up
+                crowd += limb([(35.6, 50), (39.4, 46), (40, 36)], 3, 2.6, fill)
+            crowd += shape(f"M{f(x - r * 1.9)} 58 V{f(y + r * 2.4)} Q{f(x - r * 1.8)} {f(y + r * 1.1)} {f(x)} {f(y + r * 1.1)} "
+                           f"Q{f(x + r * 1.8)} {f(y + r * 1.1)} {f(x + r * 1.9)} {f(y + r * 2.4)} V58 Z", fill, 1.8)
+            crowd += dot(x, y, r, fill, 1.8)
+        small = ('  <g transform="translate(9.6 2.4) scale(0.7)">\n' + pieces(DRILL).replace("url(#s)", "url(#tool)") + "  </g>\n")
+        return deep(deepest, "", small, [], '  <g clip-path="url(#disc)">\n' + crowd + "  </g>\n", 79)
+    # c: three ways down under the drill, the one chat chose is lit
+    def way(points, fill, w):
+        return (f'  <path d="{ribbon(points, w + 2.4)}" fill="#000"/>\n  <path d="{ribbon(points, w)}" fill="{fill}"/>\n')
+    def bend(s):  # a quarter turn, from straight sideways to straight down
+        return [(32 + s * 12.4 * math.sin(t * math.pi / 16), 50 - 16 * math.cos(t * math.pi / 16)) for t in range(9)]
+    ways = (way(bend(-1) + [(19.6, 54)], "#1b1512", 4.6) + way([(32, 33), (32, 54)], "#1b1512", 4.6)
+            + way(bend(1) + [(44.4, 54)], LIT, 4.6))
+    small = ('  <g transform="translate(9 3) scale(0.72)">\n' + pieces(DRILL).replace("url(#s)", "url(#tool)") + "  </g>\n")
+    return deep(deepest, "", '  <g clip-path="url(#disc)">\n' + ways + "  </g>\n" + small, [], "", 83)
+
 def mark_modlists():
     """r88, rimworld-modlists (the catalogue of other people's mods, and the list for a run):
     the board's worn ring and, inside, a puzzle piece: one mod that must fit the others.
@@ -470,6 +505,10 @@ if __name__ == "__main__":
     if sys.argv[1] == "--mech":
         with open(sys.argv[2], "w", newline="\n") as fh:
             fh.write(mark_mech())
+        sys.exit()
+    if sys.argv[1] == "--mwtwitch":
+        with open(sys.argv[2], "w", newline="\n") as fh:
+            fh.write(mark_mwtwitch(sys.argv[3]))
         sys.exit()
     if sys.argv[1] == "--modlists":
         with open(sys.argv[2], "w", newline="\n") as fh:
