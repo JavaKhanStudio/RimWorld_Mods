@@ -174,3 +174,21 @@ Traps: a file name is not a run. A run is a tree (reloads, side saves): runs.py 
 save's parent (r57). A pawn with no faction is not a colonist (r62).
 Done = checked on all runs, old and new runs.json compared, not on the ticket's example alone.
 """
+
+[tags.marketing]
+label = 'Marketing'
+description = "How the mods find their players: studies of how other mods are promoted, channels (Steam, YouTube, Reddit, Discord, forums), announcements and press releases. Not a mod's page or pictures (#art), not code"
+context = """
+Making the mods known: who else does it, where, how, and what we would post (Simon, r268).
+A study follows ~/Documents/GitHub/atelier/skills/competitive-brief/SKILL.md: every figure is
+dated and sourced, every estimate marked, and the conclusion is positions Simon picks from.
+NOTHING IS POSTED: no post, comment, account, message or mail leaves this machine. A session
+writes drafts; publishing is Simon's, and so is every upload to the Workshop.
+What we already have to show, never rebuilt here:
+  a mod's page, Steam text and pictures: tools/present/present.py, docs/pages.md (#art)
+  the website: tools/site/build.py, docs/site.md, simonbedardprog.com/rimworld/ (#art)
+Say only what is true of a mod today: which are released, in Beta or private is read from its
+own repo and board, never assumed. RimLib and the first full mod go out as Beta (r92).
+Viewers' Twitch names from Simon's saves never go in a public text (#saves).
+A forum or subreddit has its own rule on self-promotion: read it and quote it, with its date.
+"""
