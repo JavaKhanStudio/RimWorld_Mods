@@ -96,7 +96,7 @@ Never write a mod for a picture: the ticket writes only its scene, tools/r<N>/Ca
 tools/picture.sh r<N> tools/r<N>/Campfire.cs [--mod DIR] [--expansions "odyssey"] [--headless: rehearse first]
 builds, plays, and leaves campfire.png in _scratch/picture-Campfire/. Clip(name, frames, before) makes an .mp4 at
 real speed, 30 frames a second; Run(ticks) plays live; AtMenu photographs the menu's pages; Interface keeps
-the buttons. Bigger scenes: tools/r166. Its test: tests/picture/run.sh. The kit's Check, Play, Put work in it.
+the buttons. Bigger scenes: tools/r166. Its test: tests/picture/run.sh; after a change to pictures.py only, tests/picture/cut-clip.sh (no game, 4 s). The kit's Check, Play, Put work in it.
 RUN_GAME_WINDOWED=<ticket> opens a real window: only with Simon's yes on that ticket.
 A new game test uses the shared kit, never its own runner, Check() or waits: tools/testkit (r165). Copy
 tests/testkit (run.sh, .csproj, mod/About); kit.sh's header lists the shell steps, TestKit.cs the C# ones:
