@@ -400,39 +400,38 @@ def mark_mech():
     eyes = dot(26.2, 19, 3.4, GLOW) + dot(37.8, 19, 3.4, GLOW)
     return deep("#2b5c8c", "", arms + pieces(low + head), low + head, eyes, 71)
 
-LIT, DARK = "#ffcf4a", "#2a2a2a"
+PURPLE, WHITE = "#9146ff", "#f7f4ff"
 
 def mark_mwtwitch(take):
     """r529 of rimworld-miningworld, its Twitch sub mod (chat votes on where the drill digs, and
-    whether it goes a layer further). Not Twitch's own glyph, a trademark, nor its purple, which is
-    Ideology's here."""
-    low = DRILL[1:]
-    deepest = "#a8386e"
-    if take == "a":  # a chat bubble whose tail is the drill; one of its three dots won the vote
-        bubble = ["M24.5 10.4 H39.5 a8.4 8.4 0 0 1 0 16.8 H24.5 a8.4 8.4 0 0 1 0 -16.8 Z"]
-        tail = ["M23.6 28 H40.4 L38.8 34.6 L25.8 32.2 Z", "M26.4 33.9 L38.4 36.2 L36.6 42.2 L28.4 40.2 Z",
-                "M29 41.9 L36 43.7 L32.3 50.4 Z"]
-        dots = dot(23.4, 18.8, 2.9, DARK) + dot(31, 18.8, 2.9, DARK) + dot(39.4, 18.8, 3.8, LIT)
-        return deep(deepest, "", pieces(tail + bubble), tail + bubble, dots, 73)
-    if take == "b":  # the viewers, seen from behind, watch the drill go down
-        crowd = ""
-        for x, y, r, fill in ((20.6, 39.6, 3.6, "#c9c3b8"), (43.4, 39.6, 3.6, "#c9c3b8"), (32, 42.4, 4, LIT)):
-            if fill == LIT:  # the one whose choice won has a hand up
-                crowd += limb([(35.6, 50), (39.4, 46), (40, 36)], 3, 2.6, fill)
-            crowd += shape(f"M{f(x - r * 1.9)} 58 V{f(y + r * 2.4)} Q{f(x - r * 1.8)} {f(y + r * 1.1)} {f(x)} {f(y + r * 1.1)} "
-                           f"Q{f(x + r * 1.8)} {f(y + r * 1.1)} {f(x + r * 1.9)} {f(y + r * 2.4)} V58 Z", fill, 1.8)
-            crowd += dot(x, y, r, fill, 1.8)
-        small = ('  <g transform="translate(9.6 2.4) scale(0.7)">\n' + pieces(DRILL).replace("url(#s)", "url(#tool)") + "  </g>\n")
-        return deep(deepest, "", small, [], '  <g clip-path="url(#disc)">\n' + crowd + "  </g>\n", 79)
-    # c: three ways down under the drill, the one chat chose is lit
-    def way(points, fill, w):
-        return (f'  <path d="{ribbon(points, w + 2.4)}" fill="#000"/>\n  <path d="{ribbon(points, w)}" fill="{fill}"/>\n')
-    def bend(s):  # a quarter turn, from straight sideways to straight down
-        return [(32 + s * 12.4 * math.sin(t * math.pi / 16), 50 - 16 * math.cos(t * math.pi / 16)) for t in range(9)]
-    ways = (way(bend(-1) + [(19.6, 54)], "#1b1512", 4.6) + way([(32, 33), (32, 54)], "#1b1512", 4.6)
-            + way(bend(1) + [(44.4, 54)], LIT, 4.6))
-    small = ('  <g transform="translate(9 3) scale(0.72)">\n' + pieces(DRILL).replace("url(#s)", "url(#tool)") + "  </g>\n")
-    return deep(deepest, "", '  <g clip-path="url(#disc)">\n' + ways + "  </g>\n" + small, [], "", 83)
+    whether it goes a layer further). Simon, after three first takes: "Go for the colors of twitch,
+    and merge their logo a bit better". So Twitch's purple and white, and a square-cut chat bubble
+    with two bars that is one body with the drill. Drawn here, not their glyph's file."""
+    def bars(xs, y0, y1, w, fill):
+        return "".join(f'  <path d="M{f(x - w / 2)} {y0} h{w} V{y1} h-{w} Z" fill="{fill}"/>\n' for x in xs)
+    def flat(d, fill):  # the family's outline: black outside the shape, the fill whole over it
+        return shape(d, "#000", 3) + f'  <path d="{d}" fill="{fill}"/>\n'
+    def tiers(shapes, fills):
+        return "".join(flat(d, c) for d, c in zip(shapes, fills))
+    if take == "a":  # the drill hangs from the bubble, on the middle: a white screen in a purple frame
+        body = tiers(["M21.4 30 H42.4 L40.8 36.8 L24 33.6 Z", "M24.7 35.3 L40.3 38.3 L38.4 43.8 L27.9 41.3 Z",
+                      "M28.7 43 L37.7 45.1 L32.4 52 Z"], (PURPLE, WHITE, PURPLE))
+        body += flat("M21.5 9.5 H46.5 V23.5 L40.5 29.5 H17.5 V13.5 Z", PURPLE)
+        over = ('  <path d="M23.2 12.8 H43.2 V22.2 L39.2 26.2 H20.8 V15.2 Z" fill="' + WHITE + '"/>\n'
+                + bars((28.6, 36.2), 15.6, 22.4, 3.2, PURPLE))
+    elif take == "b":  # the bubble's tail, low on the left, is the drill
+        body = tiers(["M18.4 33.2 H37 L35.4 39 L20.8 36.4 Z", "M21.5 38 L34.9 40.5 L33 45.6 L24.5 43.6 Z",
+                      "M25.2 45.3 L32.4 47 L28.3 52.6 Z"], (PURPLE, WHITE, PURPLE))
+        body += flat("M22 10.5 H47.5 V25.5 L41 32 H17 V15.5 Z", PURPLE)
+        over = ('  <path d="M23.6 14 H44 V24 L39.5 28.5 H20.5 V17.1 Z" fill="' + WHITE + '"/>\n'
+                + bars((30.6, 38), 17, 24.2, 3.2, PURPLE))
+    else:  # the drill whole, its head cut like the bubble, the two bars its eyes
+        body = tiers(["M20 27.6 H44 L42.4 34.6 L22.8 30.9 Z", "M23.6 32.6 L41.9 36.1 L39.4 42.5 L27 39.6 Z",
+                      "M27.8 41.3 L38.7 43.9 L32.4 51.6 Z"], (WHITE, PURPLE, WHITE))
+        body += flat("M22.5 10 H45.5 V22 L41.5 26 H18.5 V14 Z", PURPLE)
+        over = bars((27.8, 36.6), 14, 21.6, 3.8, WHITE)
+    svg = deep("#6a2bd0", "", body, [], over, 73)
+    return svg.replace("#6b5238", "#3d2a63").replace("#4c3a2b", "#2c1a4d")
 
 def mark_modlists():
     """r88, rimworld-modlists (the catalogue of other people's mods, and the list for a run):
