@@ -15,7 +15,8 @@ Usage: python draw.py <outdir>          (writes a.svg b.svg c.svg)
        python draw.py --royalty <file> (rimworld-miningworld-royalty's mark, r196)
        python draw.py --anomaly <file> (rimworld-miningworld-anomaly's mark, r228 of rimworld-miningworld)
        python draw.py --mech <file> (rimworld-miningworld-mech's mark, r231 of rimworld-miningworld)
-       python draw.py --mwtwitch <file> a|b|c (rimworld-miningworld-twitch's takes, r529 of rimworld-miningworld)"""
+       python draw.py --mwtwitch <file> a|b|c (rimworld-miningworld-twitch's takes, r529 of rimworld-miningworld)
+       python draw.py --marketing <file> (rimworld-marketing's mark, r280)"""
 import math, re, sys, os
 
 HEAD = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
@@ -449,6 +450,34 @@ def mark_modlists():
     metal = f'      <path d="{piece}"/>\n'
     return worn(HEAD.replace("  </defs>", grad + "  </defs>") + body + "</svg>\n", metal, seed=47)
 
+def mark_marketing():
+    """r280, rimworld-marketing (how the mods find their players): the board's worn ring and,
+    inside, a megaphone tilted up, its call three ball-tipped rays like the title star's tips."""
+    def turn(pts, deg=-14):  # turned here, not by a transform: the wear's clip reads the same paths
+        c, s = math.cos(math.radians(deg)), math.sin(math.radians(deg))
+        return [(32 + (x - 32) * c - (y - 32) * s, 32 + (x - 32) * s + (y - 32) * c) for x, y in pts]
+    def poly(*pts):
+        return "M" + " L".join(f"{f(x)},{f(y)}" for x, y in turn(pts)) + " Z"
+    # Back to front: the handle, the mouthpiece, the cone, the bell's lip.
+    pieces = [poly((22.5, 34), (28.5, 36), (30.5, 46.5), (25, 46.5)),
+              poly((15.5, 28), (20, 28), (20, 36), (15.5, 36)),
+              poly((20, 27.5), (35.5, 20.5), (35.5, 43.5), (20, 36.5)),
+              poly((35.5, 18.5), (39, 18.5), (39, 45.5), (35.5, 45.5))]
+    body = "".join(outlined(f'    <path d="{d}" fill="FILL" SW/>\n') for d in pieces)
+    ends = turn([(47, 23.5), (49, 32), (47, 40.5)])
+    starts = turn([(43, 26), (43.5, 32), (43, 38)])
+    lines = "M" + " M".join(f"{f(a)},{f(b)} L{f(x)},{f(y)}" for (a, b), (x, y) in zip(starts, ends))
+    body += (f'    <path d="{lines}" stroke="#000" stroke-width="4.2" stroke-linecap="round"/>\n'
+             + "".join(f'    <circle cx="{f(x)}" cy="{f(y)}" r="3" fill="#000"/>\n' for x, y in ends)
+             + f'    <path d="{lines}" stroke="#d8d4cc" stroke-width="1.6" stroke-linecap="round"/>\n'
+             + "".join(f'    <circle cx="{f(x)}" cy="{f(y)}" r="1.8" fill="#d8d4cc"/>\n' for x, y in ends))
+    body = body.replace("url(#s)", "url(#horn)")
+    grad = ('    <linearGradient id="horn" gradientUnits="userSpaceOnUse" x1="0" y1="16" x2="0" y2="48">\n'
+            '      <stop offset="0" stop-color="#f4f4f4"/><stop offset="1" stop-color="#8c8c8c"/>\n'
+            '    </linearGradient>\n')
+    metal = "".join(f'      <path d="{d}"/>\n' for d in pieces)
+    return worn(HEAD.replace("  </defs>", grad + "  </defs>") + body + "</svg>\n", metal, seed=59, grime=False)
+
 def mark_final():
     """r6, Simon's choice: fig. 5 (mark B), worn like the game's title."""
     clip, worn = damage()
@@ -508,6 +537,10 @@ if __name__ == "__main__":
     if sys.argv[1] == "--mwtwitch":
         with open(sys.argv[2], "w", newline="\n") as fh:
             fh.write(mark_mwtwitch(sys.argv[3]))
+        sys.exit()
+    if sys.argv[1] == "--marketing":
+        with open(sys.argv[2], "w", newline="\n") as fh:
+            fh.write(mark_marketing())
         sys.exit()
     if sys.argv[1] == "--modlists":
         with open(sys.argv[2], "w", newline="\n") as fh:
