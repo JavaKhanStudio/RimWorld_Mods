@@ -15,7 +15,7 @@ Usage: python draw.py <outdir>          (writes a.svg b.svg c.svg)
        python draw.py --royalty <file> (rimworld-miningworld-royalty's mark, r196)
        python draw.py --anomaly <file> (rimworld-miningworld-anomaly's mark, r228 of rimworld-miningworld)
        python draw.py --mech <file> (rimworld-miningworld-mech's mark, r231 of rimworld-miningworld)
-       python draw.py --mwtwitch <file> a|b|c (rimworld-miningworld-twitch's takes, r529 of rimworld-miningworld)
+       python draw.py --mwtwitch <file> (rimworld-miningworld-twitch, r529 of rimworld-miningworld)
        python draw.py --marketing <file> a|b|c (rimworld-marketing's takes, r280, r287)"""
 import math, re, sys, os
 
@@ -403,34 +403,24 @@ def mark_mech():
 
 PURPLE, WHITE = "#9146ff", "#f7f4ff"
 
-def mark_mwtwitch(take):
+def mark_mwtwitch():
     """r529 of rimworld-miningworld, its Twitch sub mod (chat votes on where the drill digs, and
     whether it goes a layer further). Simon, after three first takes: "Go for the colors of twitch,
     and merge their logo a bit better". So Twitch's purple and white, and a square-cut chat bubble
-    with two bars that is one body with the drill. Drawn here, not their glyph's file."""
+    with two bars that is one body with the drill. Drawn here, not their glyph's file. He kept this one
+    over a bubble whose tail is the drill, and a drill whose head is the bubble."""
     def bars(xs, y0, y1, w, fill):
         return "".join(f'  <path d="M{f(x - w / 2)} {y0} h{w} V{y1} h-{w} Z" fill="{fill}"/>\n' for x in xs)
     def flat(d, fill):  # the family's outline: black outside the shape, the fill whole over it
         return shape(d, "#000", 3) + f'  <path d="{d}" fill="{fill}"/>\n'
     def tiers(shapes, fills):
         return "".join(flat(d, c) for d, c in zip(shapes, fills))
-    if take == "a":  # the drill hangs from the bubble, on the middle: a white screen in a purple frame
-        body = tiers(["M21.4 30 H42.4 L40.8 36.8 L24 33.6 Z", "M24.7 35.3 L40.3 38.3 L38.4 43.8 L27.9 41.3 Z",
-                      "M28.7 43 L37.7 45.1 L32.4 52 Z"], (PURPLE, WHITE, PURPLE))
-        body += flat("M21.5 9.5 H46.5 V23.5 L40.5 29.5 H17.5 V13.5 Z", PURPLE)
-        over = ('  <path d="M23.2 12.8 H43.2 V22.2 L39.2 26.2 H20.8 V15.2 Z" fill="' + WHITE + '"/>\n'
-                + bars((28.6, 36.2), 15.6, 22.4, 3.2, PURPLE))
-    elif take == "b":  # the bubble's tail, low on the left, is the drill
-        body = tiers(["M18.4 33.2 H37 L35.4 39 L20.8 36.4 Z", "M21.5 38 L34.9 40.5 L33 45.6 L24.5 43.6 Z",
-                      "M25.2 45.3 L32.4 47 L28.3 52.6 Z"], (PURPLE, WHITE, PURPLE))
-        body += flat("M22 10.5 H47.5 V25.5 L41 32 H17 V15.5 Z", PURPLE)
-        over = ('  <path d="M23.6 14 H44 V24 L39.5 28.5 H20.5 V17.1 Z" fill="' + WHITE + '"/>\n'
-                + bars((30.6, 38), 17, 24.2, 3.2, PURPLE))
-    else:  # the drill whole, its head cut like the bubble, the two bars its eyes
-        body = tiers(["M20 27.6 H44 L42.4 34.6 L22.8 30.9 Z", "M23.6 32.6 L41.9 36.1 L39.4 42.5 L27 39.6 Z",
-                      "M27.8 41.3 L38.7 43.9 L32.4 51.6 Z"], (WHITE, PURPLE, WHITE))
-        body += flat("M22.5 10 H45.5 V22 L41.5 26 H18.5 V14 Z", PURPLE)
-        over = bars((27.8, 36.6), 14, 21.6, 3.8, WHITE)
+    # the drill hangs from the bubble, on the middle: a white screen in a purple frame
+    body = tiers(["M21.4 30 H42.4 L40.8 36.8 L24 33.6 Z", "M24.7 35.3 L40.3 38.3 L38.4 43.8 L27.9 41.3 Z",
+                  "M28.7 43 L37.7 45.1 L32.4 52 Z"], (PURPLE, WHITE, PURPLE))
+    body += flat("M21.5 9.5 H46.5 V23.5 L40.5 29.5 H17.5 V13.5 Z", PURPLE)
+    over = ('  <path d="M23.2 12.8 H43.2 V22.2 L39.2 26.2 H20.8 V15.2 Z" fill="' + WHITE + '"/>\n'
+            + bars((28.6, 36.2), 15.6, 22.4, 3.2, PURPLE))
     svg = deep("#6a2bd0", "", body, [], over, 73)
     return svg.replace("#6b5238", "#3d2a63").replace("#4c3a2b", "#2c1a4d")
 
@@ -554,7 +544,7 @@ if __name__ == "__main__":
         sys.exit()
     if sys.argv[1] == "--mwtwitch":
         with open(sys.argv[2], "w", newline="\n") as fh:
-            fh.write(mark_mwtwitch(sys.argv[3]))
+            fh.write(mark_mwtwitch())
         sys.exit()
     if sys.argv[1] == "--marketing":
         with open(sys.argv[2], "w", newline="\n") as fh:
