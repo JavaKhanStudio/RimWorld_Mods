@@ -17,7 +17,8 @@ Usage: python draw.py <outdir>          (writes a.svg b.svg c.svg)
        python draw.py --mech <file> (rimworld-miningworld-mech's mark, r231 of rimworld-miningworld)
        python draw.py --mwtwitch <file> (rimworld-miningworld-twitch, r529 of rimworld-miningworld)
        python draw.py --marketing <file>   (rimworld-marketing's mark, r280, r287)
-       python draw.py --geartab <file>   (rimworld-geartab's mark, r290)"""
+       python draw.py --geartab <file>   (rimworld-geartab's mark, r290)
+       python draw.py --runs <a|b|c> <file>   (rimworld-runs, r299: takes, until Simon picks)"""
 import math, re, sys, os
 
 HEAD = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
@@ -496,6 +497,53 @@ def mark_geartab():
         '  <circle cx="32" cy="32" r="25" fill="none" stroke="#000"', paper + '  <circle cx="32" cy="32" r="25" fill="none" stroke="#000"')
     return worn(head + body + "</svg>\n", metal, seed=61, grime=False)
 
+def mark_runs(take):
+    """r299, rimworld-runs (the recaps of Simon's past runs): the board's worn ring and, on the
+    brown of an old photograph, take a a clock turned back, b a colonist's photo, c a chronicle
+    with a timeline across its pages."""
+    dark = "#4a3524"
+    def ink(d, w=1.6):  # a line drawn on the silver
+        return f'    <path d="{d}" fill="none" stroke="#1c1712" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round"/>\n'
+    if take == "a":
+        # An open ring, clockwise from its arrow at the upper left; the hands say an hour gone by.
+        def arc(r, a0, a1, sweep):
+            x, y = 32 + r * math.cos(math.radians(a1)), 32 + r * math.sin(math.radians(a1))
+            return f"A{r} {r} 0 1 {sweep} {f(x)} {f(y)}", (32 + r * math.cos(math.radians(a0)), 32 + r * math.sin(math.radians(a0)))
+        go, (x0, y0) = arc(16, -140, 135, 1)
+        back, (x1, y1) = arc(11.6, 135, -140, 0)
+        pieces = [f"M{f(x0)} {f(y0)} {go} L{f(x1)} {f(y1)} {back} Z",
+                  "M15.7 18.3 L26.2 27.1 L14.2 31.6 Z",
+                  "M31.4 24 H34.6 V31.2 L39.2 34.2 L37.5 36.9 L31.4 33 Z"]
+        body = "".join(outlined(f'    <path d="{d}" fill="FILL" SW/>\n') for d in pieces)
+    elif take == "b":
+        # The photo's white border, its dark window, and the colonist: hair, face, shoulders.
+        frame = "M18 15.5 H46 V48.5 H18 Z"
+        pieces = [frame]
+        body = (outlined(f'    <path d="{frame}" fill="FILL" SW/>\n')
+                + '    <path d="M21 18.5 H43 V41.5 H21 Z" fill="#8a6a45" stroke="#1c1712" stroke-width="1.2"/>\n'
+                '    <path d="M23.6 41.5 C23.6 35.6 27 33.6 32 33.6 S40.4 35.6 40.4 41.5 Z" fill="#b5482f" stroke="#1c1712" stroke-width="1.5"/>\n'
+                '    <circle cx="32" cy="28.2" r="6.1" fill="#ecc9a0" stroke="#1c1712" stroke-width="1.5"/>\n'
+                '    <path d="M25.5 28.6 C24.6 22.6 28 20.6 32.2 20.6 S39.6 22.8 38.5 28.6 C37.4 26.4 35.6 25.6 33 25.8 C30 26 27 26 25.5 28.6 Z" fill="#33231a" stroke="#1c1712" stroke-width="1"/>\n'
+                '    <circle cx="29.8" cy="29.2" r="0.9" fill="#1c1712"/><circle cx="34.2" cy="29.2" r="0.9" fill="#1c1712"/>\n'
+                + ink("M25 45.2 H39", 1.5))
+    else:
+        left = "M32 21 C28 17.6 21 17.4 14.6 19 V43.6 C21 42 28 42.4 32 45.8 Z"
+        right = "M32 21 C36 17.6 43 17.4 49.4 19 V43.6 C43 42 36 42.4 32 45.8 Z"
+        pieces = [left, right]
+        body = "".join(outlined(f'    <path d="{d}" fill="FILL" SW/>\n') for d in pieces)
+        body += ink("M32 21 V45.8", 1.4) + ink("M15.5 31.4 C21 30 28 30.4 32 33.4 C36 30.4 43 30 48.5 31.4", 1.9)
+        for x, y, c in ((19, 30.8, "#1c1712"), (26.5, 31, "#1c1712"), (36.8, 31.2, "#1c1712"), (44.4, 30.7, "#c8452c")):
+            body += f'    <circle cx="{x}" cy="{y}" r="{3.6 if c != "#1c1712" else 2.5}" fill="{c}" stroke="#1c1712" stroke-width="0.8"/>\n'
+    body = body.replace("url(#s)", "url(#past)")
+    grad = ('    <linearGradient id="past" gradientUnits="userSpaceOnUse" x1="0" y1="14" x2="0" y2="50">\n'
+            '      <stop offset="0" stop-color="#f6f1e6"/><stop offset="1" stop-color="#a0968a"/>\n'
+            '    </linearGradient>\n')
+    ground = f'  <circle cx="32" cy="32" r="21" fill="{dark}"/>\n'
+    metal = "".join(f'      <path d="{d}"/>\n' for d in pieces) if take != "b" else ""
+    head = HEAD.replace("  </defs>", grad + "  </defs>").replace(
+        '  <circle cx="32" cy="32" r="25" fill="none" stroke="#000"', ground + '  <circle cx="32" cy="32" r="25" fill="none" stroke="#000"')
+    return worn(head + body + "</svg>\n", metal, seed=67, grime=False)
+
 def mark_final():
     """r6, Simon's choice: fig. 5 (mark B), worn like the game's title."""
     clip, worn = damage()
@@ -563,6 +611,10 @@ if __name__ == "__main__":
     if sys.argv[1] == "--geartab":
         with open(sys.argv[2], "w", newline="\n") as fh:
             fh.write(mark_geartab())
+        sys.exit()
+    if sys.argv[1] == "--runs":   # --runs <a|b|c> <file>, until Simon picks
+        with open(sys.argv[3], "w", newline="\n") as fh:
+            fh.write(mark_runs(sys.argv[2]))
         sys.exit()
     if sys.argv[1] == "--modlists":
         with open(sys.argv[2], "w", newline="\n") as fh:
