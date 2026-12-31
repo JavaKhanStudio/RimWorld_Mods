@@ -23,6 +23,9 @@ STEAM_MAX = 8000          # bytes: k_cchPublishedDocumentDescriptionMax
 SITE = HERE.parent.parent / "docs/site/site.toml"   # which mods the website shows, and where
 PREVIEW_MAX = 1_000_000   # bytes: SetItemPreview, "must be under 1MB"
 DEFAULT_LOOK = "poster"   # Simon, r46
+# Word for word from https://rimworldgame.com/eula/ ("you must display the following disclaimer"): never reword it.
+DISCLAIMER = ("Portions of the materials used to create this content/mod are trademarks and/or copyrighted works of "
+              "Ludeon Studios Inc. All rights reserved by Ludeon. This content/mod is not official and is not endorsed by Ludeon.")
 
 
 def die(msg):
@@ -190,7 +193,7 @@ def site(p, look, assets="", head="", nav="", status=""):
         for q, a in s.get("qa", []):
             out.append(f'<div class="qa"><h4>{to_html(q)}</h4><p>{to_html(a)}</p></div>')
         out.append("</section>")
-    out.append("</main>")
+    out.append(f"</main>\n<footer><p>{DISCLAIMER}</p></footer>")
     return document(f"{p['name']}: a RimWorld mod", styles(p, look, assets), "\n".join(out).lstrip("\n"), "site", head)
 
 
@@ -206,7 +209,7 @@ def web_page(page_dir):
             return f"{s['base']}{m['slug']}/"
 
 
-def steam(p, images_at, web=None):
+def steam(p, images_at, web=None, disclaimer=True):
     """The BBCode, and the blocks to photograph for it: (file name, HTML). `web`: its page on our site."""
     shots, out = [], []
 
@@ -229,6 +232,8 @@ def steam(p, images_at, web=None):
         out.append(part[0] + "\n" + ("\n\n" if s.get("qa") else "\n").join(part[1:]))
     if web:
         out.append(to_bb(f"[This mod on our website]({web})"))
+    if disclaimer:
+        out.append(DISCLAIMER)
     # Steam already leaves a gap under a list: one line break after it, not two.
     return "\n\n".join(out).replace("[/list]\n\n", "[/list]\n") + "\n", shots
 
@@ -280,9 +285,13 @@ def main():
     web = web_page(page_dir)
     bb, shots = steam(p, images_at, web)
     size = len(bb.encode())
+    if web and size > STEAM_MAX:   # Ludeon's licence takes the website instead, and the link leads there
+        print(f"no room for Ludeon's disclaimer: {size - STEAM_MAX} bytes to cut; it is at the foot of {web}")
+        bb, shots = steam(p, images_at, web, disclaimer=False)
+        size = len(bb.encode())
     if web and size > STEAM_MAX:   # the page's own words come before the link
         print(f"no room for the link to {web}: {size - STEAM_MAX} bytes to cut")
-        bb, shots = steam(p, images_at)
+        bb, shots = steam(p, images_at, disclaimer=False)
         size = len(bb.encode())
     if size > STEAM_MAX:
         die(f"the Steam description is {size} bytes, Steam takes {STEAM_MAX}: cut words or move them into a card")

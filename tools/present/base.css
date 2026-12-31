@@ -17,6 +17,8 @@ section > ul { padding-left: 22px; }
 .links { display: flex; flex-wrap: wrap; gap: 12px; font-size: 17px; }
 .qa { margin-top: 16px; }
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 20px; margin-top: 20px; }
+footer { padding: 28px 24px 40px; text-align: center; font-size: 15px; }
+footer p { max-width: 90ch; margin: 0 auto; text-wrap: balance; }
 
 .scene { container-type: inline-size; position: relative; overflow: hidden; }
 .scene > svg, .scene > img { display: block; width: 100%; height: auto; }

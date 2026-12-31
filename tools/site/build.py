@@ -61,9 +61,12 @@ def poster(m):
 
 def check(out, public, base):
     """Every local link and picture is a file of the site, and no link goes to a private repo of ours; every page
-    names one address of its own (canonical, og:url), and the sitemap lists those and nothing else."""
+    names one address of its own (canonical, og:url), and the sitemap lists those and nothing else; every page, the 404
+    too, shows the disclaimer Ludeon's licence asks for."""
     bad, pages = [], []
     for f in out.rglob("*.html"):
+        if f"<p>{present.DISCLAIMER}</p>" not in f.read_text(encoding="utf-8"):
+            bad.append(f"{f.relative_to(out)}: no Ludeon disclaimer")
         if f.name == "index.html":
             text, at = f.read_text(encoding="utf-8"), base + f.relative_to(out).as_posix().removesuffix("index.html")
             says = re.findall(r'<link rel="canonical" href="([^"]*)"', text) + re.findall(r'<meta property="og:url" content="([^"]*)"', text)
@@ -133,7 +136,8 @@ def main():
            f'<p class="tagline">{present.to_html(s["tagline"])}</p><div class="pitch"><p>{present.to_html(s["pitch"])}</p></div></div></div>')
     foot = ('<footer><p>RimWorld is a game by Ludeon Studios. These mods are not made or endorsed by them.</p>'
             '<p>Our art is <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, '
-            'our code <a href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL-3.0</a>.</p></footer>')
+            'our code <a href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL-3.0</a>.</p>'
+            f'<p>{present.DISCLAIMER}</p></footer>')
     style = present.styles(s, look, "").replace(".hero h1", ".hero :is(h1, h2)")
     body = f'{top}\n<div class="wall">{"".join(poster(m) for m in mods)}</div>\n{foot}'
     first = f"{s['base']}{mods[0]['slug']}/preview.png"
@@ -143,7 +147,8 @@ def main():
         f"{s['name']} by JavaKhanStudio", style, body, "site home",
         head(css.replace(".hero h1", ".hero :is(h1, h2)"), s["name"], s["tagline"], s["base"], first, data)), encoding="utf-8")
     lost = (f'<div class="hero top"><div class="hero-words"><h1>Nothing here</h1><p class="tagline">'
-            f'<a href="/rimworld/">Back to the mods</a></p></div></div>')
+            f'<a href="/rimworld/">Back to the mods</a></p></div></div>'
+            f'<footer><p>{present.DISCLAIMER}</p></footer>')
     (out / "404.html").write_text(present.document("Not found", present.styles(s, look, "/rimworld/"), lost,
                                   "site home", f"<style>{css}</style>"), encoding="utf-8")
     urls = [s["base"]] + [f"{s['base']}{m['slug']}/" for m in mods]

@@ -24,3 +24,5 @@ When a mod's change to the game fails, RimLib names the mod in the log and appli
 [*]RimWorld is a game by Ludeon Studios. This mod is not made or endorsed by them.
 [/list]
 [url=https://simonbedardprog.com/rimworld/rimlib/]This mod on our website[/url]
+
+Portions of the materials used to create this content/mod are trademarks and/or copyrighted works of Ludeon Studios Inc. All rights reserved by Ludeon. This content/mod is not official and is not endorsed by Ludeon.

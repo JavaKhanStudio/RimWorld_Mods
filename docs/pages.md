@@ -45,6 +45,9 @@ already on Steam, paste `workshop.txt` again. Then `[[section]]` with a
 "What it needs" and "Credits" are added at the end of every page. On Steam, a mod that
 `docs/site/site.toml` shows then gets a link to its page on the website (r294): change its `slug` or `show` there and
 its `workshop.txt` is to be made and pasted again. With no room left for it in Steam's 8000 bytes, the link is left out and the tool says so.
+The disclaimer Ludeon's licence asks for (`DISCLAIMER` in present.py, word for word from https://rimworldgame.com/eula/)
+is at the foot of every website page, and last in each Steam text that has room for it. The licence accepts the
+website, so where Steam's 8000 bytes are full it goes first, before the link, and the tool says so (r298).
 
 Examples: `../RimWorld_SuperChicken/page/page.toml` (its scenes place the mod's own pictures),
 `docs/pages/rimlib/page.toml` (a mod with no pictures: its hero and scenes are all drawn).
