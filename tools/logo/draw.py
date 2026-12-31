@@ -16,7 +16,7 @@ Usage: python draw.py <outdir>          (writes a.svg b.svg c.svg)
        python draw.py --anomaly <file> (rimworld-miningworld-anomaly's mark, r228 of rimworld-miningworld)
        python draw.py --mech <file> (rimworld-miningworld-mech's mark, r231 of rimworld-miningworld)
        python draw.py --mwtwitch <file> (rimworld-miningworld-twitch, r529 of rimworld-miningworld)
-       python draw.py --marketing <file> a|b|c (rimworld-marketing's takes, r280, r287)
+       python draw.py --marketing <file>   (rimworld-marketing's mark, r280, r287)
        python draw.py --geartab <file> a|b|c (rimworld-geartab's takes, r290)"""
 import math, re, sys, os
 
@@ -441,45 +441,28 @@ def mark_modlists():
     metal = f'      <path d="{piece}"/>\n'
     return worn(HEAD.replace("  </defs>", grad + "  </defs>") + body + "</svg>\n", metal, seed=47)
 
-def mark_marketing(take):
+def mark_marketing():
     """r280, r287, rimworld-marketing (how the mods find their players): the board's worn ring and,
-    inside, one of three takes: a, a megaphone tilted up, its call three ball-tipped rays like the
-    title star's tips; b, a horseshoe magnet; c, a magnifying glass that has found a player."""
+    inside, a megaphone tilted up, its call three ball-tipped rays like the title star's tips.
+    Simon's pick over a magnet and a magnifying glass."""
     def turn(pts, deg=-14):  # turned here, not by a transform: the wear's clip reads the same paths
         c, s = math.cos(math.radians(deg)), math.sin(math.radians(deg))
         return [(32 + (x - 32) * c - (y - 32) * s, 32 + (x - 32) * s + (y - 32) * c) for x, y in pts]
     def poly(*pts):
         return "M" + " L".join(f"{f(x)},{f(y)}" for x, y in turn(pts)) + " Z"
-    if take == "a":
-        # Back to front: the handle, the mouthpiece, the cone, the bell's lip.
-        pieces = [poly((22.5, 34), (28.5, 36), (30.5, 46.5), (25, 46.5)),
-                  poly((15.5, 28), (20, 28), (20, 36), (15.5, 36)),
-                  poly((20, 27.5), (35.5, 20.5), (35.5, 43.5), (20, 36.5)),
-                  poly((35.5, 18.5), (39, 18.5), (39, 45.5), (35.5, 45.5))]
-        body = "".join(outlined(f'    <path d="{d}" fill="FILL" SW/>\n') for d in pieces)
-        ends = turn([(47, 23.5), (49, 32), (47, 40.5)])
-        starts = turn([(43, 26), (43.5, 32), (43, 38)])
-        lines = "M" + " M".join(f"{f(a)},{f(b)} L{f(x)},{f(y)}" for (a, b), (x, y) in zip(starts, ends))
-        body += (f'    <path d="{lines}" stroke="#000" stroke-width="4.2" stroke-linecap="round"/>\n'
-                 + "".join(f'    <circle cx="{f(x)}" cy="{f(y)}" r="3" fill="#000"/>\n' for x, y in ends)
-                 + f'    <path d="{lines}" stroke="#d8d4cc" stroke-width="1.6" stroke-linecap="round"/>\n'
-                 + "".join(f'    <circle cx="{f(x)}" cy="{f(y)}" r="1.8" fill="#d8d4cc"/>\n' for x, y in ends))
-    elif take == "b":
-        # One bold shape, its open end up; the two poles are rust red, as a magnet's are.
-        u = "M20 19.5 H27 V34 A5 5 0 0 0 37 34 V19.5 H44 V34 A12 12 0 0 1 20 34 Z"
-        poles = ["M20 19.5 H27 V25.5 H20 Z", "M37 19.5 H44 V25.5 H37 Z"]
-        pieces = [u]
-        body = outlined(f'    <path d="{u}" fill="FILL" SW/>\n') + "".join(
-            f'    <path d="{d}" fill="#a8432c"/>\n' for d in poles)
-        body += '    <path d="M20 26.2 H27 M37 26.2 H44" stroke="#000" stroke-width="1.5"/>\n'
-    else:
-        lens = ("M28.5 16.2 a12.3 12.3 0 1 0 0.01 0 Z M28.5 19.8 a8.7 8.7 0 1 1 -0.01 0 Z")
-        grip = "M35.6 39.2 L39.2 35.6 L44.3 40.7 A2.55 2.55 0 0 1 40.7 44.3 Z"
-        who = "M23.2 33.4 C23.2 27.8 33.8 27.8 33.8 33.4 C31 35.9 26 35.9 23.2 33.4 Z"
-        pieces = [grip, lens]
-        body = "".join(outlined(f'    <path d="{d}" fill="FILL" SW/>\n') for d in pieces)
-        body += (f'    <path d="{who}" fill="#d8d4cc"/>\n'
-                 '    <circle cx="28.5" cy="25" r="3" fill="#d8d4cc"/>\n')
+    # Back to front: the handle, the mouthpiece, the cone, the bell's lip.
+    pieces = [poly((22.5, 34), (28.5, 36), (30.5, 46.5), (25, 46.5)),
+              poly((15.5, 28), (20, 28), (20, 36), (15.5, 36)),
+              poly((20, 27.5), (35.5, 20.5), (35.5, 43.5), (20, 36.5)),
+              poly((35.5, 18.5), (39, 18.5), (39, 45.5), (35.5, 45.5))]
+    body = "".join(outlined(f'    <path d="{d}" fill="FILL" SW/>\n') for d in pieces)
+    ends = turn([(47, 23.5), (49, 32), (47, 40.5)])
+    starts = turn([(43, 26), (43.5, 32), (43, 38)])
+    lines = "M" + " M".join(f"{f(a)},{f(b)} L{f(x)},{f(y)}" for (a, b), (x, y) in zip(starts, ends))
+    body += (f'    <path d="{lines}" stroke="#000" stroke-width="4.2" stroke-linecap="round"/>\n'
+             + "".join(f'    <circle cx="{f(x)}" cy="{f(y)}" r="3" fill="#000"/>\n' for x, y in ends)
+             + f'    <path d="{lines}" stroke="#d8d4cc" stroke-width="1.6" stroke-linecap="round"/>\n'
+             + "".join(f'    <circle cx="{f(x)}" cy="{f(y)}" r="1.8" fill="#d8d4cc"/>\n' for x, y in ends))
     body = body.replace("url(#s)", "url(#horn)")
     grad = ('    <linearGradient id="horn" gradientUnits="userSpaceOnUse" x1="0" y1="16" x2="0" y2="48">\n'
             '      <stop offset="0" stop-color="#f4f4f4"/><stop offset="1" stop-color="#8c8c8c"/>\n'
@@ -592,7 +575,7 @@ if __name__ == "__main__":
         sys.exit()
     if sys.argv[1] == "--marketing":
         with open(sys.argv[2], "w", newline="\n") as fh:
-            fh.write(mark_marketing(sys.argv[3]))
+            fh.write(mark_marketing())
         sys.exit()
     if sys.argv[1] == "--geartab":
         with open(sys.argv[2], "w", newline="\n") as fh:
