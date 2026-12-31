@@ -37,6 +37,7 @@ X4_Mods) with its own board; this repository holds RimLib only. This board is th
 players install are its fruits, each a main board of its own: Super chicken, Mining world, and the
 Twitch mod, which has Chickenification and The Doc as its sub boards. The asset generator, a tool the mods
 use, is this board's own sub board; so is the mod catalogue, which lives in this repository (`modlists/`).
+The gear tab, a mod players install, is for now a sub board too.
 
 1. **Super chicken** (new animal types): the first, once RimLib loads.
 2. **Twitch integration**: a fork of SirRandoo's
@@ -44,6 +45,8 @@ use, is this board's own sub board; so is the mod catalogue, which lives in this
    Toolkit) updated for Waylith. The fork keeps AGPL-3.0 and SirRandoo's name and copyright.
 3. **AI asset generator**.
 4. **Mining world**: a drill takes the colony down into the earth, one layer at a time, for gems.
+5. **Gear tab** (working name, `RimWorld_GearTab`): a person's gear drawn as a blueprint sheet, its slots
+   written in XML so other mods add theirs. The first mod of a quality-of-life suite; nothing built yet.
 
 ## A mod that depends on RimLib
 
