@@ -16,7 +16,7 @@ Since rimworld-runs r7 also: the archive (the game's last 200 or so letters and 
 cause among them), the history graphs, a corpse's time of death, and on each garment, weapon and pawn
 every plain value the game or a mod wrote ("more"): a style, a dye, a lightsaber's blade colour.
 """
-import base64, json, os, struct, sys, time, zlib
+import base64, json, os, re, struct, sys, time, zlib
 import xml.etree.ElementTree as ET
 from multiprocessing import Pool
 
@@ -64,8 +64,26 @@ def more(el):
 
 def gear(el):
     """Color: the piece's own dye or paint, else null: its stuff's or its def's colour."""
-    return {"def": txt(el, "def"), "stuff": txt(el, "stuff"), "color": txt(el, "colors/color") or txt(el, "color"),
+    n = re.search(r"\d+$", txt(el, "id") or "")  # some garments have several pictures: this number picks one
+    return {"def": txt(el, "def"), "id": int(n[0]) if n else None, "stuff": txt(el, "stuff"), "color": txt(el, "colors/color") or txt(el, "color"),
             "quality": txt(el, "quality"), "more": more(el)}
+
+
+def alien(el):
+    """What the mod Humanoid Alien Races writes of a pawn: its colours by name (first, second), which picture of
+    each body part it has. On the pawn itself until 1.5, in a node of its own from 1.6. None: not such a pawn."""
+    a = el.find("AlienRaces_AlienComp")
+    a = el if a is None else a
+    keys = lis(a, "colorChannels/keys")
+    if not keys:
+        return None
+    pair = lambda li: [txt(li, "first"), txt(li, "second")]
+    out = {"colours": {k: pair(li) for k, li in zip(keys, a.findall("colorChannels/values/li"))},
+           "variants": [int(v) for v in lis(a, "addonVariants") if v], "partColours": [pair(li) for li in a.findall("addonColors/li")],
+           **{k: txt(a, k) for k in ("crownType", "bodyVariant", "headVariant", "bodyMaskVariant", "headMaskVariant")}}
+    if not any(c for p in out["partColours"] for c in p):
+        out["partColours"] = []
+    return {k: v for k, v in out.items() if v not in (None, [])}
 
 
 def pawn_summary(el, where):
@@ -95,6 +113,7 @@ def pawn_summary(el, where):
         p["xenogenes"] = [txt(x, "def") for x in g.findall("xenogenes/li")]
         p["genesOff"] = [txt(x, "def") for x in g.findall("*/li") if txt(x, "overriddenByGene", "null") != "null"]
     p["more"] = {**more(story), **more(st), **more(g)}
+    p["alien"] = alien(el)
     p["apparel"] = [gear(a) for a in el.findall("apparel/wornApparel/innerList/li")]
     p["equipment"] = [gear(a) for a in el.findall("equipment/equipment/innerList/li")]
     p["inventory"] = [txt(a, "def") for a in el.findall("inventory/innerContainer/innerList/li")]

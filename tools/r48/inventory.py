@@ -8,7 +8,8 @@
 import glob, json, os, re, sys
 from collections import Counter, defaultdict
 
-WHY = ((r"drawn as a human", "another race"), (r"^fur", "fur"), (r"tattoo", "tattoo"), (r"^a child", "child"), (r"^skin colour", "skin colour"),
+WHY = ((r"drawn as a human|race .*body's picture", "another race"), (r"^an animal", "an animal"), (r"^gene part", "gene part"), (r"^body part", "a race's own part"),
+       (r"its style|which of its", "a garment's make"), (r"^fur", "fur"), (r"tattoo", "tattoo"), (r"^a child", "child"), (r"^skin colour", "skin colour"),
        (r"head's own", "head"), (r"^colour of|: colour of", "a material's colour"), (r"no hair colour", "hair colour"))
 
 

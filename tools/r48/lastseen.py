@@ -38,7 +38,7 @@ def look(p):
                                   "melanin", "skinColorOverride", "favoriteColor")}
     out.update({k: st.get(k) for k in ("beardDef", "faceTattoo", "bodyTattoo")})
     out.update(xenotype=p.get("xenotype"), genes=p.get("genes"), xenogenes=p.get("xenogenes"), genesOff=p.get("genesOff"),
-               more=p.get("more"), apparel=p["apparel"], weapon=p["equipment"],
+               more=p.get("more"), alien=p.get("alien"), apparel=p["apparel"], weapon=p["equipment"],
                body=[h for h in p["hediffs"] if h["def"] and h["part"] is not None])
     return {k: v for k, v in out.items() if v not in (None, [], {})}
 
@@ -49,6 +49,8 @@ def defs_of(lk):
         yield "ThingDef", a["def"]
         if a["stuff"]:
             yield "ThingDef", a["stuff"]
+        if (a.get("more") or {}).get("styleDef"):
+            yield "ThingStyleDef", a["more"]["styleDef"]
     for key, kind in (("hairDef", "HairDef"), ("beardDef", "BeardDef"), ("faceTattoo", "TattooDef"), ("bodyTattoo", "TattooDef"),
                       ("headType", "HeadTypeDef"), ("bodyType", "BodyTypeDef")):
         if lk.get(key):
