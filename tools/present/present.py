@@ -216,7 +216,7 @@ def steam(p, images_at, web=None):
 
     out += [to_bb(t) for t in paragraphs(p["pitch"])]
     for i, s in enumerate(p["sections"], 1):
-        part = [shot(f"{i}-{slug(s['title'])}", banner(s["title"]))]
+        part = [shot(str(i) if p.get("short_names") else f"{i}-{slug(s['title'])}", banner(s["title"]))]
         part += [to_bb(t) for t in paragraphs(s.get("text"))]
         for c in s.get("card", []):
             name = f"{i}-{c['file']}" if p.get("short_names") else f"{i}-{slug(s['title'])}-{slug(c['title'])}"
