@@ -1,0 +1,5 @@
+# What this board does at one press (atelier README, "Actions"). A script here runs only once Simon has pressed Keep on it.
+[actions.testers-reports]
+label = "Take in the testers' reports"
+about = "Reads the zips dropped in Documents/Tester reports, made by the mod Game Spot for testers: each becomes a ticket on the board of the mod it is about (r270)."
+run = ["python3", "../RimWorld_GameSpot/tools/intake.py"]
