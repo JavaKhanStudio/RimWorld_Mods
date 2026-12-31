@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- tests/hall: five new names, and one RimLib names too. -->
+<Defs>
+  <RimLib.HallNameDef>
+    <defName>HallTest_Hall_Ludeon</defName>
+    <label>ludeon studios</label>
+    <description>A second contribution</description>
+    <letters>LS</letters>
+    <color>(60, 80, 110)</color>
+  </RimLib.HallNameDef>
+  <RimLib.HallNameDef>
+    <defName>HallTest_Hall_Ada</defName>
+    <label>Ada Tester</label>
+    <description>The work of Ada</description>
+    <letters>Ad</letters>
+    <color>(90, 100, 110)</color>
+  </RimLib.HallNameDef>
+  <RimLib.HallNameDef>
+    <defName>HallTest_Hall_Bo</defName>
+    <label>Bo Tester</label>
+    <description>The work of Bo</description>
+    <letters>Bo</letters>
+    <color>(90, 100, 110)</color>
+  </RimLib.HallNameDef>
+  <RimLib.HallNameDef>
+    <defName>HallTest_Hall_Cy</defName>
+    <label>Cy Tester</label>
+    <description>The work of Cy</description>
+    <letters>Cy</letters>
+    <color>(90, 100, 110)</color>
+  </RimLib.HallNameDef>
+  <RimLib.HallNameDef>
+    <defName>HallTest_Hall_Di</defName>
+    <label>Di Tester</label>
+    <description>The work of Di</description>
+    <letters>Di</letters>
+    <color>(90, 100, 110)</color>
+  </RimLib.HallNameDef>
+  <RimLib.HallNameDef>
+    <defName>HallTest_Hall_Ed</defName>
+    <label>Ed Tester</label>
+    <description>The work of Ed</description>
+    <letters>Ed</letters>
+    <color>(90, 100, 110)</color>
+  </RimLib.HallNameDef>
+</Defs>

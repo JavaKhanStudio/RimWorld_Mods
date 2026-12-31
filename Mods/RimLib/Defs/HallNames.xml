@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The hall of names (r284): whose work RimLib stands on. Each mod names its own people in its own Defs: docs/hall/README.md. -->
+<Defs>
+  <RimLib.HallNameDef>
+    <defName>RimLib_Hall_AndreasPardeike</defName>
+    <label>Andreas Pardeike</label>
+    <description>Harmony: what lets a mod change the game</description>
+    <logo>RimLib/Hall/Harmony</logo> <!-- MIT: docs/hall/README.md -->
+    <letters>AP</letters>
+    <color>(120, 90, 150)</color>
+    <link>https://github.com/pardeike/Harmony</link>
+  </RimLib.HallNameDef>
+  <RimLib.HallNameDef>
+    <defName>RimLib_Hall_Ludeon</defName>
+    <label>Ludeon Studios</label>
+    <description>RimWorld, the game itself</description>
+    <letters>LS</letters>
+    <color>(60, 80, 110)</color>
+    <link>https://ludeon.com</link>
+  </RimLib.HallNameDef>
+</Defs>

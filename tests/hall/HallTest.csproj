@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The hall of names' test (r284), built and run only by tests/hall/run.sh. -->
+  <Import Project="$(TestKitDir)TestKit.props" />
+  <ItemGroup>
+    <Compile Include="$(TestKitDir)Pictures.cs" />
+    <Reference Include="RimLib" HintPath="$(TestKitDir)..\..\Mods\RimLib\1.7\Assemblies\RimLib.dll" Private="false" />
+  </ItemGroup>
+</Project>

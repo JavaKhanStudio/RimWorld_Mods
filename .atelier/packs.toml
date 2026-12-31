@@ -17,6 +17,8 @@ after an API change, rebuild them too. ../RimWorld_TwitchMod does not use it.
 Harmony patches go through RimLib.Patcher.PatchAll(this) (Source/RimLib/Patcher.cs): id =
 packageId, one [HarmonyPatch] class at a time, each logged "[RimLib] <packageId>: patched ...";
 a failure is an ERROR naming the mod and the rest still apply. RimLib's own: Source/RimLib/Patches/.
+The hall of names (main menu button, r284): Source/RimLib/Hall/; each mod names its people in its own
+Defs/HallNames.xml, a logo only with a licence for it: docs/hall/README.md. Test: tests/hall/run.sh.
 A Patcher.cs change is proved by tests/patcher-failure/run.sh (exit 0; one game start, ~45 s).
 Nothing but RimLib.dll may land in Assemblies/: the game loads every dll there. The csproj
 copies no reference and writes no deps.json; keep it so.
@@ -119,7 +121,7 @@ sort = 40
 context = """
 A mod's textures and sounds go in Textures/ and Sounds/ at the root of ITS repo
 (../RimWorld_SuperChicken/Textures/Things/): tools/deploy.sh --repo ships those folders.
-Mods/<Mod>/Textures/ here is only for RimLib, which has none.
+Mods/<Mod>/Textures/ here is only for RimLib: the hall of names' logos (docs/hall/README.md).
 About/Preview.png: aspect ratio 2.468:1 (ModUpdating.txt, MOD FILE STRUCTURE).
 A mod's website and Steam page are both made by tools/present/present.py from one page.toml
 (docs/pages.md): edit that file, its art/ or the look's CSS, never what is in out/. Each card is one

@@ -24,9 +24,10 @@ Mods/RimLib/          the mod folder the game loads: About/, 1.7/Assemblies/, De
 tools/                build.sh, deploy.sh, run-game.sh, asminfo.py; gamedata/ = the test mod list
 tools/testkit/        what every mod's game tests share: the runner (kit.sh) and the checks (TestKit.cs); TEST_REPEAT=40 plays a check red by chance 40 times in one game (r167)
 tools/picture.sh      photograph the game, hidden: a ticket writes only its scene (tools/testkit/Pictures.cs, r166)
-tests/                tfm-probe/ (which TargetFramework builds), patcher-failure/ (a test mod for Patcher), testkit/ (the example to copy), picture/ (the picture tool)
+tests/                tfm-probe/ (which TargetFramework builds), patcher-failure/ (a test mod for Patcher), testkit/ (the example to copy), picture/ (the picture tool), hall/ (the hall of names)
 docs/waylith.md       what changed for modders in Waylith
 docs/pages.md         a mod's website and Steam page, both made from one file (tools/present/)
+docs/hall/            the hall of names: how a mod names the people it stands on, and whose logos we may show (r284)
 docs/site.md          the website joining those pages, and how it is hosted (tools/site/)
 ```
 
@@ -88,11 +89,17 @@ public MyMod(ModContentPack content) : base(content)
 that fails as an error naming the mod, then applies the rest. Hook, never replace: a prefix
 that returns `false` needs a comment saying why.
 
+## The hall of names
+
+A button in the main menu opens a temple with a niche for everyone whose work our mods stand on. A mod adds its own
+people from its XML, `Defs/HallNames.xml`: [docs/hall/README.md](docs/hall/README.md).
+
 ## Licence
 
 Code: [GNU AGPL-3.0](LICENSE), RimLib and our own mods alike. Assets (textures, sounds):
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Anything borrowed keeps its
-own licence and names its author.
+own licence and names its author. Harmony's logo, in the hall of names: MIT, Copyright (c) 2017 Andreas
+Pardeike (`docs/hall/README.md`).
 
 ## Run it
 
