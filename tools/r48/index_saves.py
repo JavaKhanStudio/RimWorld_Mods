@@ -12,8 +12,11 @@ Per save: version, mods, scenario, world identity (name, seedString, persistentR
 the player's faction, ticksGame, real play time, every humanlike pawn (name, look, traits,
 apparel, weapon, hediffs, skills, dead or alive, where it was found, records as raw
 positional vals), the tales, and the Twitch Toolkit store's incident history.
+Since rimworld-runs r7 also: the archive (the game's last 200 or so letters and messages, a death's
+cause among them), the history graphs, a corpse's time of death, and on each garment, weapon and pawn
+every plain value the game or a mod wrote ("more"): a style, a dye, a lightsaber's blade colour.
 """
-import json, os, sys, time
+import base64, json, os, struct, sys, time, zlib
 import xml.etree.ElementTree as ET
 from multiprocessing import Pool
 
@@ -23,8 +26,13 @@ PAWN_PARENTS = {"things", "pawnsAlive", "pawnsMothballed", "pawnsDead", "pawnsFo
 SECTION_PATHS = {  # summarised at their end, held open until then
     ("savegame", "meta"), ("savegame", "game", "info"), ("savegame", "game", "scenario"),
     ("savegame", "game", "tickManager"), ("savegame", "game", "world", "info"),
-    ("savegame", "game", "storyteller"),
+    ("savegame", "game", "storyteller"), ("savegame", "game", "history"),
 }
+# Plain values that say nothing of a look, or are kept under a name of their own.
+NOISE = {"def", "id", "pos", "map", "stackCount", "stuff", "quality", "tickDelta", "questTags", "despawnedTick",
+         "spawnedTick", "everSeenByPlayer", "sourcePrecept", "taleRef", "bodyType", "headType", "crownType",
+         "headGraphicPath", "hairDef", "hairColor", "melanin", "skinColorOverride", "childhood", "adulthood", "title",
+         "beardDef", "faceTattoo", "bodyTattoo", "xenotype", "color", "colorActive", "lookChangeDesired", "nextStyleChangeAttemptTick"}
 
 
 def txt(el, path, default=None):
@@ -46,6 +54,18 @@ def name_of(el):
     if n.find("first") is not None or n.find("nick") is not None:
         return {"first": txt(n, "first"), "nick": txt(n, "nick"), "last": txt(n, "last")}
     return {"single": txt(n, "name") or n.text}
+
+
+def more(el):
+    """The element's plain values that no named key holds."""
+    return {c.tag: c.text for c in el if len(c) == 0 and c.tag not in NOISE and c.text and c.text.strip()
+            and c.text not in ("null", "False")} if el is not None else {}
+
+
+def gear(el):
+    """Color: the piece's own dye or paint, else null: its stuff's or its def's colour."""
+    return {"def": txt(el, "def"), "stuff": txt(el, "stuff"), "color": txt(el, "colors/color") or txt(el, "color"),
+            "quality": txt(el, "quality"), "more": more(el)}
 
 
 def pawn_summary(el, where):
@@ -72,10 +92,11 @@ def pawn_summary(el, where):
     if g is not None:
         p["xenotype"] = txt(g, "xenotype") or txt(g, "xenotypeName")
         p["genes"] = [txt(x, "def") for x in g.findall("endogenes/li")] + [txt(x, "def") for x in g.findall("xenogenes/li")]
-    p["apparel"] = [{"def": txt(a, "def"), "stuff": txt(a, "stuff"), "color": txt(a, "colors/color") or txt(a, "color"),
-                     "quality": txt(a, "quality")} for a in el.findall("apparel/wornApparel/innerList/li")]
-    p["equipment"] = [{"def": txt(a, "def"), "stuff": txt(a, "stuff"), "quality": txt(a, "quality")}
-                      for a in el.findall("equipment/equipment/innerList/li")]
+        p["xenogenes"] = [txt(x, "def") for x in g.findall("xenogenes/li")]
+        p["genesOff"] = [txt(x, "def") for x in g.findall("*/li") if txt(x, "overriddenByGene", "null") != "null"]
+    p["more"] = {**more(story), **more(st), **more(g)}
+    p["apparel"] = [gear(a) for a in el.findall("apparel/wornApparel/innerList/li")]
+    p["equipment"] = [gear(a) for a in el.findall("equipment/equipment/innerList/li")]
     p["inventory"] = [txt(a, "def") for a in el.findall("inventory/innerContainer/innerList/li")]
     p["hediffs"] = [{"def": txt(h, "def"), "part": txt(h, "part/index"), "sev": txt(h, "severity")}
                     for h in el.findall("healthTracker/hediffSet/hediffs/li")]
@@ -116,11 +137,26 @@ def comp_summary(el):
     return out
 
 
+def history(el, r):
+    """The archive and the graphs. Ticks count from the colony's start (ticksGame), not as a tale's date."""
+    r["archive"] = [{"cls": a.get("Class"), "id": txt(a, "ID"), "def": txt(a, "def"), "label": txt(a, "label"),
+                     "text": txt(a, "text"), "tick": int(txt(a, "arrivalTick") or txt(a, "startingTick") or txt(a, "createdTick") or 0),
+                     "targets": lis(a, "lookTargets/targets"), "quest": txt(a, "quest")} for a in el.findall("archive/archivables/li")]
+    r["graphs"] = {}
+    for rec in el.findall("autoRecorderGroups/li/recorders/li"):
+        packed, plain = txt(rec, "recordsDeflate"), txt(rec, "records")
+        try:
+            raw = zlib.decompress(base64.b64decode("".join(packed.split())), -15) if packed else base64.b64decode("".join((plain or "").split()))
+            r["graphs"][txt(rec, "def")] = [round(v, 2) for v in struct.unpack(f"<{len(raw) // 4}f", raw[:len(raw) // 4 * 4])]
+        except (ValueError, zlib.error) as e:
+            r["graphs"][txt(rec, "def")] = repr(e)
+
+
 def index(path):
     t0 = time.time()
     r = {"file": os.path.basename(path), "size": os.path.getsize(path),
          "mtime": time.strftime("%Y-%m-%d %H:%M", time.localtime(os.path.getmtime(path))),
-         "pawns": [], "tales": [], "factions": [], "twitch": [], "counts": {}}
+         "pawns": [], "tales": [], "factions": [], "twitch": [], "counts": {}, "corpses": {}}
     stack, hold, seen = [], 0, set()
     for ev, el in ET.iterparse(path, events=("start", "end")):
         if ev == "start":
@@ -156,6 +192,8 @@ def index(path):
             elif tp == ("savegame", "game", "world", "info"):
                 r["world"] = {"name": txt(el, "name"), "seed": txt(el, "seedString"),
                               "prv": txt(el, "persistentRandomValue"), "coverage": txt(el, "planetCoverage")}
+            elif tp == ("savegame", "game", "history"):
+                history(el, r)
             elif parent == "tales":
                 r["tales"].append(tale_summary(el))
             elif parent == "allFactions":
@@ -165,6 +203,10 @@ def index(path):
                 c = el.get("Class") or ""
                 if "oolkit" in c or "witch" in c:
                     r["twitch"].append(comp_summary(el))
+            elif el.get("Class") == "Corpse" or (txt(el, "def") or "").startswith("Corpse_"):
+                for li in el.findall("innerContainer/innerList/li"):
+                    who = "Thing_" + txt(li, "id") if li.find("id") is not None else li.text
+                    r["corpses"][who] = int(txt(el, "timeOfDeath", "-1"))
             elif el.find("kindDef") is not None and el.find("story") is not None:
                 where = parent
                 if "/".join(tp).find("/maps/") >= 0 and parent == "innerList":
@@ -194,7 +236,8 @@ def index(path):
 def run(args):
     path, out = args
     dest = os.path.join(out, os.path.basename(path)[:-4] + ".json")
-    if os.path.exists(dest):
+    # Saved again under the same name since it was read: read it again.
+    if os.path.exists(dest) and os.path.getmtime(dest) > os.path.getmtime(path):
         return path, "skip"
     try:
         r = index(path)

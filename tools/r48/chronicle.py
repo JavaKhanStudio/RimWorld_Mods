@@ -167,7 +167,9 @@ def main(runs_json, tk, dest):
     R = json.load(open(runs_json))
     logs = day_logs(tk)
     index = ["# RimWorld runs", "", "Read from Simon's saves by RimWorld_Mods tools/r48 (r48). "
-             "Private: colonists carry viewers' Twitch names.", "", "## Streamed runs", "",
+             "Private: colonists carry viewers' Twitch names.", "",
+             "[INVENTORY.md](INVENTORY.md): what is known of each run, and which mods its looks miss. "
+             "In a run's folder: timeline.json and lastseen.json, the data; recap.html, the page made from them.", "", "## Streamed runs", "",
              "| saved | colony | game days | hours | colonists | who died | dead when last seen | purchases |", "|---|---|---|---|---|---|---|---|"]
     for r in R:
         if not r["storePurchasesSeen"]:
