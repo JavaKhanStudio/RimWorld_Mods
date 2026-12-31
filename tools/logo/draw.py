@@ -16,7 +16,8 @@ Usage: python draw.py <outdir>          (writes a.svg b.svg c.svg)
        python draw.py --anomaly <file> (rimworld-miningworld-anomaly's mark, r228 of rimworld-miningworld)
        python draw.py --mech <file> (rimworld-miningworld-mech's mark, r231 of rimworld-miningworld)
        python draw.py --mwtwitch <file> (rimworld-miningworld-twitch, r529 of rimworld-miningworld)
-       python draw.py --marketing <file> a|b|c (rimworld-marketing's takes, r280, r287)"""
+       python draw.py --marketing <file> a|b|c (rimworld-marketing's takes, r280, r287)
+       python draw.py --geartab <file> a|b|c (rimworld-geartab's takes, r290)"""
 import math, re, sys, os
 
 HEAD = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
@@ -486,6 +487,49 @@ def mark_marketing(take):
     metal = "".join(f'      <path d="{d}"/>\n' for d in pieces)
     return worn(HEAD.replace("  </defs>", grad + "  </defs>") + body + "</svg>\n", metal, seed=59, grime=False)
 
+def mark_geartab(take):
+    """r290, rimworld-geartab (the Gear tab as a blueprint sheet): the board's worn ring and,
+    inside, one of three takes on blueprint blue: a, the sheet, a person with a box a side for each
+    slot; b, a breastplate alone; c, one slot's box, its corners drawn, with a helmet in it."""
+    def box(x, y, w, h):
+        return f"M{f(x)} {f(y)} h{f(w)} v{f(h)} h{f(-w)} Z"
+    if take == "a":
+        pieces = ["M32 15.5 a5.4 5.4 0 1 0 0.01 0 Z",
+                  "M25.6 46 V35.5 C25.6 30.5 28 28.6 32 28.6 S38.4 30.5 38.4 35.5 V46 Z"]
+        slots = [box(x, y, 5.6, 5.6) for x in (16.2, 42.2) for y in (23.4, 33.4)]
+    elif take == "b":
+        # One bold shape: neck, shoulders, arm holes, waist.
+        pieces = ["M25.2 18.5 C27 24 37 24 38.8 18.5 L44.3 21.4 C41.9 25.8 42 29 43.9 32.2 "
+                  "L41.4 43.6 C36.4 46.4 27.6 46.4 22.6 43.6 L20.1 32.2 C22 29 22.1 25.8 19.7 21.4 Z"]
+        slots = []
+    else:
+        pieces = ["M24.2 40 V31.5 C24.2 25.6 27.2 22.6 32 22.6 S39.8 25.6 39.8 31.5 V40 H34.8 "
+                  "V35 H37.2 V31.2 H26.8 V35 H29.2 V40 Z"]
+        slots = []
+    body = "".join(outlined(f'    <path d="{d}" fill="FILL" SW/>\n') for d in pieces)
+    if take == "b":  # the plate's ridge and chest
+        body += ('    <path d="M32 24.5 V44 M23.2 32.5 C25 36.6 30 36.8 32 34 C34 36.8 39 36.6 40.8 32.5" fill="none" stroke="#000" '
+                 'stroke-width="1.5" stroke-linecap="round"/>\n')
+    for d in slots:
+        body += (f'    <path d="{d}" fill="#17344f" stroke="#000" stroke-width="4"/>\n'
+                 f'    <path d="{d}" fill="#17344f" stroke="#d8ecfa" stroke-width="1.7"/>\n')
+    if take == "c":
+        corners = "M19.2 24 V19.2 H24 M40 19.2 H44.8 V24 M44.8 40 V44.8 H40 M24 44.8 H19.2 V40"
+        body += "".join(f'    <path d="{corners}" fill="none" stroke="{c}" stroke-width="{w}"/>\n'
+                        for c, w in (("#000", 5), ("#d8ecfa", 2.4)))
+    body = body.replace("url(#s)", "url(#gear)")
+    grad = ('    <linearGradient id="gear" gradientUnits="userSpaceOnUse" x1="0" y1="16" x2="0" y2="50">\n'
+            '      <stop offset="0" stop-color="#f4f4f4"/><stop offset="1" stop-color="#8c8c8c"/>\n'
+            '    </linearGradient>\n')
+    grid = "".join(f"M{v} 8 V56 M8 {v} H56 " for v in range(12, 56, 5))
+    paper = ('  <circle cx="32" cy="32" r="21" fill="#23557f"/>\n'
+             '  <clipPath id="sheet"><circle cx="32" cy="32" r="20.5"/></clipPath>\n'
+             f'  <path d="{grid}" clip-path="url(#sheet)" stroke="#5b93bd" stroke-width="0.4"/>\n')
+    metal = "".join(f'      <path d="{d}"/>\n' for d in pieces)
+    head = HEAD.replace("  </defs>", grad + "  </defs>").replace(
+        '  <circle cx="32" cy="32" r="25" fill="none" stroke="#000"', paper + '  <circle cx="32" cy="32" r="25" fill="none" stroke="#000"')
+    return worn(head + body + "</svg>\n", metal, seed=61, grime=False)
+
 def mark_final():
     """r6, Simon's choice: fig. 5 (mark B), worn like the game's title."""
     clip, worn = damage()
@@ -549,6 +593,10 @@ if __name__ == "__main__":
     if sys.argv[1] == "--marketing":
         with open(sys.argv[2], "w", newline="\n") as fh:
             fh.write(mark_marketing(sys.argv[3]))
+        sys.exit()
+    if sys.argv[1] == "--geartab":
+        with open(sys.argv[2], "w", newline="\n") as fh:
+            fh.write(mark_geartab(sys.argv[3]))
         sys.exit()
     if sys.argv[1] == "--modlists":
         with open(sys.argv[2], "w", newline="\n") as fh:
