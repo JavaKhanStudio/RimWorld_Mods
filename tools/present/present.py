@@ -20,6 +20,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 STEAM_MAX = 8000          # bytes: k_cchPublishedDocumentDescriptionMax
+SITE = HERE.parent.parent / "docs/site/site.toml"   # which mods the website shows, and where
 PREVIEW_MAX = 1_000_000   # bytes: SetItemPreview, "must be under 1MB"
 DEFAULT_LOOK = "poster"   # Simon, r46
 
@@ -197,8 +198,16 @@ def workshop_url(p):
     return f"https://steamcommunity.com/sharedfiles/filedetails/?id={p['workshop']}" if p.get("workshop") else None
 
 
-def steam(p, images_at):
-    """The BBCode, and the blocks to photograph for it: (file name, HTML)."""
+def web_page(page_dir):
+    """The address of this mod's page on our website; None for a mod the site does not show."""
+    s = tomllib.loads(SITE.read_text(encoding="utf-8"))
+    for m in s["mod"]:
+        if m.get("show", True) and (SITE.parents[2] / m["page"]).resolve() == page_dir:
+            return f"{s['base']}{m['slug']}/"
+
+
+def steam(p, images_at, web=None):
+    """The BBCode, and the blocks to photograph for it: (file name, HTML). `web`: its page on our site."""
     shots, out = [], []
 
     def shot(name, block):
@@ -218,6 +227,8 @@ def steam(p, images_at):
             part.append("[list]\n" + "\n".join(f"[*]{to_bb(x)}" for x in s["list"]) + "\n[/list]")
         part += [f"[b]{to_bb(q)}[/b]\n{to_bb(a)}" for q, a in s.get("qa", [])]
         out.append(part[0] + "\n" + ("\n\n" if s.get("qa") else "\n").join(part[1:]))
+    if web:
+        out.append(to_bb(f"[This mod on our website]({web})"))
     # Steam already leaves a gap under a list: one line break after it, not two.
     return "\n\n".join(out).replace("[/list]\n\n", "[/list]\n") + "\n", shots
 
@@ -266,8 +277,13 @@ def main():
         die(f"no look '{look}': {', '.join(sorted(d.name for d in (HERE / 'looks').iterdir()))}")
     out = (a.out or page_dir / "out").resolve()
     images_at = images_base(p, page_dir, out)
-    bb, shots = steam(p, images_at)
+    web = web_page(page_dir)
+    bb, shots = steam(p, images_at, web)
     size = len(bb.encode())
+    if web and size > STEAM_MAX:   # the page's own words come before the link
+        print(f"no room for the link to {web}: {size - STEAM_MAX} bytes to cut")
+        bb, shots = steam(p, images_at)
+        size = len(bb.encode())
     if size > STEAM_MAX:
         die(f"the Steam description is {size} bytes, Steam takes {STEAM_MAX}: cut words or move them into a card")
 

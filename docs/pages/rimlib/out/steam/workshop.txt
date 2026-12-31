@@ -23,3 +23,4 @@ When a mod's change to the game fails, RimLib names the mod in the log and appli
 [*]Code: [url=https://www.gnu.org/licenses/agpl-3.0.html]GNU AGPL-3.0[/url]. Art and sounds: [url=https://creativecommons.org/licenses/by-sa/4.0/]CC BY-SA 4.0[/url].
 [*]RimWorld is a game by Ludeon Studios. This mod is not made or endorsed by them.
 [/list]
+[url=https://simonbedardprog.com/rimworld/rimlib/]This mod on our website[/url]

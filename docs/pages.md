@@ -42,7 +42,9 @@ already on Steam, paste `workshop.txt` again. Then `[[section]]` with a
 `title` and any of `text`, `[[section.card]]`, `list`, `qa`. A card has a `title` and a `scene`
 (both required), and any of `tag`, `text`, `facts`, `link`. Text takes `**bold**`, `*italic*` and
 `[words](url)`.
-"What it needs" and "Credits" are added at the end of every page.
+"What it needs" and "Credits" are added at the end of every page. On Steam, a mod that
+`docs/site/site.toml` shows then gets a link to its page on the website (r294): change its `slug` or `show` there and
+its `workshop.txt` is to be made and pasted again. With no room left for it in Steam's 8000 bytes, the link is left out and the tool says so.
 
 Examples: `../RimWorld_SuperChicken/page/page.toml` (its scenes place the mod's own pictures),
 `docs/pages/rimlib/page.toml` (a mod with no pictures: its hero and scenes are all drawn).
